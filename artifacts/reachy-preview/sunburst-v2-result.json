@@ -1,0 +1,33 @@
+﻿[
+  {
+    "created_at": "2026-11-23T23:12:02.904231Z",
+    "display_name": "GPT Image 2.6",
+    "id": "e450c35e-95bd-4bde-b11b-297a040bb72f",
+    "job_type": "gpt_image_2_6",
+    "min_result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JQcg0lpuLRmMYlw2kMLD31scnz/hf_20261123_231202_e450c35e-95bd-4bde-b11b-297a040bb72f_min.webp",
+    "params": {
+      "aspect_ratio": "3:2",
+      "height": 1360,
+      "medias": [
+        {
+          "data": {
+            "id": "dd19228a-87f5-433e-a3fc-dec4e2bf48d3",
+            "type": "media_input",
+            "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3JQcg0lpuLRmMYlw2kMLD31scnz/dd19228a-87f5-433e-a3fc-dec4e2bf48d3.png"
+          },
+          "role": "image"
+        }
+      ],
+      "model": "aurora-img-alpha",
+      "output_format": "png",
+      "prompt": "Edit the provided ASTROBOT Reachy Mini design sheet. Preserve the existing robot geometry, exact lens sizes and spacing, head shape, long antennas with springs, white/graphite/orange colors, graphics, lettering, chest panel, body seams, base, background, lighting, title, footer and three-view presentation. Make only these two product additions, consistently in all three views:\n\n1. Add a tiny cute five-pointed star ornament on the top center of the helmet, between the antennas but slightly forward of their pivots. It is a small softly rounded butter-yellow 3D printed star, approximately 18 mm tall compared with the roughly 155 mm body width, with two tiny dark dot eyes and a gentle little smile. A small integrated white mounting foot securely attaches it to the helmet. Keep it delicate and small, not a large crown. Show the star front in the front and hero views and its thin rounded edge in the side view. Keep the antenna pivots and visible microphone holes clear.\n\n2. Add a transparent clear acrylic Saturn ring physically attached around the middle/lower body. This is a rigid flat annular acrylic sheet, approximately 3 mm thick, with an outer diameter visually around 235 mm around the 155 mm body. The ring surrounds the robot like Saturn's ring, mildly tilted around 12 degrees, centered near the existing orange waist stripe. Its central opening fits around the curved body with a small clearance, and three or four small discreet white mounting tabs connect its inner edge to the body shell. Make at least two attachment points readable in the hero view. It must be solid clear acrylic with polished edges, subtle glasslike refraction, edge highlights, slight shadows, and the body clearly visible through its front span. Absolutely not an opaque white or metal ring, not a glowing energy halo, not a floating disconnected orbit, not a tube, not a solid disk passing through the robot. One tiny finely etched orbital line may follow the outer edge, otherwise crystal clear. Keep the ring below the neck and chest label so the moving head remains separate. Show its front and rear spans with correct physical occlusion and perspective in every view.\n\nKeep the image as a realistic premium industrial design studio concept sheet with the same three views. Preserve natural body proportions and all existing text. Allow enough space between the two smaller views so the acrylic rings do not overlap. Do not add any other objects or change the design. High fidelity material rendering, crisp but restrained details. The result is a concept preview, not a fabricated or fit-tested object.",
+      "quality": "high",
+      "reference_elements": [],
+      "remove_bg": false,
+      "resolution": "2k",
+      "width": 2048
+    },
+    "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JQcg0lpuLRmMYlw2kMLD31scnz/hf_20261123_231202_e450c35e-95bd-4bde-b11b-297a040bb72f.png",
+    "status": "completed"
+  }
+]

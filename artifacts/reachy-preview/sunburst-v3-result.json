@@ -1,0 +1,33 @@
+﻿[
+  {
+    "created_at": "2026-11-23T23:14:38.963476Z",
+    "display_name": "GPT Image 2.6",
+    "id": "10f2479c-5155-4c3a-83c4-3a1ac4819123",
+    "job_type": "gpt_image_2_6",
+    "min_result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JQcg0lpuLRmMYlw2kMLD31scnz/hf_20261123_231438_10f2479c-5155-4c3a-83c4-3a1ac4819123_min.webp",
+    "params": {
+      "aspect_ratio": "3:2",
+      "height": 1360,
+      "medias": [
+        {
+          "data": {
+            "id": "c1d982eb-ebab-43a0-b439-ddb250187c70",
+            "type": "media_input",
+            "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3JQcg0lpuLRmMYlw2kMLD31scnz/c1d982eb-ebab-43a0-b439-ddb250187c70.png"
+          },
+          "role": "image"
+        }
+      ],
+      "model": "aurora-img-alpha",
+      "output_format": "png",
+      "prompt": "Edit the supplied ASTROBOT three-view product design sheet. Make only the following two changes, consistently across the large three-quarter view and the smaller front and side views:\n\n1. Completely remove the transparent acrylic Saturn ring around the body, all its white mounting clips, screws, supports, reflections and ring shadows. Restore the uninterrupted original warm-white curved body shell and its slim orange waist stripe underneath. Keep the small printed orbital emblem on the chest unchanged; it is part of the existing body graphics, not the physical ring being removed.\n\n2. Replace the tiny smiling helmet star with a larger, much simpler star. Use one clean solid butter-yellow five-pointed star with softly rounded tips and a modest solid thickness. Approximately twice the previous star's linear size, about 35 mm tall relative to the 155 mm body width. No eyes, no mouth, no face, no feet, no outline, no bevel decoration, no engraving. A simple friendly five-point silhouette and smooth matte yellow surface only. Its bottom sits directly on the helmet crown with a small concealed attachment. Center it between the antennas, slightly forward of their pivots, retaining a clear gap to each antenna. Show its front silhouette in the front and hero views and its thin side profile in the side view. It must remain a small helmet accessory, not an oversized crown.\n\nPreserve everything else: the exact Reachy Mini body/head proportions, asymmetric circular lenses, long thin spring antennas, existing robot pose in each view, open neck gap, white and graphite shells, orange trim, chest lettering, chest status marks, orbital emblem, dark base, panel seams, material textures, background, lighting, shadows, camera framing, three-view layout, title and footer. No new accessories or changes to the underlying robot. Premium realistic studio concept visualization, not a cartoon.",
+      "quality": "high",
+      "reference_elements": [],
+      "remove_bg": false,
+      "resolution": "2k",
+      "width": 2048
+    },
+    "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JQcg0lpuLRmMYlw2kMLD31scnz/hf_20261123_231438_10f2479c-5155-4c3a-83c4-3a1ac4819123.png",
+    "status": "completed"
+  }
+]

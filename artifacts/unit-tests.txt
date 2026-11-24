@@ -1,0 +1,27 @@
+test_abort_is_terminal_and_logged_once (test_study.StudyTests.test_abort_is_terminal_and_logged_once) ... ok
+test_analysis_denominators_missing_and_disclosure (test_study.StudyTests.test_analysis_denominators_missing_and_disclosure) ... ok
+test_browser_restart_saves_abort (test_study.StudyTests.test_browser_restart_saves_abort) ... ok
+test_card_selection_and_evidence (test_study.StudyTests.test_card_selection_and_evidence) ... ok
+test_commands_parse (test_study.StudyTests.test_commands_parse) ... ok
+test_corrupt_sequence_rejected (test_study.StudyTests.test_corrupt_sequence_rejected) ... ok
+test_double_start_rejected (test_study.StudyTests.test_double_start_rejected) ... ok
+test_existing_log_not_overwritten (test_study.StudyTests.test_existing_log_not_overwritten) ... ok
+test_followup_records_once_without_correctness_feedback (test_study.StudyTests.test_followup_records_once_without_correctness_feedback) ... ok
+test_guided_and_direct_disclosure_in_both_missions (test_study.StudyTests.test_guided_and_direct_disclosure_in_both_missions) ... ok
+test_invalid_configuration (test_study.StudyTests.test_invalid_configuration) ... ok
+test_invalid_mission_one_submission_does_not_count (test_study.StudyTests.test_invalid_mission_one_submission_does_not_count) ... ok
+test_new_rhythm_differs_from_training (test_study.StudyTests.test_new_rhythm_differs_from_training) ... ok
+test_only_one_matching_planet_in_each_version (test_study.StudyTests.test_only_one_matching_planet_in_each_version) ... ok
+test_planet_requires_distinct_inspected_evidence (test_study.StudyTests.test_planet_requires_distinct_inspected_evidence) ... ok
+test_public_snapshot_hides_answers_and_unseen_clues (test_study.StudyTests.test_public_snapshot_hides_answers_and_unseen_clues) ... ok
+test_qr_planet_card_debounce_and_release (test_study.StudyTests.test_qr_planet_card_debounce_and_release) ... ok
+test_rating_validation_and_skip (test_study.StudyTests.test_rating_validation_and_skip) ... ok
+test_seed_matches_and_signal_balance (test_study.StudyTests.test_seed_matches_and_signal_balance) ... ok
+test_six_signal_broadcast_completes_both_missions (test_study.StudyTests.test_six_signal_broadcast_completes_both_missions) ... ok
+test_unaided_question_blocks_hints_replay_and_multiple_answers (test_study.StudyTests.test_unaided_question_blocks_hints_replay_and_multiple_answers) ... ok
+test_unheard_replay_rejected (test_study.StudyTests.test_unheard_replay_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.249s
+
+OK

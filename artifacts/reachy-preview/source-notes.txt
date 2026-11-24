@@ -1,0 +1,19 @@
+ASTROBOT skin visual preview
+Generated with the built-in image_gen tool, 2026-11-23.
+Prompt: generation-prompt.txt
+Final image: astrobot-skin-preview.png
+
+Primary references inspected:
+https://github.com/pollen-robotics/reachy-mini-skins/tree/main/Christmas_Tree_Skin
+https://github.com/pollen-robotics/reachy-mini-skins/blob/main/Christmas_Tree_Skin/README.md
+https://huggingface.co/docs/reachy_mini/en/platforms/reachy_mini/hardware
+https://media.githubusercontent.com/media/pollen-robotics/reachy_mini/main/docs/assets/reachy_mini_dimensions.png
+Installed reachy-mini 1.10.0 MJCF model and embedded mesh assets.
+
+Downloaded four Christmas Tree skin shell STLs and measured their axis-aligned bounds in measurements.json. STL has no intrinsic unit metadata; printable skin coordinates are interpreted as millimeters. The widest head component is 157.034 mm; the widest tree body component is 283.282 mm. These are skin component extents, not stock robot overall dimensions.
+
+The official dimension image labels the body footprint 155 mm, extended body/head height 300 mm, and antenna height above the head 140 mm. Its 200 mm sleeping side envelope includes forward antenna projection. Do not interpret the text datasheet's 300 mm as total height including upright antennas.
+
+Rendered the installed stock model in its native reference pose to guide the generation. Its reference-pose visual geometry bounds are approximately 155 x 155 x 391 mm including antennas, and are pose-specific, not an asserted product maximum. No robot commands were sent.
+
+The astronaut shell, graphic treatments, and chest details are a proposed design. The final raster is an AI-generated visual concept based on the references; it is not a dimensionally certified CAD render. No custom printable shell, mounting design, tolerance study, full motion sweep, or physical fit test was performed. The three views depict different head extension levels. Validate lens/camera openings, microphones, antenna sweep, head/body separation and base ports before fabrication.

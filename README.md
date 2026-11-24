@@ -1,6 +1,20 @@
 # Mission ASTROBOT
 
-ASTROBOT is a cooperative space-science game for teams of three or four. In **Crack the Cosmic Code**, the team listens to simulated pulsar rhythms and repairs Reachy's navigation by submitting a sequence of A, B, and C cards. **Find My Home Planet** is the next mission in the project plan.
+ASTROBOT is a cooperative space-science game for teams of three or four. In **Crack the Cosmic Code**, the team classifies pulsar rhythms. In **Find My Home Planet**, it investigates three fictional planets and supports its choice with two matching properties. Both missions now have guided/direct feedback, an unaided transfer question, a helpfulness rating, and trial logging.
+
+## Play both missions on Windows
+
+The installed project environment is `.venv`. Start the child-facing browser game without robot hardware:
+
+```powershell
+.venv/Scripts/python.exe astrobot_play.py --text-only --seed 11 --condition guided --team-id TEAM01
+```
+
+Open **http://127.0.0.1:8765/** and click **Let's begin** to enable browser audio. The page has large answer buttons, investigation cards, evidence checkboxes, follow-up questions, and ratings. `/facilitator` retains the keyboard/camera console. Do not operate both pages simultaneously during a trial. Browser reload does not replay missed audio; use the replay button during training. A follow-up interrupted by a reload should be abandoned and recorded as incomplete.
+
+For Reachy Mini simulation, start the daemon described below, then omit `--text-only`. The simulator supplies sound and motion; the browser displays the same study state. Logs are saved automatically under `trials/` and are never overwritten. Set a new anonymous `--team-id` and the assigned `--seed` and `--condition` for each team. Restarting creates a new log and marks any unfinished trial as aborted.
+
+See [TESTING.md](TESTING.md) for setup, test commands, pilot design, output definitions, and verified results. The older Mission 1 instructions below also apply to the first part of the two-mission flow.
 
 ## Run Mission 1
 
@@ -40,7 +54,7 @@ In the second terminal, run the game. The simulator uses the computer's speakers
 python astrobot.py --sim --camera webcam --demo --log trial-01.jsonl
 ```
 
-1. Print [the QR card deck](mission-1-cards.html) at actual size. One set has six cards.
+1. Print [the QR card deck](mission-1-cards.html) at actual size. The sheet includes six rhythm and command cards and four planet clue cards.
 2. Reachy plays three practice rhythms, then the first mystery signal. Hold up **NEXT SIGNAL** to keep going, **REPLAY** to hear it again, or **HELP** for a hint. Remove the card after Reachy responds.
 3. After hearing every signal, say **“I’m ready to answer”**. Reachy asks for the answers in order. Hold up one **A**, **B**, or **C** card at each prompt and take it away after Reachy reads back the letter. Reuse the same card for repeated letters.
 4. Each accepted scan makes a short chime. Reachy reads back the full code after the last card, then checks it. If you need to revise, replay the signals and say the readiness phrase again. A correct code restores navigation.
@@ -74,10 +88,10 @@ Use `python astrobot.py --sim --demo --elevenlabs` for terminal play, or add `--
 | --- | --- | --- |
 | Welcome | Learn the rescue objective and hear the three practice rhythms. | Implemented in Mission 1. |
 | Mission 1 · Crack the Cosmic Code | Classify each signal, show one answer card per prompt, and revise the code with Reachy's feedback. | Implemented with a three- or six-signal session. |
-| Mission 2 · Find My Home Planet | Investigate three candidates, use planet evidence to agree on a destination, and explain the choice. | Handoff state defined. Planet clues, props, validation, and projection still need integration. |
-| Results | See the team outcome and score, then reset for the next team. | Results state reserved. Session logs are available for Mission 1. Scoring and a results display remain planned. |
+| Mission 2 · Find My Home Planet | Investigate three candidates and choose a planet with two matching evidence properties. | Implemented in `study.py` and `planets.py`; physical props and projection remain untested. |
+| Follow-up and results | Answer a new question unaided after each mission; give an optional helpfulness rating. | One-shot assessments, completion screen, JSONL logs, CSV rows, and descriptive JSON summaries implemented. |
 
-The terminal and camera supply the same commands to `game.py`. The game validates the action, advances the mission state, and returns dialogue, pulse, or feedback events. `reachy_output.py` handles audio and animation. A future projector can show mission status from the same state and events. To keep the puzzle intact, the projected display can show the active slot and progress without exposing pulse-rate labels before submission.
+The terminal, browser, and camera supply commands to `StudySession` in `study.py`, which wraps the existing `game.py` rhythm engine. `reachy_output.py` handles audio and animation. `kids.html` shows mission status and revealed evidence without serializing hidden answers. The screen can be projected; physical projection has not been checked.
 
 For the planned tabletop setup, place the stationary Reachy at one end of the table with a clear area for showing one card to the camera. Keep projected visuals off the card-reading area. Leave room for three planet props and the four investigation cards for atmosphere, temperature, density, and orbit. The laptop runs both missions, shows the facilitator controls, and powers the projector. The proposal budgets 25–30 minutes for the full game and 5–6 minutes for the condensed testing version. Final scoring is planned around accuracy (60 points), hint use (20), and completion time (20).
 
@@ -85,4 +99,4 @@ For the planned tabletop setup, place the stationary Reachy at one end of the ta
 
 `--condition guided` gives a clue after an incorrect code. `--condition direct` reveals the correct letters for the missed slots. Both conditions allow revision, replay, and optional hints. Seed a shared signal set with `--seed` and write each run to its own `--log` path. Logs mark attempts, replay and help requests, answer disclosure, and how each team completed the mission. Recovery times include time spent hearing feedback and should be interpreted with that in mind.
 
-The proposed primary measure is accuracy on a new pulsar rhythm classified without help immediately after the game. Record which teams actually received feedback and distinguish revisions made without answer disclosure from completions after disclosure. First-attempt accuracy describes performance before exposure to either feedback strategy. A short helpfulness rating can serve as a secondary measure.
+The primary pilot measure is team accuracy on a new unaided question immediately after each mission. Record which teams received feedback and distinguish revisions without answer disclosure from completions after disclosure. First-attempt accuracy precedes that mission's error feedback. Helpfulness is optional. Both missions use the same assigned condition, so Mission 2 can include carryover from Mission 1; the pilot is descriptive, not a causal learning study.

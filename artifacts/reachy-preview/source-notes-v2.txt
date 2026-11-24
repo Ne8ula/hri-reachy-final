@@ -1,0 +1,11 @@
+﻿ASTROBOT skin preview v2
+Model: GPT Image 2.6 Sunburst (gpt_image_2_6), Higgsfield CLI
+Resolution: 2048 x 1360; quality: high; format: PNG
+Input: astrobot-skin-preview.png
+Output: astrobot-skin-saturn-v2.png
+Prompt: generation-prompt-v2.txt
+Result URL: 
+https://d8j0ntlcm91z4.cloudfront.net/user_3JQcg0lpuLRmMYlw2kMLD31scnz/hf_20261123_231202_e450c35e-95bd-4bde-b11b-297a040bb72f.png
+
+Changes: tiny smiling yellow star on helmet; transparent acrylic Saturn ring with visible mounting clips around the body, consistent across three views.
+Visual inspection completed. Original preview preserved. Concept visualization only; ring dimensions, mounting strength and motion clearances remain unvalidated.

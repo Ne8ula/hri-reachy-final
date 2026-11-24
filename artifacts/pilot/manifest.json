@@ -1,0 +1,39 @@
+{
+  "utc": "2026-11-23T21:57:09.493766+00:00",
+  "trials": 24,
+  "design": "3 matched seeds x 4 scripted scenarios x 2 conditions",
+  "clock": "virtual clock advances two seconds per command; no participant timing",
+  "source_sha256": {
+    "game.py": "688d600c44d4f925a75bbd35499d621289a44fa64ebcab73b09fb5aa0b62c089",
+    "planets.py": "98947908d694565ca1eddf786e74adc7477264586a6e83dfb7d67637d54b6379",
+    "study.py": "165fb094810233dc9783d669c9389ead2425683370607dcdf14522d10fd66742",
+    "simulate_pilot.py": "0dc8956c8b16388c1c346f2297bb636df9b0798db0e9fa12061e9b970e37afd8",
+    "analyze_trials.py": "69e28271b011e059ee1156eb5b14f1345e2fb9f014c16e1d62b4dff277985c14"
+  },
+  "logs_sha256": {
+    "seed-11-aborted_followup-direct.jsonl": "ab22a537337753bd212da5e884a63d0ebed50741069db555ae2ac0db56123ea7",
+    "seed-11-aborted_followup-guided.jsonl": "e7d624bb8035a2694fd020f6e1ea01c7d6f4de38a9c0d2ea588415a350e381ca",
+    "seed-11-first_correct-direct.jsonl": "9125a1cd6d183b626271ac6d35858751659129f831b6e4c824a1e15a50bdd766",
+    "seed-11-first_correct-guided.jsonl": "622bd1842164739b1f300e395f03582831df44a773f9842aaf1bad836dab5b9a",
+    "seed-11-multiple_errors-direct.jsonl": "4269873b87bdc2418416dba1682b13eebed295c8ede383d7f2afef696fdce32b",
+    "seed-11-multiple_errors-guided.jsonl": "70ef21f417aecf53656fdacaa326d854d167c0605112ad9d2c407a95bc03b9c4",
+    "seed-11-recover-direct.jsonl": "df5ffc3b5c30cc4da427f629276745f85c902cfbb5920eb8e9f14f27ac380622",
+    "seed-11-recover-guided.jsonl": "eff4c9d6da5ffc3a7902904ec78863c703d66e6aa81c6fdf6e1651a874da59d0",
+    "seed-22-aborted_followup-direct.jsonl": "05f785d36b853580a2fd1b7ef8ea666d11975c6befc865a0f9d8296a10963c46",
+    "seed-22-aborted_followup-guided.jsonl": "2cc9d2e2537843d693d6044269fefc62705b0ebac445f2a36e127d08ce4a8cbe",
+    "seed-22-first_correct-direct.jsonl": "ea553b77b7997456fcbf1a32d3ad1a34e8de95f17eb64bc05009656c99b2f1ff",
+    "seed-22-first_correct-guided.jsonl": "0243e17c7285fe22612854560e87e8eb64bd5773d656c573c85f8d5adec23470",
+    "seed-22-multiple_errors-direct.jsonl": "4a8138162a20a21853dcc8f8b068fd1b5ae18b4c7682dc09781f8ca223fa9611",
+    "seed-22-multiple_errors-guided.jsonl": "ed107f10d05eb1945ccbd683253528ac39434c0fcebcc10aa17ecafc1f20954b",
+    "seed-22-recover-direct.jsonl": "a1102649387040df53c4a9ad85b3466c7bc084adb1a9badbfb2714613177c9f6",
+    "seed-22-recover-guided.jsonl": "68931ed61b19057243ad142bd4e7308e72cb29791adea252db43b7eb06b33c6c",
+    "seed-33-aborted_followup-direct.jsonl": "52dad0ae3d2ce95749df66f188bdaec22c7b1925f160b97cef58a46f88422c5e",
+    "seed-33-aborted_followup-guided.jsonl": "2ea3227aa329102db2e87002f9f98c6460942c47fa17269dd36b07706c29da5c",
+    "seed-33-first_correct-direct.jsonl": "5ee660a6f9286db2e2b1595c818c1ae171263af2f0be6c4bf8ad1350a7fb9677",
+    "seed-33-first_correct-guided.jsonl": "959e885180b6bc44fe9da088085ab021ad0ffe6ca3dc58b35a42b3e7f47fb700",
+    "seed-33-multiple_errors-direct.jsonl": "86f0f39e3f1e6f85616c92f166299a5fad255794ee8e5a70ae1f59d53a62e165",
+    "seed-33-multiple_errors-guided.jsonl": "1a4526d9ddccd90aacada7d0041e66804440fde5d659a3063b62a5c3e5a06c51",
+    "seed-33-recover-direct.jsonl": "b6b52a7104400fc71192185f6fe1f3154c734e9d4fc1d9014605f384a21d6715",
+    "seed-33-recover-guided.jsonl": "e514d00b25fff4371cba3da3e6200cde99ff735b651570c2d07e338f64983829"
+  }
+}

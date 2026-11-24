@@ -4,20 +4,43 @@ import argparse
 import json
 import queue
 import threading
+import uuid
+import time
+from contextlib import nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from astrobot import keyboard_action
+from astrobot import keyboard_action, TerminalOutput
+from study import StudySession, TrialLog
 from game import Game, Pulse, Reaction, Speak, Stage, make_signals, opening_dialogue
 from reachy_output import open_reachy
 
 
+class BrowserOutput(TerminalOutput):
+    voice_status = "Read Reachy's messages and listen in your browser"
+
+    def signal(self, interval, pulses):
+        # Browser audio uses cue events; keep controls locked until it finishes.
+        time.sleep((pulses - 1) * interval + 0.7)
+
+
 class PlayerSession:
-    def __init__(self, output, count, card_scanner=None, *, presentation="step"):
+    def __init__(self, output, count, card_scanner=None, *, presentation="step",
+                 condition="guided", seed=0, log_dir=Path("trials"), mode="mujoco", team_id="anonymous",
+                 scenario=None):
         self.output = output
         self.count = count
         self.card_scanner = card_scanner
         self.presentation = presentation
+        self.condition, self.seed, self.log_dir, self.mode = condition, seed, Path(log_dir), mode
+        self.team_id, self.scenario = team_id, scenario
+        self.browser_audio = isinstance(output, BrowserOutput)
+        self.trial_log = None
+        self.game = None
+        self.stage = Stage.WELCOME.value
+        self.cues = []
+        self.cue_sequence = 0
+        self.view = {}
         self.phase = "ready"
         self.slot = 0
         self.answer_slot = None
@@ -34,7 +57,8 @@ class PlayerSession:
             return {"phase": self.phase, "count": self.count, "slot": self.slot,
                     "answer_slot": self.answer_slot, "camera": self.card_scanner is not None,
                     "ready_to_answer": self.ready_to_answer, "presentation": self.presentation,
-                    "voice": self.output.voice_status, "lines": self.lines.copy()}
+                    "voice": self.output.voice_status, "lines": self.lines.copy(), "stage": self.stage,
+                    "view": self.view.copy(), "cues": self.cues[-20:], "browser_audio": self.browser_audio}
 
     def submit(self, text, *, from_card=False):
         text = text.strip()
@@ -62,6 +86,14 @@ class PlayerSession:
             return 200, None
 
     def _reset(self):
+        if self.game is not None:
+            self.game.end("restart")
+        if self.trial_log is not None:
+            self.trial_log.close()
+            self.trial_log = None
+        self.game = None
+        self.stage = Stage.WELCOME.value
+        self.view = {}
         self.phase, self.slot = "ready", 0
         self.answer_slot = None
         self.ready_to_answer = False
@@ -69,7 +101,7 @@ class PlayerSession:
 
     def scan_card_frame(self, jpeg):
         if self.card_scanner is None:
-            return 503, "Card scanning requires OpenCV on the game computer."
+            return 503, "Card scanning is unavailable. Type the command instead."
 
         import cv2
         import numpy as np
@@ -93,6 +125,8 @@ class PlayerSession:
                         return self.submit(action.answers[0], from_card=True)
                 elif action.command == "submit":
                     return self.submit(f"submit {''.join(action.answers)}", from_card=True)
+                elif action.command == "inspect":
+                    return self.submit(f"inspect {action.answers[0]}", from_card=True)
                 else:
                     return self.submit("next" if action.command == "scan" else action.command, from_card=True)
         return 200, None
@@ -108,7 +142,11 @@ class PlayerSession:
                 if from_card:
                     self.output.card_scanned()
                 if command == "start":
-                    game = Game(make_signals(self.count), presentation=self.presentation)
+                    self.trial_log = TrialLog(self.log_dir / f"trial-{uuid.uuid4().hex}.jsonl",
+                                              condition=self.condition, seed=self.seed, mode=self.mode,
+                                              team_id=self.team_id, scenario=self.scenario)
+                    game = self.game = StudySession(self.count, self.condition, self.presentation,
+                                                   self.seed, self.trial_log.record)
                     events = game.start()
                 else:
                     events = game.handle(command, answers=answers, slot=slot)
@@ -121,6 +159,9 @@ class PlayerSession:
                     if isinstance(event, Speak):
                         self.output.speak(event.spoken_text or event.text, event.emotion)
                     elif isinstance(event, Pulse):
+                        with self.lock:
+                            self.cue_sequence += 1
+                            self.cues.append({"id": self.cue_sequence, "interval": event.interval, "count": event.count})
                         self.output.signal(event.interval, event.count)
                     elif isinstance(event, Reaction):
                         self.output.feedback(event.correct)
@@ -131,25 +172,53 @@ class PlayerSession:
                     self.slot = game.current + 1
                     self.answer_slot = game.answer_slot
                     self.ready_to_answer = game.ready_to_answer
-                    self.phase = "complete" if game.stage == Stage.MISSION_2 else "playing"
+                    self.stage = game.stage.value
+                    self.view = self._public_view(game)
+                    self.phase = "complete" if game.stage == Stage.RESULTS else "playing"
+                    if self.phase == "complete" and self.trial_log is not None:
+                        self.trial_log.close()
+                        self.trial_log = None
             except Exception as error:
                 print(f"Player session failed: {error}", flush=True)
                 with self.lock:
+                    if self.game is not None:
+                        self.game.end("output_error")
                     if self.phase == "restarting":
                         self._reset()
                         continue
                     self.lines.append({"speaker": "Game", "text": "Reachy could not finish that action. Try restarting the game."})
                     self.phase = "error"
 
+    @staticmethod
+    def _public_view(game):
+        # Explicit allowlist: never serialize answer keys or hidden candidate values.
+        view = {"stage": game.stage.value, "selected": game.selected, "inspected": sorted(game.inspected)}
+        if game.stage in (Stage.MISSION_2, Stage.FOLLOWUP_2):
+            puzzle = game.planet if game.stage == Stage.MISSION_2 else game.transfer_planet
+            topics = game.inspected if game.stage == Stage.MISSION_2 else puzzle.target.keys()
+            view["target"] = puzzle.target.copy()
+            view["candidates"] = {letter: {t: values[t] for t in topics} for letter, values in puzzle.candidates.items()}
+        return view
+
     def close(self):
         self.commands.put(None)
         self.worker.join()
+        if self.game is not None:
+            self.game.end("server_closed")
+        if self.trial_log is not None:
+            self.trial_log.close()
 
 
 class PlayerHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             self.respond(200, self.server.page, "text/html; charset=utf-8")
+        elif self.path in ("/orbital.css", "/orbital-art.js"):
+            filename = self.path[1:]
+            mime = "text/css" if filename.endswith(".css") else "text/javascript"
+            self.respond(200, Path(__file__).with_name(filename).read_bytes(), mime)
+        elif self.path == "/facilitator":
+            self.respond(200, Path(__file__).with_name("player.html").read_bytes(), "text/html; charset=utf-8")
         elif self.path == "/api/state":
             self.json_response(200, self.server.session.snapshot())
         else:
@@ -208,6 +277,12 @@ def main():
     parser.add_argument("--port", type=int, default=8765, help="the browser console port")
     parser.add_argument("--sim-port", type=int, default=8010, help="the MuJoCo simulator port")
     parser.add_argument("--full", action="store_true", help="play all six signals")
+    parser.add_argument("--condition", choices=("guided", "direct"), default="guided")
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--log-dir", type=Path, default=Path("trials"))
+    parser.add_argument("--text-only", action="store_true", help="run both missions without a robot daemon")
+    parser.add_argument("--team-id", default="anonymous")
+    parser.add_argument("--scripted", action="store_true", help="label browser automation as scripted simulation")
     speech = parser.add_mutually_exclusive_group()
     speech.add_argument("--terminal-speech", action="store_true", help="display dialogue without reading it aloud")
     speech.add_argument("--elevenlabs", action="store_true", help="use the configured ElevenLabs voice for dialogue")
@@ -220,12 +295,17 @@ def main():
     except (ImportError, RuntimeError) as error:
         print(f"Camera card scanning is unavailable. {error}", flush=True)
         card_scanner = None
-    with open_reachy(port=args.sim_port, sim=True, speech=not args.terminal_speech,
-                     elevenlabs=args.elevenlabs, opening=opening_dialogue()) as output:
+    output_context = nullcontext(BrowserOutput(False)) if args.text_only else open_reachy(
+        port=args.sim_port, sim=True, speech=not args.terminal_speech,
+        elevenlabs=args.elevenlabs, opening=opening_dialogue())
+    with output_context as output:
         with ThreadingHTTPServer(("127.0.0.1", args.port), PlayerHandler) as server:
-            server.page = Path(__file__).with_name("player.html").read_bytes()
+            server.page = Path(__file__).with_name("kids.html").read_bytes()
             server.session = PlayerSession(output, count, card_scanner,
-                                           presentation="step" if args.full else "broadcast")
+                                           presentation="step" if args.full else "broadcast",
+                                           condition=args.condition, seed=args.seed, log_dir=args.log_dir,
+                                           mode="scripted_simulation" if args.scripted else "terminal" if args.text_only else "mujoco",
+                                           team_id=args.team_id, scenario="browser_automation" if args.scripted else None)
             print(f"Player console ready at http://127.0.0.1:{args.port}", flush=True)
             try:
                 server.serve_forever()

@@ -1,0 +1,7 @@
+{
+  "name": "astrobot-pilot-checks",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {"test:browser": "node scripts/check_browser.cjs"},
+  "devDependencies": {"playwright": "1.57.0"}
+}

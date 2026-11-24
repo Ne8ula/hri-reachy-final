@@ -14,6 +14,10 @@ class Stage(str, Enum):
     MISSION_2 = "mission_2"
     MISSION_2_VALIDATION = "mission_2_validation"
     RESULTS = "results"
+    FOLLOWUP_1 = "followup_1"
+    RATING_1 = "rating_1"
+    FOLLOWUP_2 = "followup_2"
+    RATING_2 = "rating_2"
 
 
 class Rate(Enum):
@@ -79,16 +83,23 @@ def opening_dialogue() -> tuple[Speak, ...]:
 
 
 def make_signals(count, seed=None):
+    if count not in (3, 6):
+        raise ValueError("A mission needs three or six signals.")
     signals = list(Rate) * (count // len(Rate))
     random.Random(seed).shuffle(signals)
     return tuple(signals)
 
 
 class Game:
-    def __init__(self, signals, condition="guided", presentation="step", record=None):
+    def __init__(self, signals, condition="guided", presentation="step", record=None, *, clock=time.monotonic):
         self.signals = tuple(signals)
         if len(self.signals) not in (3, 6):
             raise ValueError("A mission needs three or six signals.")
+        if condition not in ("guided", "direct") or presentation not in ("step", "broadcast"):
+            raise ValueError("Unknown feedback condition or presentation")
+        if any(not isinstance(rate, Rate) for rate in self.signals):
+            raise ValueError("Signals must be Rate values")
+        self.clock = clock
         self.condition = condition
         self.presentation = presentation
         self.record = record or (lambda event: None)
@@ -115,7 +126,7 @@ class Game:
                 and self.answer_slot is None)
 
     def _log(self, event, **fields):
-        elapsed = time.monotonic() - self.started_at
+        elapsed = self.clock() - self.started_at
         self.record({"event": event, "elapsed_seconds": round(elapsed, 3), **fields})
 
     def _transition(self, stage):
@@ -123,7 +134,7 @@ class Game:
         self._log("stage", stage=stage.value)
 
     def start(self):
-        self.started_at = time.monotonic()
+        self.started_at = self.clock()
         self._log("session_started", condition=self.condition, presentation=self.presentation,
                   signal_count=len(self.signals))
         self._transition(Stage.WELCOME)
@@ -219,7 +230,7 @@ class Game:
         clues = (
             "Try tapping along with the beeps. A longer wait between taps means a slower rhythm.",
             "Slow pulses have the longest gaps. Fast pulses have the shortest gaps.",
-            "Try tapping along. If it feels between the slow and fast rhythms, choose the middle rate.",
+            "Compare the gaps with all three practice rhythms before choosing a letter.",
         )
         return [Speak(f"Here's a hint for signal {index + 1}. {clues[level - 1]}", Emotion.ENCOURAGING)]
 
@@ -275,7 +286,7 @@ class Game:
             return [readback, *self._complete_mission()]
 
         if self.first_error_at is None:
-            self.first_error_at = time.monotonic()
+            self.first_error_at = self.clock()
         self.current = self.wrong[0]
         self.exposures += 1
         self._transition(Stage.MISSION_1)
@@ -303,7 +314,7 @@ class Game:
         recovery_seconds = None
         outcome = "first_attempt_correct"
         if self.first_error_at is not None:
-            recovery_seconds = round(time.monotonic() - self.first_error_at, 3)
+            recovery_seconds = round(self.clock() - self.first_error_at, 3)
             outcome = "assisted_after_disclosure" if self.disclosed else "corrected_without_disclosure"
         self._log("mission_1_completed", attempts=self.attempts, replays=self.replays,
                   exposures=self.exposures, outcome=outcome, recovery_seconds=recovery_seconds)

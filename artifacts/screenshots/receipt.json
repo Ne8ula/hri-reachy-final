@@ -1,0 +1,25 @@
+{
+  "checks": [
+    "both missions through visible controls",
+    "wrong-code recovery",
+    "rhythm browser audio context and cues",
+    "unaided follow-up controls",
+    "hidden planet evidence",
+    "two-clue submission",
+    "ratings and completion",
+    "restart",
+    "390px overflow check",
+    "clue reveal spin",
+    "no spin on repeat",
+    "reduced motion"
+  ],
+  "javascript_errors": [],
+  "screenshots": [
+    "completed.png",
+    "followup-planet.png",
+    "followup-rhythm.png",
+    "mission-1.png",
+    "mission-2-mobile.png",
+    "mission-2.png"
+  ]
+}

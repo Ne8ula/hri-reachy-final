@@ -12,12 +12,16 @@ from pathlib import Path
 
 from astro_cards import CardAction
 from game import Game, Pulse, Reaction, Speak, Stage, make_signals, opening_dialogue
+from study import StudySession, TrialLog
 
 
-COMMANDS = 'next, replay [number], help, ready, A/B/C, submit ABC, quit.'
+COMMANDS = ('next, replay [number], help, ready, A/B/C, submit ABC; '
+            'inspect atmosphere/temperature/density/orbit, choose A atmosphere density, '
+            'evidence atmosphere density; rate 1..5, skip, quit.')
 
 
 class TerminalOutput:
+    voice_status = "Terminal output"
     def __init__(self, fast):
         self.fast = fast
 
@@ -31,7 +35,7 @@ class TerminalOutput:
         for index in range(pulses):
             if index:
                 time.sleep(interval)
-            print("\a●", end=" ", flush=True)
+            print("\a*", end=" ", flush=True)
         print()
 
     def feedback(self, correct):
@@ -52,6 +56,12 @@ def keyboard_action(line):
     command = parts[0].lower()
     if command in ("quit", "q", "exit"):
         return ("quit", (), None)
+    if command == "skip" and len(parts) == 1:
+        return ("skip", (), None)
+    if command in ("inspect", "evidence", "rate"):
+        return (command, tuple(p.lower() for p in parts[1:]), None)
+    if command == "choose":
+        return (command, tuple([parts[1].upper(), *[p.lower() for p in parts[2:]]]) if len(parts) > 1 else (), None)
     if command in ("a", "b", "c") and len(parts) == 1:
         return ("answer", (command.upper(),), None)
     if command in ("help", "scan", "next") and len(parts) == 1:
@@ -146,12 +156,13 @@ def run(game, output, commands):
         else:
             command, answers, slot = entry
         if command == "quit":
-            game.record({"event": "session_ended", "stage": game.stage.value})
+            game.end("quit")
             return
         play(game.handle(command, answers=answers, slot=slot), output)
-        if game.stage == Stage.MISSION_2:
-            print("Mission 1 complete. Mission 2 is pending implementation.")
+        if game.stage == Stage.RESULTS:
+            print("Both missions complete. Trial saved.")
             return
+    game.end("input_exhausted")
 
 
 def main(argv=None):
@@ -172,7 +183,8 @@ def main(argv=None):
     parser.add_argument("--demo", action="store_true", help="play three signals instead of six")
     parser.add_argument("--presentation", choices=("step", "broadcast"), default="step")
     parser.add_argument("--condition", choices=("guided", "direct"), default="guided")
-    parser.add_argument("--seed", type=int, help="repeat the same signal order in matched sessions")
+    parser.add_argument("--seed", type=int, default=0, help="repeat the same puzzles in matched sessions")
+    parser.add_argument("--team-id", default="anonymous", help="anonymous team code, not participant names")
     parser.add_argument("--log", type=Path, help="save one session's events to a new JSONL path")
     parser.add_argument("--fast", action="store_true", help="show pulse timings instantly in terminal mode")
     args = parser.parse_args(argv)
@@ -199,7 +211,10 @@ def main(argv=None):
         output_context = nullcontext(TerminalOutput(args.fast))
 
     try:
-        log_context = args.log.open("x", encoding="utf-8", buffering=1) if args.log else nullcontext()
+        import uuid
+        log_path = args.log or Path("trials") / f"trial-{uuid.uuid4().hex}.jsonl"
+        mode = "robot" if args.robot else "mujoco" if args.sim else "terminal"
+        log_context = TrialLog(log_path, condition=args.condition, seed=args.seed, mode=mode, team_id=args.team_id)
         camera_context = webcam_frames(args.webcam_index) if args.camera == "webcam" else nullcontext()
         with log_context as log, output_context as output, camera_context as get_frame:
             if args.camera == "robot":
@@ -210,16 +225,14 @@ def main(argv=None):
 
                 scanner = CardScanner(answer_count=count, reverse_order=args.reverse_cards)
                 commands = camera_commands(get_frame, scanner)
-            def record(event):
-                if log:
-                    log.write(json.dumps(event) + "\n")
-
-            game = Game(make_signals(count, args.seed), args.condition, args.presentation, record)
+            game = StudySession(count, args.condition, args.presentation, args.seed, log.record)
             try:
                 run(game, output, commands)
             except (RuntimeError, OSError, KeyboardInterrupt):
-                record({"event": "session_interrupted", "stage": game.stage.value})
+                game.end("interrupted")
                 raise
+            finally:
+                print(f"Trial log: {log_path}")
     except FileExistsError as error:
         parser.exit(1, f"Log already exists. Use a new path. {error}\n")
     except (RuntimeError, ImportError, OSError) as error:

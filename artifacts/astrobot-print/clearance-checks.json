@@ -1,0 +1,48 @@
+{
+  "seated_star_and_panel_overlap_mm3": [
+    0.0,
+    0.0
+  ],
+  "sliding_insertion_max_overlap_mm3": [
+    0.0,
+    0.0
+  ],
+  "pose_samples": 100,
+  "pose_groups": [
+    "neutral",
+    "sleep",
+    "wake",
+    "NEUTRAL",
+    "WELCOMING",
+    "ATTENTIVE",
+    "ENCOURAGING",
+    "CELEBRATING",
+    "pulse",
+    "return"
+  ],
+  "max_new_interference_mm3_by_group": {
+    "neutral": 0,
+    "sleep": 0,
+    "wake": 0,
+    "NEUTRAL": 0,
+    "WELCOMING": 0,
+    "ATTENTIVE": 0,
+    "ENCOURAGING": 0,
+    "CELEBRATING": 0,
+    "pulse": 0,
+    "return": 0
+  },
+  "full_antenna_sweep_vs_crown_with_2mm_margin_mm3": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "stock_head_seam_mesh_overlap_mm3": 17.35495230060871,
+  "stock_torso_seam_mesh_overlap_mm3": 3.537165680076336,
+  "new_seam_overlap_mm3": [
+    17.354952300608694,
+    3.537165680076139
+  ],
+  "net_added_head_plastic_cm3": 6.173765104729076
+}

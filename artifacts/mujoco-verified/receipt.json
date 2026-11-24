@@ -1,0 +1,29 @@
+{
+  "utc": "2026-11-23T22:00:52.389934+00:00",
+  "daemon_port": 8010,
+  "simulator": "Reachy Mini 1.10.0 / MuJoCo",
+  "conditions": [
+    {
+      "condition": "guided",
+      "completed": true,
+      "speech_gestures": 48,
+      "pulse_sequences": 8,
+      "feedback_motions": 4,
+      "finite_joint_samples": 60,
+      "max_joint_range_radians": 0.2332357109402852,
+      "rest_pose_max_difference": 0.013170127430636062
+    },
+    {
+      "condition": "direct",
+      "completed": true,
+      "speech_gestures": 48,
+      "pulse_sequences": 8,
+      "feedback_motions": 4,
+      "finite_joint_samples": 60,
+      "max_joint_range_radians": 0.24400597777188948,
+      "rest_pose_max_difference": 0.014337969188193717
+    }
+  ],
+  "elapsed_wall_seconds": 55.09,
+  "limits": "No physical robot, camera, microphone, children, or paid speech. Speech gestures shortened to 0.15 s. Pulses and feedback use production adapter. Trial clock is synthetic; wall runtime reported separately. Windows sound API exercised; audibility was not independently measured."
+}

@@ -3,3 +3,10 @@ __pycache__/
 *.jsonl
 .env
 .env.local
+.cache/
+artifacts/qa/
+!artifacts/pilot/logs/*.jsonl
+!artifacts/pilot-final/logs/*.jsonl
+!artifacts/mujoco-final/*.jsonl
+!artifacts/pilot-verified/logs/*.jsonl
+node_modules/

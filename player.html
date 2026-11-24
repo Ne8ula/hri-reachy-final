@@ -65,24 +65,24 @@
 <body>
   <main>
     <header>
-      <p>ASTROBOT · Mission 1</p>
-      <h1>Crack the Cosmic Code</h1>
+      <p>ASTROBOT</p>
+      <h1>Facilitator controls</h1>
     </header>
-    <p class="intro"><span data-broadcast-only>Reachy plays all the signals in order. </span>Listen to each rhythm and choose a letter. <strong>A</strong> is slow, <strong>B</strong> is medium, and <strong>C</strong> is fast. Answer in the order you heard the signals.</p>
+
     <section class="console" aria-label="Player console">
       <div class="status-bar">
         <p role="status"><strong id="status">Connecting to Reachy…</strong><span id="progress"></span></p>
         <p id="voice-status" role="status" hidden></p>
         <button id="start-button" type="button" hidden>Start mission</button>
         <div class="voice-input" id="voice-input" hidden>
-          <button id="voice-toggle" type="button" aria-describedby="mic-status">Enable voice input</button>
+          <button id="voice-toggle" type="button" aria-describedby="mic-status">Use microphone</button>
           <p id="mic-status" role="status"></p>
         </div>
         <div class="camera" id="card-camera" hidden>
           <button id="camera-toggle" type="button" aria-controls="camera-feed" aria-expanded="false">Scan cards</button>
           <div id="camera-feed" hidden>
             <video id="camera-preview" aria-label="Live card preview" autoplay muted playsinline></video>
-            <p>Show <span data-step-only><strong>NEXT SIGNAL</strong>, </span><strong>REPLAY</strong> or <strong>HELP</strong> on your turn. Say <strong>“I’m ready to answer”</strong> to begin. Hold up one <strong>A</strong>, <strong>B</strong>, or <strong>C</strong> card per prompt, then lower it after Reachy responds.</p>
+            <p>Show one card at a time. Lower it after the chime.</p>
           </div>
           <p id="camera-notice" class="notice" role="status" hidden></p>
         </div>
@@ -222,12 +222,12 @@
 
       voiceInput.hidden = !ready && !voiceEnabled;
       voiceToggle.hidden = !Recognition;
-      const label = voiceEnabled ? 'Turn off voice input' : 'Enable voice input';
+      const label = voiceEnabled ? 'Turn off microphone' : 'Use microphone';
       if (voiceToggle.textContent !== label) voiceToggle.textContent = label;
       const message = voiceError || (ready && voiceEnabled
         ? (listener?.listening ? 'Listening for “I’m ready to answer”.' : 'Opening the microphone…')
         : ready ? 'Say “I’m ready to answer”, or type it in the command field.'
-          : 'Microphone paused. Reachy will prompt you when it is time to answer.');
+          : 'Microphone paused.');
       if (micStatus.textContent !== message) micStatus.textContent = message;
     }
 
@@ -397,15 +397,21 @@
       cameraAvailable = state.camera === true;
       if (!cameraAvailable) stopCamera();
       const answerSlot = phase === 'playing' ? state.answer_slot : null;
-      const status = answerSlot ? `Answer signal ${answerSlot}` : (phaseLabels[phase] || 'Connecting to Reachy…');
-      const currentSignal = !answerSlot && state.slot ? ` · Signal ${state.slot} of ${state.count}` : '';
+      const stageLabels = { mission_2: 'Find My Home Planet', followup_1: 'New rhythm',
+        followup_2: 'New planet', rating_1: 'Mission 1 feedback rating', rating_2: 'Mission 2 feedback rating' };
+      const status = phase === 'playing' && stageLabels[state.stage] ? stageLabels[state.stage]
+        : answerSlot ? `Answer signal ${answerSlot}` : (phaseLabels[phase] || 'Connecting to Reachy…');
+      const currentSignal = state.stage === 'mission_1' && !answerSlot && state.slot ? ` · Signal ${state.slot} of ${state.count}` : '';
       const example = state.count === 6 ? 'submit ABCBCA' : 'submit ABC';
-      const placeholder = answerSlot ? 'Enter A, B, or C' : (readyToAnswer ? 'I’m ready to answer' : 'Type a command');
+      const placeholder = state.stage === 'mission_2' ? 'inspect atmosphere / choose A atmosphere density'
+        : state.stage?.startsWith('rating_') ? 'rate 1 through rate 5, or skip'
+        : answerSlot ? 'Enter A, B, or C' : (readyToAnswer ? 'I’m ready to answer' : 'Type a command');
       if (statusLabel.textContent !== status) statusLabel.textContent = status;
-      const voice = state.voice || '';
+      const voice = state.voice?.startsWith('Dialogue shown as text') ? 'Read the dialogue below.' : '';
       if (voiceStatus.textContent !== voice) voiceStatus.textContent = voice;
       voiceStatus.hidden = !voice;
       if (progress.textContent !== currentSignal) progress.textContent = currentSignal;
+      document.querySelector('#commands').hidden = state.stage !== 'mission_1';
       if (submitExample.textContent !== example) submitExample.textContent = example;
       if (commandInput.placeholder !== placeholder) commandInput.placeholder = placeholder;
       renderLog(state.lines);

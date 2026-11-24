@@ -1,0 +1,2 @@
+reachy-mini[mujoco]==1.10.0
+opencv-python==5.1.0.95

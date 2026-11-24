@@ -11,6 +11,7 @@ COMMAND_IDS = {0: "help", 1: "replay", 2: "submit", 3: "scan"}
 ANSWER_IDS = {4: "A", 5: "B", 6: "C"}
 QR_PREFIX = "ASTROBOT:"
 QR_COMMANDS = {"NEXT": "scan", "REPLAY": "replay", "HELP": "help", "SUBMIT": "submit"}
+PLANET_TOPICS = {"ATMOSPHERE", "TEMPERATURE", "DENSITY", "ORBIT"}
 
 
 @dataclass(frozen=True)
@@ -125,6 +126,8 @@ class CardScanner:
         if not payload.startswith(QR_PREFIX):
             return None, None
         card = payload[len(QR_PREFIX):]
+        if card in PLANET_TOPICS:
+            return CardAction("inspect", (card.lower(),)), payload
         if card in QR_COMMANDS:
             return CardAction(QR_COMMANDS[card]), payload
         if len(card) == 2 and card[0] in "ABC" and card[1] in "123456":

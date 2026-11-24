@@ -410,7 +410,7 @@ class ReachyOutput:
                         onset = first_pulse + index * interval
                         sleep(max(0.0, onset - monotonic()))
                         if self.sim:
-                            print("●", end=" ", flush=True)
+                            print("*", end=" ", flush=True)
                         for step, pose in enumerate(accents[index % 2], start=1):
                             sleep(max(0.0, onset + step * step_seconds - monotonic()))
                             self.mini.set_target(**pose)
@@ -475,6 +475,16 @@ class ReachyOutput:
                 with suppress(Exception):
                     self.mini.media.stop_playing()
                 raise
+            return
+
+        if sys.platform == "win32":
+            import winsound
+
+            winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_ASYNC)
+            try:
+                yield
+            finally:
+                winsound.PlaySound(None, 0)
             return
 
         player = next(

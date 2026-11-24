@@ -1,0 +1,68 @@
+{
+  "01_helmet_front": {
+    "watertight": true,
+    "oriented": true,
+    "components": 1,
+    "size_mm": [
+      150.0,
+      99.0,
+      26.0
+    ],
+    "volume_mm3": 39543.9
+  },
+  "02_helmet_rear": {
+    "watertight": true,
+    "oriented": true,
+    "components": 1,
+    "size_mm": [
+      150.0,
+      88.0,
+      69.57
+    ],
+    "volume_mm3": 61497.53
+  },
+  "03_star": {
+    "watertight": true,
+    "oriented": true,
+    "components": 1,
+    "size_mm": [
+      38.0,
+      40.9,
+      7.6
+    ],
+    "volume_mm3": 4483.12
+  },
+  "04_body_upper": {
+    "watertight": true,
+    "oriented": true,
+    "components": 1,
+    "size_mm": [
+      155.0,
+      157.3,
+      119.85
+    ],
+    "volume_mm3": 131032.67
+  },
+  "05_body_lower": {
+    "watertight": true,
+    "oriented": true,
+    "components": 1,
+    "size_mm": [
+      154.98,
+      155.0,
+      52.33
+    ],
+    "volume_mm3": 97132.87
+  },
+  "06_chest_panel": {
+    "watertight": true,
+    "oriented": true,
+    "components": 1,
+    "size_mm": [
+      44.0,
+      18.0,
+      7.55
+    ],
+    "volume_mm3": 4532.89
+  }
+}
