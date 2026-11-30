@@ -267,7 +267,7 @@
     async function scanCameraFrame(session) {
       const started = performance.now();
       try {
-        if (cameraSession !== session || !connected || sending || phase !== 'playing'
+        if (cameraSession !== session || !connected || sending || !['playing', 'busy', 'pausing'].includes(phase)
           || document.hidden || cameraPreview.readyState < 2) return;
 
         const { videoWidth, videoHeight } = cameraPreview;
@@ -280,7 +280,7 @@
         }
         cameraContext.drawImage(cameraPreview, 0, 0, width, height);
         const frame = await new Promise(resolve => cameraCanvas.toBlob(resolve, 'image/jpeg', 0.82));
-        if (!frame || cameraSession !== session || !connected || sending || phase !== 'playing') return;
+        if (!frame || cameraSession !== session || !connected || sending || !['playing', 'busy', 'pausing'].includes(phase)) return;
 
         const response = await fetch('/api/cards', {
           method: 'POST',
@@ -408,14 +408,12 @@
       cameraAvailable = state.camera === true;
       if (!cameraAvailable) stopCamera();
       const answerSlot = phase === 'playing' ? state.answer_slot : null;
-      const stageLabels = { mission_2: 'Find My Home Planet', followup_1: 'New rhythm',
-        followup_2: 'New planet', rating_1: 'Mission 1 feedback rating', rating_2: 'Mission 2 feedback rating' };
+      const stageLabels = { mission_2: 'Find My Home Planet', followup_1: 'New rhythm' };
       const status = phase === 'playing' && stageLabels[state.stage] ? stageLabels[state.stage]
         : answerSlot ? `Answer signal ${answerSlot}` : (phaseLabels[phase] || 'Connecting to Reachy…');
       const currentSignal = state.stage === 'mission_1' && !answerSlot && state.slot ? ` · Signal ${state.slot} of ${state.count}` : '';
       const example = state.count === 6 ? 'submit ABCBCA' : 'submit ABC';
-      const placeholder = state.stage === 'mission_2' ? 'inspect atmosphere / choose A atmosphere density'
-        : state.stage?.startsWith('rating_') ? 'rate 1 through rate 5, or skip'
+      const placeholder = state.stage === 'mission_2' ? 'help, replay, or choose A'
         : answerSlot ? 'Enter A, B, or C' : (readyToAnswer ? 'I’m ready to answer' : 'Type a command');
       if (statusLabel.textContent !== status) statusLabel.textContent = status;
       const voice = state.voice?.startsWith('Dialogue shown as text') ? 'Read the dialogue below.' : '';

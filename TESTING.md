@@ -1,6 +1,6 @@
 # ASTROBOT testing and pilot
 
-Both missions run through `StudySession`. The child screen is `kids.html`; `player.html` is the facilitator console. `game.py` retains the rhythm rules, `planets.py` contains fictional clue data, and `study.py` implements Mission 2, assessments, ratings, and durable logs. No paid API is required.
+Both missions run through `StudySession`. The player screen is `kids.html` and `player.html` is the facilitator console. `game.py` retains the rhythm rules, `planets.py` contains Solar System clue data, and `study.py` implements Mission 2, the optional rhythm follow-up, and trial logs. No paid API is required.
 
 ## Setup and execution
 
@@ -42,11 +42,11 @@ Omit `--text-only` to use the running MuJoCo daemon for output. Use `--condition
 .venv/Scripts/python.exe astrobot.py --demo --seed 11 --condition guided --team-id TEAM01 --log trials/TEAM01.jsonl
 ```
 
-In Mission 2, use `inspect atmosphere`, `inspect temperature`, `inspect density`, and `inspect orbit`. Submit `choose A atmosphere density`, substituting the team's planet and evidence. Or scan an A/B/C card and enter `evidence atmosphere density`. Investigation QR payloads are `ASTROBOT:ATMOSPHERE`, `ASTROBOT:TEMPERATURE`, `ASTROBOT:DENSITY`, and `ASTROBOT:ORBIT`; printing and physical recognition remain to be checked. Browser controls require no cards. A/B/C answers also work for the unaided questions. After each follow-up, use `rate 1` through `rate 5`, or `skip`.
+In Mission 2, select **Ask for a Clue**, type `help`, or show the [Hint card](hint-card.html) to reveal one property for all three planets. The order is shuffled per seed. Lower the card after the chime and wait for the clue before reusing it. **Hear it Again** repeats the last clue without revealing another topic. Choose a planet on the player screen or type `choose A` using the team's letter.
 
-Density is a qualitative high/low clue and orbit denotes a long/short/medium orbital period. Planet drawings are decorative and do not encode the answer. The training and transfer cases are authored fictional data, not measured planetary science. Each case has exactly one candidate matching all four properties. A main-mission choice requires two distinct, previously inspected properties. The transfer question supplies a new profile and all candidate values, with one choice and no feedback, hints, or retries.
+The three planets use one-word categories based on measured Solar System properties. Exactly one matches the home profile. The correct choice finishes Mission 2 and triggers spoken congratulations.
 
-## Pilot performed in simulation
+## Historical pilot performed in simulation
 
 We ran 24 scripted trials: 3 seeds (11, 22, 33) × 4 scenarios × 2 feedback conditions. Conditions receive identical puzzles and scripted behavior. The scenarios are first-attempt success, recovery after a mistake, repeated mistakes with deliberately wrong transfer answers, and an intentional stop before the second transfer answer. Each command advances a virtual clock by two seconds. These times are fixtures, not children's performance.
 
@@ -62,7 +62,7 @@ After each mission, the team agrees on one unaided answer, then optionally rates
 
 ## Logs and analysis
 
-`TrialLog` assigns a unique ID and records anonymous team code, seed, condition, mode, scenario, UTC start, schema version, and ordered events. Each mission records attempts, correct counts, hints, replays, disclosure, completion, recovery time, transfer answer, and optional rating. Browser resets and handled interruptions create abort events. An abrupt process kill may leave an incomplete log without an abort marker; missing outcomes remain missing.
+`TrialLog` assigns a unique ID and records anonymous team code, seed, condition, mode, scenario, UTC start, schema version, and ordered events. The logs track attempts, correct counts, hints, replays, disclosure, completion, and recovery time. The optional Mission 1 follow-up records its answer. Browser resets and handled interruptions create abort events. An abrupt process kill may leave an incomplete log without an abort marker.
 
 `analyze_trials.py` emits one CSV row per trial and mission. First-attempt rhythm accuracy is correct slots divided by signal count; planet accuracy is a binary correct choice. Follow-up accuracy uses only answered questions and reports missing questions separately. Summaries separate mode, presentation, signal count, condition, and mission, and include the feedback-exposed subset. A missing rating never becomes zero. Duplicate IDs, corrupt sequences, and inconsistent metadata are rejected. Recovery timing includes feedback playback; synthetic timing must not be used as participant evidence. Keep real-team logs separate from automated fixtures, and use `--scripted` when driving the browser automatically.
 
@@ -76,4 +76,4 @@ npm install
 npm run test:browser
 ```
 
-The browser script expects a fresh ready screen on port 8765. It tests visible controls through both missions, mistake recovery, unaided restrictions, evidence selection, ratings, completion, restart, no JavaScript errors, and no horizontal overflow at 390px. It captures the actual child-facing pages; it does not fabricate screen states. Browser audio scheduling is exercised, but audibility and physical microphone/card use still need an in-room check.
+The browser script expects a fresh ready screen on port 8765. It tests the automatic handoff between missions, mistake recovery, named planets, direct selection, completion, restart, JavaScript errors, and layout at 390px. It captures the player pages and exercises browser audio scheduling.

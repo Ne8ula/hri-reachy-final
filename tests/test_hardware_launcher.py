@@ -10,11 +10,44 @@ from unittest.mock import Mock, call, patch
 
 import astrobot
 import astrobot_play
-from game import Emotion
+from game import Emotion, make_signals
 from reachy_output import FACE_TRACKING_WEIGHT, ReachyOutput, _check_physical_robot, open_reachy
 
 
 class HardwareLauncherTests(unittest.TestCase):
+    def test_correct_code_opens_mission_two_before_narration_finishes(self):
+        speaking, release = Event(), Event()
+
+        class Output(astrobot_play.TerminalOutput):
+            def speak(self, text, emotion):
+                if "Navigation restored!" in text:
+                    speaking.set()
+                    release.wait(3)
+
+        with TemporaryDirectory() as log_dir, redirect_stdout(StringIO()):
+            player = astrobot_play.PlayerSession(Output(fast=True), 3, log_dir=log_dir,
+                                                 presentation="broadcast", seed=11)
+            try:
+                self.assertEqual(player.submit("start")[0], 200)
+                deadline = monotonic() + 3
+                while not player.snapshot()["ready_to_answer"] and monotonic() < deadline:
+                    sleep(.01)
+                code = "".join(rate.name for rate in make_signals(3, 11))
+                self.assertEqual(player.submit(f"submit {code}")[0], 200)
+                self.assertTrue(speaking.wait(3))
+                state = player.snapshot()
+                self.assertEqual((state["phase"], state["stage"]), ("busy", "mission_2"))
+                self.assertFalse(state["ready_to_answer"])
+                self.assertEqual(state["view"]["candidates"], {"A": {}, "B": {}, "C": {}})
+                release.set()
+                deadline = monotonic() + 3
+                while player.snapshot()["phase"] == "busy" and monotonic() < deadline:
+                    sleep(.01)
+                self.assertEqual(player.snapshot()["phase"], "playing")
+            finally:
+                release.set()
+                player.close()
+
     def test_browser_physical_routes_and_log_mode(self):
         cases = (
             (["--local"], None, True, 8000, True),
@@ -37,29 +70,34 @@ class HardwareLauncherTests(unittest.TestCase):
                 self.assertEqual(state["robot_camera"], robot_camera)
                 self.assertEqual(state["camera"], not robot_camera)
 
-    def test_robot_camera_card_reaches_browser_game(self):
+    def test_robot_camera_reuses_the_hint_card_through_all_four_clues(self):
         import cv2
+        import numpy as np
 
         from astro_cards import CardScanner
 
-        code = cv2.QRCodeEncoder_create().encode("ASTROBOT:A1")
+        code = cv2.QRCodeEncoder_create().encode("ASTROBOT:HELP")
         code = cv2.copyMakeBorder(code, 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=255)
         frame = cv2.resize(code, (300, 300), interpolation=cv2.INTER_NEAREST)
         output = astrobot_play.TerminalOutput(fast=True)
-        scanned = Event()
-        output.card_scanned = scanned.set
+        blank = np.full_like(frame, 255)
+        camera_frame = blank
         with TemporaryDirectory() as log_dir, redirect_stdout(StringIO()):
-            player = astrobot_play.PlayerSession(output, 3, CardScanner(3), log_dir=log_dir,
-                                                 presentation="broadcast", robot_camera=lambda: frame)
+            player = astrobot_play.PlayerSession(output, 3, CardScanner(hint_only=True),
+                                                 log_dir=log_dir, robot_camera=lambda: camera_frame)
             try:
-                self.assertEqual(player.submit("start")[0], 200)
-                deadline = monotonic() + 3
-                while not player.snapshot()["ready_to_answer"] and monotonic() < deadline:
-                    sleep(0.01)
-                self.assertEqual(player.submit("ready")[0], 200)
-                self.assertTrue(scanned.wait(3))
+                self.assertEqual(player.submit("game 2")[0], 200)
+                for expected in range(1, 5):
+                    camera_frame = frame
+                    deadline = monotonic() + 3
+                    while len(player.snapshot()["view"].get("inspected", ())) < expected and monotonic() < deadline:
+                        sleep(.01)
+                    state = player.snapshot()
+                    self.assertEqual(len(state["view"]["inspected"]), expected)
+                    self.assertEqual({len(values) for values in state["view"]["candidates"].values()}, {expected})
+                    camera_frame = blank
+                    sleep(.45)
                 self.assertTrue(player.snapshot()["robot_camera_ready"])
-                self.assertIn({"speaker": "You", "text": "A"}, player.snapshot()["lines"])
             finally:
                 player.close()
 

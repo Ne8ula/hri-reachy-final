@@ -30,7 +30,7 @@ class BrowserOutput(TerminalOutput):
 class PlayerSession:
     def __init__(self, output, count, card_scanner=None, *, presentation="step",
                  condition="guided", seed=0, log_dir=Path("trials"), mode="mujoco", team_id="anonymous",
-                 scenario=None, robot_camera=None, skip_mission_1_followup=False, robot_voice=None):
+                 scenario=None, robot_camera=None, skip_mission_1_followup=True, robot_voice=None):
         self.output = output
         self.count = count
         self.card_scanner = card_scanner
@@ -243,11 +243,13 @@ class PlayerSession:
 
         with self.camera_lock:
             with self.lock:
-                if self.phase != "playing":
+                if self.phase not in ("playing", "busy", "pausing", "paused"):
                     return 200, None
+                accepting_actions = self.phase == "playing"
                 accepting_answer = self.answer_slot is not None
             try:
-                actions = self.card_scanner.scan(frame, accept_answer=accepting_answer)
+                actions = self.card_scanner.scan(frame, accept_answer=accepting_answer,
+                                                 accept_actions=accepting_actions)
             except cv2.error:
                 return 400, "The camera image could not be read."
 
@@ -292,6 +294,13 @@ class PlayerSession:
                         self.view = self._public_view(game)
                 else:
                     events = game.handle(command, answers=answers, slot=slot)
+                    with self.lock:
+                        if (self.phase != "restarting" and game.stage == Stage.MISSION_2
+                                and self.stage != Stage.MISSION_2.value):
+                            self.stage = game.stage.value
+                            self.view = self._public_view(game)
+                            self.answer_slot = None
+                            self.ready_to_answer = False
                 for event in events:
                     with self.lock:
                         self._wait_while_paused()
@@ -346,12 +355,13 @@ class PlayerSession:
     @staticmethod
     def _public_view(game):
         # Explicit allowlist: never serialize answer keys or hidden candidate values.
-        view = {"stage": game.stage.value, "selected": game.selected, "inspected": sorted(game.inspected)}
-        if game.stage in (Stage.MISSION_2, Stage.FOLLOWUP_2):
-            puzzle = game.planet if game.stage == Stage.MISSION_2 else game.transfer_planet
-            topics = game.inspected if game.stage == Stage.MISSION_2 else puzzle.target.keys()
+        view = {"stage": game.stage.value, "inspected": sorted(game.inspected)}
+        if game.stage == Stage.MISSION_2:
+            puzzle = game.planet
             view["target"] = puzzle.target.copy()
-            view["candidates"] = {letter: {t: values[t] for t in topics} for letter, values in puzzle.candidates.items()}
+            view["names"] = puzzle.names.copy()
+            view["candidates"] = {letter: {t: values[t] for t in game.inspected}
+                                  for letter, values in puzzle.candidates.items()}
         return view
 
     def close(self):
@@ -447,8 +457,11 @@ def main(argv=None):
     parser.add_argument("--card-camera", choices=("robot", "webcam"),
                         help="camera for QR cards (defaults to Reachy's camera in physical mode)")
     parser.add_argument("--full", action="store_true", help="play all six signals")
-    parser.add_argument("--skip-mission-1-followup", action="store_true",
-                        help="keep the Mission 1 rating and go straight to it after the correct code")
+    followup = parser.add_mutually_exclusive_group()
+    followup.add_argument("--mission-1-followup", dest="skip_mission_1_followup", action="store_false",
+                          help="ask one extra rhythm question before Mission 2")
+    followup.add_argument("--skip-mission-1-followup", action="store_true", help=argparse.SUPPRESS)
+    parser.set_defaults(skip_mission_1_followup=True)
     parser.add_argument("--condition", choices=("guided", "direct"), default="guided")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--log-dir", type=Path, default=Path("trials"))
@@ -474,7 +487,7 @@ def main(argv=None):
     try:
         from astro_cards import CardScanner
 
-        card_scanner = CardScanner(answer_count=count)
+        card_scanner = CardScanner(answer_count=count, hint_only=True)
     except (ImportError, RuntimeError) as error:
         print(f"Camera card scanning is unavailable. {error}", flush=True)
         card_scanner = None

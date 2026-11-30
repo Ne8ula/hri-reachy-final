@@ -15,9 +15,6 @@ class Stage(str, Enum):
     MISSION_2_VALIDATION = "mission_2_validation"
     RESULTS = "results"
     FOLLOWUP_1 = "followup_1"
-    RATING_1 = "rating_1"
-    FOLLOWUP_2 = "followup_2"
-    RATING_2 = "rating_2"
 
 
 class Rate(Enum):
@@ -149,12 +146,12 @@ class Game:
         )
         if self.presentation == "step":
             signal_intro = f"Now let’s hear {count} mystery signals, one at a time."
-            card_options = ("Show me the Next Signal card to keep going, the Replay card to hear the current "
-                            "signal again, or the Help card for a clue.")
+            card_options = ("Use Next Signal to keep going, replay to hear the current signal again, "
+                            "or show me the Hint card for a clue.")
         else:
             signal_intro = f"Now I’ll play {count} mystery signals in a row."
-            card_options = (f"Before you answer, you can show me the Replay card to hear all {count} again "
-                            "or the Help card for a clue.")
+            card_options = (f"Before you answer, you can replay all {count} signals "
+                            "or show me the Hint card for a clue.")
         instructions = Speak(
             f"{signal_intro} Pick one letter for each signal and keep the letters in the order you hear "
             f"the signals. {card_options} Ready? Listen closely.",
@@ -186,7 +183,7 @@ class Game:
             return []
         if command == "scan":
             if self.answer_slot is not None:
-                return [Speak(f"Show one answer card for signal {self.answer_slot}.")]
+                return [Speak(f"Choose A, B, or C for signal {self.answer_slot}.")]
             if self.presentation == "broadcast":
                 return [self._ready_prompt()]
             if len(self.presented) < len(self.signals):
@@ -241,7 +238,7 @@ class Game:
                 Speak("Listen to all the signals before giving your answers.", Emotion.ATTENTIVE)
             ]
         if len(answers) != 1 or answers[0] not in Rate.__members__:
-            return [Speak(f"Show one A, B, or C card for signal {slot}.")]
+            return [Speak(f"Choose A, B, or C for signal {slot}.")]
 
         letter = answers[0]
         self.answers_in_progress.append(letter)
@@ -249,7 +246,7 @@ class Game:
         if slot == len(self.signals):
             return self._submit(self.answers_in_progress)
         confirmation = (f"I got the letter {letter} for signal {slot}. "
-                        f"Now show me your card for signal {self.answer_slot}.")
+                        f"Now choose a letter for signal {self.answer_slot}.")
         spoken_text = confirmation.replace("letter A ", "letter ay ") if letter == "A" else None
         return [Speak(confirmation, Emotion.ATTENTIVE, spoken_text=spoken_text)]
 
@@ -261,8 +258,7 @@ class Game:
             if self.answers_in_progress is None:
                 self.answers_in_progress = []
                 self._log("guided_submission_started")
-            return [Speak(f"Show me your letter card for signal {self.answer_slot}. "
-                          "Face the QR code toward my camera. You can lower the card when you hear the chime.",
+            return [Speak(f"Choose A, B, or C for signal {self.answer_slot}.",
                           Emotion.ATTENTIVE)]
         if len(answers) != len(self.signals) or any(answer not in Rate.__members__ for answer in answers):
             self._log("submission_rejected", reason="invalid_answer_row")
@@ -305,7 +301,7 @@ class Game:
         else:
             self._log("feedback", condition=self.condition, incorrect_slots=slots, disclosed_slots=[])
             revisions = "Pay attention to how long you wait between beeps."
-        replay = ("Show the Replay card to hear all the signals again." if self.presentation == "broadcast" else
+        replay = ("You can replay all the signals." if self.presentation == "broadcast" else
                   "Use Replay to hear a signal again.")
         return Speak(f"Good try, crew! Let’s listen again to {signal_label} {slot_list}. {revisions} {replay}",
                      Emotion.ENCOURAGING)

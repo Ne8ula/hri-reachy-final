@@ -1,4 +1,4 @@
-"""Read Mission 1 command and answer cards from Reachy Mini camera frames."""
+"""Read ASTROBOT cards from Reachy Mini camera frames."""
 
 from __future__ import annotations
 
@@ -37,6 +37,7 @@ class CardScanner:
         command_ids: Mapping[int, str] = COMMAND_IDS,
         answer_ids: Mapping[int, str] = ANSWER_IDS,
         reverse_order: bool = False,
+        hint_only: bool = False,
     ):
         if answer_count < 1 or stable_frames < 1:
             raise ValueError("Answer count and stable frame count must be positive.")
@@ -62,13 +63,14 @@ class CardScanner:
         self._answer_ids = dict(answer_ids)
         self._answer_count = answer_count
         self._reverse_order = reverse_order
+        self._hint_only = hint_only
         self._stable_frames = stable_frames
         self._candidate = None
         self._candidate_frames = 0
         self._latched_card = None
 
-    def scan(self, frame, *, accept_answer: bool = True) -> list[CardAction]:
-        """Process a frame from mini.media.get_frame() and emit at most one action."""
+    def scan(self, frame, *, accept_answer: bool = True, accept_actions: bool = True) -> list[CardAction]:
+        """Read a frame. Release a lowered card even when actions are suspended."""
         if frame is None:
             # A missing camera frame is not evidence that a card was removed.
             self._candidate_frames = 0
@@ -76,10 +78,14 @@ class CardScanner:
 
         action, card = self._read_qr(frame)
         if card is not None:
-            if action is None or (action.command == "answer" and not accept_answer):
+            if (action is None or (self._hint_only and action.command != "help")
+                    or (action.command == "answer" and not accept_answer)):
                 self._candidate_frames = 0
                 return []
-            return self._debounce(action, card)
+            return self._debounce(action, card, accept_actions=accept_actions)
+
+        if self._hint_only:
+            return self._debounce(None, None, accept_actions=accept_actions)
 
         commands, answer_cards = self._read_aruco(frame)
         if len(commands) > 1:
@@ -87,12 +93,12 @@ class CardScanner:
             return []
 
         if not commands:
-            return self._debounce(None, None)
+            return self._debounce(None, None, accept_actions=accept_actions)
         command = commands[0]
         answers = self._ordered_answers(answer_cards) if command == "submit" else ()
-        return self._debounce(CardAction(command, answers), command)
+        return self._debounce(CardAction(command, answers), command, accept_actions=accept_actions)
 
-    def _debounce(self, action: CardAction | None, card: str | None) -> list[CardAction]:
+    def _debounce(self, action: CardAction | None, card: str | None, *, accept_actions: bool) -> list[CardAction]:
         candidate = (action, card)
         if candidate != self._candidate:
             self._candidate = candidate
@@ -103,7 +109,7 @@ class CardScanner:
         if action is None:
             self._latched_card = None
             return []
-        if card == self._latched_card:
+        if not accept_actions or card == self._latched_card:
             return []
         self._latched_card = card
         return [action]

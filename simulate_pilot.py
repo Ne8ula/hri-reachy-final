@@ -51,34 +51,25 @@ def scripted_trial(session, scenario, clock, output=None):
         act("answer", (letter,))
     assert session.stage == Stage.FOLLOWUP_1
     act("help")  # Must be rejected; actual test suite verifies the rejection.
+    if scenario == "aborted_followup":
+        session.end("scripted_abort")
+        return
     answer = session.transfer_rate.name
     if scenario == "multiple_errors":
         answer = "B" if answer == "A" else "A"
     act("answer", (answer,))
-    act("skip")  # A scripted team cannot provide a subjective rating.
     assert session.stage == Stage.MISSION_2
-    for topic in TOPICS:
-        act("inspect", (topic,))
+    for _ in TOPICS:
+        act("help")
     correct = session.planet.answer
     if scenario != "first_correct":
         wrong = next(letter for letter in "ABC" if letter != correct)
-        act("choose", (wrong, "atmosphere", "density"))
+        act("choose", (wrong,))
         act("help")
         act("replay")
         if scenario == "multiple_errors":
-            act("choose", (wrong, "atmosphere", "density"))
+            act("choose", (wrong,))
     act("answer", (correct,))
-    act("evidence", ("atmosphere", "density"))
-    assert session.stage == Stage.FOLLOWUP_2
-    act("replay")
-    if scenario == "aborted_followup":
-        session.end("scripted_abort")
-        return
-    answer = session.transfer_planet.answer
-    if scenario == "multiple_errors":
-        answer = next(letter for letter in "ABC" if letter != answer)
-    act("answer", (answer,))
-    act("skip")
     assert session.stage == Stage.RESULTS
 
 

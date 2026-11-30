@@ -27,7 +27,7 @@
 
 
 
-  <h1 id="title">Crack the Cosmic Code</h1>
+  <h1 id="title" tabindex="-1">Crack the Cosmic Code</h1>
 
   <p class="intro" id="intro">Listen to the beeps. Remember each rhythm in order.</p>
 
@@ -39,15 +39,9 @@
 
     </div>
 
-    <div id="planet-view" hidden><p class="profile" id="profile"></p><div class="planets" id="planets"></div><div class="investigate" id="investigate"></div>
+    <div id="planet-view" hidden><p class="profile" id="profile"></p><div class="planets" id="planets"></div></div>
 
-      <div class="evidence" id="evidence" hidden><p>Pick two matching clues.</p><div class="checks" id="checks"></div><button class="primary" id="confirm">Check our choice</button></div>
-
-    </div>
-
-    <div id="rating" hidden><p class="label" style="text-align:left">1 = not helpful &nbsp; · &nbsp; 5 = very helpful</p><div class="ratings"><button data-cmd="rate 1">1</button><button data-cmd="rate 2">2</button><button data-cmd="rate 3">3</button><button data-cmd="rate 4">4</button><button data-cmd="rate 5">5</button></div><button data-cmd="skip">Skip</button></div>
-
-    <div class="actions"><button class="primary" id="start" data-cmd="start">Start</button><button id="next" data-cmd="next">Next signal →</button><button id="ready" class="primary" data-cmd="ready">Enter code</button><button id="replay" data-cmd="replay">Hear it again</button><button id="hint" data-cmd="help">Ask for a clue</button></div>
+    <div class="actions"><button class="primary" id="start" data-cmd="start">Start</button><button id="next" data-cmd="next">Next signal →</button><button id="ready" class="primary" data-cmd="ready">Enter code</button><button id="hint" data-cmd="help">Ask for a Clue</button><button id="replay" data-cmd="replay">Hear it Again</button></div>
 
     <p id="status" role="status">Connecting to Astro Bot…</p><p id="error" role="alert" hidden></p>
 
@@ -67,11 +61,11 @@
 
   orbitalArt.mount($('signal-world'));
 
-  let previousClues = null;
+  let previousClues = null, previousStage = null;
 
   const topics = ['atmosphere','temperature','density','orbit'];
 
-  let state=null, pending=false, audio=null, lastCue=0, nextAudioTime=0, lastPlanetKey='', lastDialogue='', selectedClues=new Set();
+  let state=null, pending=false, audio=null, lastCue=0, nextAudioTime=0, lastPlanetKey='', lastDialogue='';
 
   async function send(command) {
 
@@ -101,8 +95,6 @@
 
   document.addEventListener('click', e=>{const b=e.target.closest('[data-cmd]'); if(b&&!b.disabled)send(b.dataset.cmd);});
 
-  $('confirm').onclick=()=>send('evidence '+[...selectedClues].join(' '));
-
   function updateButtons(){
 
     const playable=state?.phase==='playing'&&!pending;
@@ -125,9 +117,7 @@
     if(pause.textContent!==pauseLabel)pause.textContent=pauseLabel;
 
     document.querySelectorAll('.answer').forEach(b=>b.disabled=!playable||state?.answer_slot==null);
-    document.querySelectorAll('#checks input').forEach(input=>input.disabled=!playable);
-
-    $('confirm').disabled=!playable||selectedClues.size!==2;
+    if(state?.stage==='mission_2' && state.view?.inspected?.length===topics.length) $('hint').disabled=true;
 
   }
 
@@ -153,22 +143,24 @@
 
   function render(){
 
-    const s=state.stage, isPlanet=['mission_2','followup_2'].includes(s), follow=s?.startsWith('followup'), rating=s?.startsWith('rating'), done=state.phase==='complete';
+    const s=state.stage, isPlanet=s==='mission_2', follow=s==='followup_1', done=state.phase==='complete';
+    const missionHandoff=isPlanet&&(previousStage==='mission_1'||previousStage==='followup_1');
+    previousStage=s;
 
     document.body.classList.toggle('planet-mode',isPlanet);
-    $('rhythm').hidden=isPlanet||rating||done; $('planet-view').hidden=!isPlanet; $('rating').hidden=!rating;
+    $('rhythm').hidden=isPlanet||done; $('planet-view').hidden=!isPlanet;
 
     $('start').hidden=state.phase!=='ready'; $('next').hidden=s!=='mission_1'||state.ready_to_answer||state.answer_slot!=null||state.presentation==='broadcast';
 
-    $('ready').hidden=!state.ready_to_answer; $('replay').hidden=follow||rating||done||state.phase==='ready'; $('hint').hidden=$('replay').hidden;
+    $('ready').hidden=!state.ready_to_answer; $('replay').hidden=follow||done||state.phase==='ready'; $('hint').hidden=$('replay').hidden;
 
     $('restart').hidden=state.phase==='ready';
 
-    $('title').textContent=done?'Astro Bot is home!':rating?'How helpful was Astro Bot’s feedback?':s==='followup_2'?'Which planet matches?':isPlanet?'Find My Home Planet':follow?'One more rhythm':'Crack the Cosmic Code';
-    const instruction=follow?(isPlanet?'Choose once using the new clues.':'Listen once. Choose A, B, or C.') : isPlanet?'Tap a clue, then choose the planet that matches my home.':'Listen to the beeps. Remember each rhythm in order.';
+    const lines=state.lines.filter(line=>line.speaker==='Reachy');
+    $('title').textContent=done?'Astro Bot is home!':isPlanet?'Find My Home Planet':follow?'One more rhythm':'Crack the Cosmic Code';
+    const instruction=done?lines.at(-1)?.text||'Mission complete.':follow?'Listen once. Choose A, B, or C.':isPlanet?'Reveal clues, then choose the planet that matches my home.':'Listen to the beeps. Remember each rhythm in order.';
     $('intro').textContent=instruction;
-    $('intro').hidden=done||rating;
-    const secondGame=isPlanet||s==='rating_2'||done;
+    const secondGame=isPlanet||done;
     for(const [id,current] of [['step1',!secondGame],['step2',secondGame]]) {
       $(id).classList.toggle('active',current);
       $(id).setAttribute('aria-current',current?'step':'false');
@@ -178,16 +170,13 @@
     $('rhythm-label').textContent=slotLabel;
     $('rhythm-label').hidden=!slotLabel;
 
-    const lines=state.lines.filter(line=>line.speaker==='Reachy');
     let message=lines.at(-1)?.text || 'Can you fix my map?';
     if (s==='mission_1' && message.includes('say "')) {
       const feedback=lines.at(-2)?.text || '';
       message=feedback.startsWith('Good try') ? feedback : '';
     }
-    if (isPlanet && (message.startsWith('Investigate with') || message.includes('selected. Enter evidence') ||
-        /^(Atmosphere|Temperature|Density|Orbit)\. Planet |^Planet A:/.test(message))) message='';
     if (s==='mission_1' && message.startsWith('Show me your letter card')) message='';
-    if (rating || done || follow) message='';
+    if (done || follow) message='';
     $('dialogue').closest('aside').hidden=!message;
     document.querySelector('.layout').classList.toggle('solo',!message);
     if(message!==lastDialogue){$('dialogue').textContent=message;lastDialogue=message;}
@@ -196,9 +185,9 @@
 
       const v=state.view;const key=JSON.stringify(v);
 
-      if(key!==lastPlanetKey){lastPlanetKey=key;selectedClues.clear();
+      if(key!==lastPlanetKey){lastPlanetKey=key;
 
-        const revealed = !follow && previousClues ? v.inspected.filter(topic => !previousClues.has(topic)) : [];
+        const revealed = previousClues ? v.inspected.filter(topic => !previousClues.has(topic)) : [];
 
         previousClues = new Set(v.inspected);
 
@@ -219,15 +208,10 @@
           scan.textContent=visibleTopics.length ? visibleTopics.length+' / 4 clues' : '0 / 4 clues';
           planet.append(scan);
           const marker=document.createElement('i');marker.className='satellite';marker.setAttribute('aria-hidden','true');planet.append(marker);
-          const heading=document.createElement('h2');heading.textContent='Planet '+letter;card.append(planet,heading);const dl=document.createElement('dl');
+          const name=v.names[letter];
+          const heading=document.createElement('h2');heading.textContent=name;card.append(planet,heading);const dl=document.createElement('dl');
 
-          for(const t of topics){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=t[0].toUpperCase()+t.slice(1);dd.textContent=v.candidates[letter][t]||'—';if(revealed.includes(t))dd.classList.add('new-clue');dl.append(dt,dd);}card.append(dl);const b=document.createElement('button');b.textContent='Choose '+letter;b.dataset.cmd=letter;b.setAttribute('aria-pressed',String(v.selected===letter&&!follow));card.append(b);$('planets').append(card);if(revealed.length)globe.spin();}
-
-        $('investigate').replaceChildren();if(!follow)for(const t of topics){const b=document.createElement('button');b.dataset.cmd='inspect '+t;b.textContent=(v.inspected.includes(t)?'✓ ':'+ ')+t[0].toUpperCase()+t.slice(1);$('investigate').append(b);}
-
-        $('evidence').hidden=follow||!v.selected;$('checks').replaceChildren();
-
-        for(const t of v.inspected){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=t;input.onchange=()=>{if(input.checked)selectedClues.add(t);else selectedClues.delete(t);updateButtons();};label.append(input,' '+t);$('checks').append(label);}
+          for(const t of topics){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=t[0].toUpperCase()+t.slice(1);dd.textContent=v.candidates[letter][t]||'—';if(revealed.includes(t))dd.classList.add('new-clue');dl.append(dt,dd);}card.append(dl);const b=document.createElement('button');b.textContent='Choose '+letter;b.dataset.cmd=letter;b.setAttribute('aria-label',`Choose ${letter}, ${name}`);card.append(b);$('planets').append(card);if(revealed.length)globe.spin();}
 
       }
 
@@ -242,12 +226,16 @@
     else if(state.phase==='playing'&&state.ready_to_answer) {
       status=state.robot_voice_ready?'Say “I’m ready to answer” or select Enter code.':'Select Enter code when your team is ready.';
     }
-    else if(state.phase==='playing'&&state.robot_camera&&!rating) {
-      status=state.robot_camera_ready?'Show one card to Reachy. Lower it after the chime.':'Reachy’s camera is unavailable. Use the buttons.';
+    else if(state.phase==='playing'&&isPlanet&&state.view.inspected.length===topics.length) {
+      status='All four clues are revealed. Choose the matching planet.';
+    }
+    else if(state.phase==='playing'&&state.robot_camera&&!follow) {
+      status=state.robot_camera_ready?'Show Reachy the Hint card. Lower it after the chime and wait for the clue before scanning again.':'Reachy’s camera is unavailable. Use the buttons.';
     }
     $('status').textContent=status;
     $('status').hidden=!$('status').textContent;
     document.querySelector('.board').hidden=done;
+    if(missionHandoff){$('title').focus({preventScroll:true});window.scrollTo(0,0);}
     updateButtons();cues();
 
   }

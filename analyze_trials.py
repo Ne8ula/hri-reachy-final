@@ -38,6 +38,8 @@ def trial_rows(events):
         rating = next((e for e in selected if e["event"] == "helpfulness_rating"), None)
         start_name = "session_started" if mission == 1 else "mission_2_started"
         start = next((e for e in selected if e["event"] == start_name), None)
+        followup_expected = (start is not None and start.get("followup_expected", True)
+                             and not any(e["event"] == "followup_skipped" for e in selected))
         first_accuracy = None
         if submissions:
             denominator = start["signal_count"] if mission == 1 else 1
@@ -57,6 +59,7 @@ def trial_rows(events):
             outcome=completion["outcome"] if completion else None,
             recovery_seconds=completion.get("recovery_seconds") if completion else None,
             duration_seconds=(completion.get("duration_seconds", completion["elapsed_seconds"])) if completion else None,
+            followup_expected=followup_expected,
             followup_correct=followup["correct"] if followup else None,
             helpfulness=rating["value"] if rating else None))
     return result
@@ -85,7 +88,8 @@ def summarize(rows):
             followup_n=len(answered), followup_correct=sum(r["followup_correct"] for r in answered),
             followup_accuracy=average(r["followup_correct"] for r in answered),
             exposed_followup_n=len(exposed), exposed_followup_accuracy=average(r["followup_correct"] for r in exposed),
-            missing_followups=len(started)-len(answered),
+            missing_followups=sum(r.get("followup_expected", True) and r["followup_correct"] is None
+                                  for r in started),
             feedback_exposed_n=sum(r["feedback_exposures"] > 0 for r in started),
             answer_disclosed_n=sum(r["answer_disclosed"] for r in started),
             mean_retries=average(r["retries"] for r in started),

@@ -2,6 +2,7 @@ import json
 import tempfile
 import time
 import unittest
+from itertools import combinations
 from pathlib import Path
 from threading import Event
 
@@ -29,7 +30,6 @@ class StudyTests(unittest.TestCase):
     def to_planets(self, s):
         self.to_followup(s)
         s.handle("answer", ("A",))
-        s.handle("skip")
 
     def test_seed_matches_and_signal_balance(self):
         for count in (3, 6):
@@ -43,34 +43,32 @@ class StudyTests(unittest.TestCase):
         scripted_trial(s,"recover",self.clock)
         self.assertEqual(s.stage,Stage.RESULTS)
 
-    def test_start_at_mission_two_completes_with_one_followup(self):
+    def test_mission_two_shortcut_completes_directly_with_congratulations(self):
         session = self.new_session()
         introduction = session.start(mission=2)
         self.assertEqual(session.stage, Stage.MISSION_2)
         self.assertTrue(introduction[0].text.startswith("Mission 2"))
-        for topic in ("atmosphere", "density"):
-            session.handle("inspect", (topic,))
-        session.handle("choose", (session.planet.answer, "atmosphere", "density"))
-        session.handle("answer", (session.transfer_planet.answer,))
-        session.handle("skip")
+        response = session.handle("choose", (session.planet.answer,))
         self.assertEqual(session.stage, Stage.RESULTS)
+        self.assertIn("Congratulations", response[-1].text)
+        self.assertNotIn("both missions", response[-1].text.lower())
         self.assertFalse(any(event.get("mission") == 1 for event in self.events))
-        self.assertEqual(self.events[-1]["followup_total"], 1)
+        self.assertEqual(self.events[-1]["followup_total"], 0)
 
-    def test_correct_code_can_go_to_rating_without_extra_rhythm(self):
+    def test_correct_code_can_go_straight_to_mission_two(self):
         events = []
         session = StudySession(presentation="broadcast", skip_mission_1_followup=True,
                                record=events.append)
         session.start()
         response = session.handle("submit", tuple(rate.name for rate in session.game.signals))
-        self.assertEqual(session.stage, Stage.RATING_1)
+        self.assertEqual(session.stage, Stage.MISSION_2)
         self.assertTrue(any(isinstance(line, Speak) and "Navigation restored" in line.text
                             for line in response))
         self.assertFalse(any(event["event"] == "followup_started" for event in events))
-        session.handle("rate", ("4",))
-        self.assertEqual(session.stage, Stage.MISSION_2)
-        self.assertTrue(any(event["event"] == "helpfulness_rating" and event["mission"] == 1
-                            and event["value"] == 4 for event in events))
+        ending = session.handle("answer", (session.planet.answer,))
+        self.assertEqual(session.stage, Stage.RESULTS)
+        self.assertIn("You completed both missions!", ending[-1].text)
+        self.assertEqual(events[-1]["followup_total"], 0)
 
     def test_qr_planet_card_debounce_and_release(self):
         import cv2
@@ -98,12 +96,22 @@ class StudyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Game((Rate.A, Rate.B, Rate.C), presentation="typo")
 
-    def test_only_one_matching_planet_in_each_version(self):
+    def test_one_matching_planet_and_distinct_seeded_names(self):
+        assignments = set()
         for seed in range(50):
-            for transfer in (False, True):
-                p = make_planets(seed, transfer=transfer)
-                matches = [k for k,v in p.candidates.items() if v == p.target]
-                self.assertEqual(matches, [p.answer])
+            puzzle = make_planets(seed)
+            matches = [letter for letter, values in puzzle.candidates.items() if values == puzzle.target]
+            self.assertEqual(matches, [puzzle.answer])
+            self.assertEqual(len(set(puzzle.names.values())), 3)
+            self.assertEqual(puzzle.names, make_planets(seed).names)
+            for clues in puzzle.candidates.values():
+                self.assertTrue(all(value.isalpha() for value in clues.values()))
+            for left, right in combinations(puzzle.candidates.values(), 2):
+                self.assertGreaterEqual(sum(left[topic] != right[topic] for topic in TOPICS), 2)
+            for topic in TOPICS:
+                self.assertGreater(len({clues[topic] for clues in puzzle.candidates.values()}), 1)
+            assignments.add(frozenset(puzzle.names.values()))
+        self.assertGreater(len(assignments), 1)
 
     def test_invalid_mission_one_submission_does_not_count(self):
         s=self.new_session();s.start();s.handle("submit", ("A","B","C"))
@@ -125,6 +133,7 @@ class StudyTests(unittest.TestCase):
     def test_followup_records_once_without_correctness_feedback(self):
         s=self.new_session();self.to_followup(s)
         response=s.handle("answer",(s.transfer_rate.name,))
+        self.assertEqual(s.stage, Stage.MISSION_2)
         s.handle("answer",("B",))
         self.assertEqual(sum(e["event"]=="followup_answer" for e in self.events),1)
         self.assertFalse(any("correct" in e.text.lower() for e in response if isinstance(e,Speak)))
@@ -132,21 +141,6 @@ class StudyTests(unittest.TestCase):
     def test_new_rhythm_differs_from_training(self):
         s=self.new_session()
         self.assertNotIn(s.transfer_interval, [r.interval for r in Rate])
-
-    def test_rating_validation_and_skip(self):
-        s=self.new_session();self.to_followup(s);s.handle("answer",("A",))
-        s.handle("rate",("0",));self.assertEqual(s.stage,Stage.RATING_1)
-        s.handle("rate",("5",));self.assertEqual(s.stage,Stage.MISSION_2)
-        self.assertEqual(next(e["value"] for e in self.events if e["event"]=="helpfulness_rating"),5)
-
-    def test_planet_requires_distinct_inspected_evidence(self):
-        s=self.new_session();self.to_planets(s)
-        for values in ((s.planet.answer,"atmosphere","density"),(s.planet.answer,"atmosphere","atmosphere")):
-            s.handle("choose", values)
-        self.assertEqual(s.planet_attempts,0)
-        s.handle("inspect",("atmosphere",));s.handle("inspect",("density",))
-        s.handle("choose",(s.planet.answer,"atmosphere","density"))
-        self.assertEqual(s.stage,Stage.FOLLOWUP_2)
 
     def test_guided_and_direct_disclosure_in_both_missions(self):
         for condition in ("guided","direct"):
@@ -158,22 +152,43 @@ class StudyTests(unittest.TestCase):
                 self.assertEqual(bool(event.get("disclosed") or event.get("disclosed_slots")), condition=="direct")
             self.assertEqual(s.stage,Stage.RESULTS)
 
-    def test_card_selection_and_evidence(self):
-        s=self.new_session();self.to_planets(s)
-        for topic in TOPICS:s.handle("inspect",(topic,))
-        s.handle("answer",(s.planet.answer,))
-        self.assertEqual(s.planet_attempts,0)
-        s.handle("evidence",("temperature","orbit"))
-        self.assertEqual(s.stage,Stage.FOLLOWUP_2)
-
     def test_public_snapshot_hides_answers_and_unseen_clues(self):
         s=self.new_session();self.to_planets(s)
         view=PlayerSession._public_view(s)
         self.assertNotIn("answer",view)
+        self.assertEqual(view["names"], s.planet.names)
         self.assertEqual(view["candidates"],dict(A={},B={},C={}))
-        s.handle("inspect",("density",))
+        s.handle("help")
+        topic, = s.inspected
         view=PlayerSession._public_view(s)
-        self.assertEqual(set(view["candidates"]["A"]),{"density"})
+        self.assertEqual(view["candidates"], {
+            letter: {topic: values[topic]} for letter, values in s.planet.candidates.items()
+        })
+
+    def test_planet_hints_reveal_one_new_property_and_replay_leaves_it_unchanged(self):
+        session = self.new_session()
+        session.start(mission=2)
+        self.assertEqual(session.handle("replay"), [Speak(session.planet.brief())])
+        self.assertEqual(session.inspected, set())
+
+        revealed = []
+        for _ in TOPICS:
+            hint = session.handle("help")
+            topic, = session.inspected.difference(revealed)
+            revealed.append(topic)
+            self.assertEqual(len(hint), 1)
+            self.assertIsInstance(hint[0], Speak)
+            self.assertEqual(hint[0].text.count("."), 1)
+            self.assertEqual(session.handle("replay"), hint)
+            self.assertEqual(session.inspected, set(revealed))
+
+        self.assertEqual(set(revealed), set(TOPICS))
+        session.handle("help")
+        self.assertEqual(session.inspected, set(TOPICS))
+        self.assertEqual([event["topic"] for event in self.events if event["event"] == "help_requested"], revealed)
+
+        next_seed = StudySession(seed=session.seed + 1)
+        self.assertNotEqual(session.planet_hint_order, next_seed.planet_hint_order)
 
     def test_abort_is_terminal_and_logged_once(self):
         s=self.new_session();s.start();s.end();s.end();s.handle("scan")
@@ -185,8 +200,7 @@ class StudyTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):s.start()
 
     def test_commands_parse(self):
-        self.assertEqual(keyboard_action("choose b Atmosphere Density"),("choose",("B","atmosphere","density"),None))
-        self.assertEqual(keyboard_action("evidence orbit density"),("evidence",("orbit","density"),None))
+        self.assertEqual(keyboard_action("choose b"),("choose",("B",),None))
 
     def test_analysis_denominators_missing_and_disclosure(self):
         with tempfile.TemporaryDirectory() as d:
@@ -197,10 +211,11 @@ class StudyTests(unittest.TestCase):
                     clock=SimulationClock();s=StudySession(condition="direct",seed=11,clock=clock,record=log.record)
                     scripted_trial(s,scenario,clock)
             summary=analyze(paths,Path(d)/"analysis")
+            m1=next(g for g in summary["groups"] if g["mission"]==1)
             m2=next(g for g in summary["groups"] if g["mission"]==2)
-            self.assertEqual((m2["completed"],m2["followup_n"],m2["followup_correct"],m2["missing_followups"]),(3,2,1,1))
-            self.assertEqual(m2["followup_accuracy"],.5)
-            self.assertEqual(m2["rating_n"],0)
+            self.assertEqual((m1["completed"],m1["followup_n"],m1["followup_correct"],m1["missing_followups"]),(3,2,1,1))
+            self.assertEqual(m1["followup_accuracy"],.5)
+            self.assertEqual((m2["completed"],m2["followup_n"],m2["missing_followups"]),(2,0,0))
             with self.assertRaises(ValueError):analyze(paths+[paths[0]],Path(d)/"duplicated")
 
     def test_existing_log_not_overwritten(self):

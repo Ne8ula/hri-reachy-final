@@ -1,6 +1,6 @@
 # Mission ASTROBOT
 
-ASTROBOT is a cooperative space-science game for teams of three or four. In **Crack the Cosmic Code**, the team classifies pulsar rhythms. In **Find My Home Planet**, it investigates three fictional planets and supports its choice with two matching properties. Both missions now have guided/direct feedback, an unaided transfer question, a helpfulness rating, and trial logging.
+ASTROBOT is a cooperative space-science game for teams of three or four. In **Crack the Cosmic Code**, the team classifies pulsar rhythms. In **Find My Home Planet**, it investigates three Solar System planets and chooses the one that matches the home profile. The game supports guided or direct feedback, an optional rhythm follow-up, and trial logging.
 
 ## Play both missions on a physical Reachy Mini
 
@@ -23,25 +23,27 @@ Choose the launch command for your robot. For Wireless, replace `ROBOT_IP` with 
 .venv/bin/python astrobot_play.py --robot --host ROBOT_IP --seed 11 --condition guided --team-id REHEARSAL
 ```
 
-Open **http://127.0.0.1:8765/** on the laptop and click **Start**. Reachy plays the speech, beeps, and gestures. The laptop shows the controls and clues. Use **Enter code** when the team has agreed on the rhythm code. After each mission, answer the follow-up once and rate or skip to continue. The default plays three signals in sequence. Add `--full` for six signals with a **Next signal** button. For each team, use its assigned `--seed`, `--condition guided` or `--condition direct`, and a new anonymous `--team-id`. Completed and interrupted trial logs are saved in `trials/`.
+Open **http://127.0.0.1:8765/** on the laptop and click **Start**. Reachy plays the speech, beeps, and gestures. The laptop shows the controls and clues. Use **Enter code** when the team has agreed on the rhythm code. In Mission 2, investigate the clues and select a planet. Reachy congratulates the crew when they finish. The default plays three signals in sequence. Add `--full` for six signals with a **Next signal** button. For each team, use its assigned `--seed`, `--condition guided` or `--condition direct`, and a new anonymous `--team-id`. Completed and interrupted trial logs are saved in `trials/`.
 
 On launch, Reachy lifts its head to face forward. While the physical game is open, its onboard camera detects a face in view and the robot turns its head toward it while gesturing. The game does not save camera frames. Seat the players in front of Reachy and keep the camera clear.
 
-Use **Game 1** or **Game 2** in the player page header to start a fresh round at the chosen game. **Game 1** continues to Game 2 after the first follow-up and rating. Shortcut runs are saved in the `shortcuts` subdirectory of the log folder.
+Use **Game 1** or **Game 2** in the player page header to start a fresh round at the chosen game. Shortcut runs are saved in the `shortcuts` subdirectory of the log folder.
 
-Add `--skip-mission-1-followup` to go from a correct code to the Mission 1 rating, then directly into Mission 2.
+The player page automatically opens Mission 2 after a correct code. Add `--mission-1-followup` to ask an extra rhythm question before the handoff. The trial seed selects three real Solar System planets and assigns them to A, B, and C. One-word clue labels summarize relative atmosphere thickness, mean temperature, average density, and orbital period. Temperature and density labels use NASA's measurements. The giant planets' reference temperatures are measured at one bar. [NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) · [NASA planetary atmospheres](https://science.nasa.gov/solar-system/10-things-planetary-atmospheres/)
+
+In Mission 2, select **Ask for a Clue** or show Reachy the Hint card. Reachy says one sentence about the topic, then the screen reveals that property for all three planets. The four topics appear in a shuffled order based on the trial seed. Every pair of planets differs in at least two properties. **Hear it Again** repeats the latest clue, or the home profile before the first clue. The A, B, and C buttons submit a planet choice.
 
 Select **Pause** in the player header or facilitator controls to hold the game. Reachy finishes its current cue, then waits for **Resume**.
 
 In Mission 1, say “I’m ready to answer” when the player page prompts you or select **Enter code**. The physical browser game recognizes the phrase locally using Reachy’s microphone. Audio and transcripts are never saved by the game.
 
-Print the [ten-card QR deck](mission-1-cards.html) at actual size and cut out the cards. The physical browser game automatically scans with Reachy's onboard camera. Hold one card in front of Reachy after the prompt, then lower it after the chime. For the laptop webcam instead, launch the browser game with `--card-camera webcam`, open `/facilitator`, and click **Scan cards**. To use the terminal game with the onboard camera, run the command below. For Wireless, replace `--local` with `--host ROBOT_IP` using the verified address.
+Print the [reusable Hint card](hint-card.html) at actual size. The physical browser game automatically scans with Reachy's onboard camera. Hold the card in front of Reachy and lower it after the chime. Wait for the clue before showing it again. For the laptop webcam, launch the browser game with `--card-camera webcam`, open `/facilitator`, and click **Scan cards**. To use the terminal game with the onboard camera, run the command below. For Wireless, replace `--local` with `--host ROBOT_IP` using the verified address.
 
 ```sh
 .venv/bin/python astrobot.py --robot --local --camera robot --demo --seed 11 --condition guided --team-id REHEARSAL
 ```
 
-In the terminal, use `next` or scan **Next Signal** to advance, then type `ready` after the last signal and show A/B/C cards one at a time. In Mission 2, scan investigation cards, scan a planet letter, then type `evidence` and two investigated properties. Type `rate 1` through `rate 5` or `skip` at each rating. For a speech-free hardware check, add `--terminal-speech` to either launcher. The game displays dialogue and Reachy still plays the beeps. Normal dialogue uses macOS `say` or eSpeak and supports optional ElevenLabs speech.
+In the terminal, type `next` to advance, then `ready` after the last signal and enter A, B, or C at each prompt. In Mission 2, type `help` or show the Hint card to reveal a clue, then submit your choice with `choose A` using the letter you want. For a speech-free hardware check, add `--terminal-speech` to either launcher. The game displays dialogue and Reachy still plays the beeps. Normal dialogue uses macOS `say` or eSpeak and supports optional ElevenLabs speech.
 
 ## Play both missions on Windows
 
@@ -51,7 +53,7 @@ The installed project environment is `.venv`. Start the child-facing browser gam
 .venv/Scripts/python.exe astrobot_play.py --text-only --seed 11 --condition guided --team-id TEAM01
 ```
 
-Open **http://127.0.0.1:8765/** and click **Start** to enable browser audio. The page has large answer buttons, investigation cards, evidence checkboxes, follow-up questions, and ratings. `/facilitator` retains the keyboard/camera console. Do not operate both pages simultaneously during a trial. Browser reload does not replay missed audio; use the replay button during training. A follow-up interrupted by a reload should be abandoned and recorded as incomplete.
+Open **http://127.0.0.1:8765/** and click **Start** to enable browser audio. The page has large answer buttons, investigation controls, and a completion screen. `/facilitator` retains the keyboard/camera console. Do not operate both pages simultaneously during a trial. Use the replay button during training to hear missed signals. A follow-up interrupted by a reload should be abandoned and recorded as incomplete.
 
 For Reachy Mini simulation, start the daemon described below, then omit `--text-only`. The simulator supplies sound and motion; the browser displays the same study state. Logs are saved automatically under `trials/` and are never overwritten. Set a new anonymous `--team-id` and the assigned `--seed` and `--condition` for each team. Restarting creates a new log and marks any unfinished trial as aborted.
 
@@ -95,10 +97,9 @@ In the second terminal, run the game. The simulator uses the computer's speakers
 python astrobot.py --sim --camera webcam --demo --log trial-01.jsonl
 ```
 
-1. Print [the QR card deck](mission-1-cards.html) at actual size. The sheet includes six rhythm and command cards and four planet clue cards.
-2. Reachy plays three practice rhythms, then the first mystery signal. Hold up **NEXT SIGNAL** to keep going, **REPLAY** to hear it again, or **HELP** for a hint. Remove the card after Reachy responds.
-3. After hearing every signal, type **`ready`** in the terminal. Reachy asks for the answers in order. Hold up one **A**, **B**, or **C** card at each prompt and take it away after Reachy reads back the letter. Reuse the same card for repeated letters.
-4. Each accepted scan makes a short chime. Reachy reads back the full code after the last card, then checks it. If you need to revise, replay the signals and type `ready` again. A correct code restores navigation.
+1. Print [the Hint card](hint-card.html) at actual size.
+2. Reachy plays three practice rhythms, then the first mystery signal. Type `next` to keep going, `replay` to hear the signal again, or show the Hint card for a clue. Lower the card after the chime.
+3. After hearing every signal, type `ready` and enter A, B, or C at each prompt. Reachy reads the code back and checks it. To revise, replay the signals and type `ready` again.
 
 For a browser preview, run `python astrobot_play.py` with the simulator running. Open `http://127.0.0.1:8765/facilitator`, then use **Scan cards** and grant the browser camera access. In the three-signal preview, Reachy plays all three mystery signals in order and **REPLAY** repeats the sequence. To say “I’m ready to answer,” select **Use microphone** and allow microphone access. You can also type `ready` in the command field. Reachy’s speech and gestures run locally.
 
@@ -128,13 +129,13 @@ Use `python astrobot.py --sim --demo --elevenlabs` for terminal play, or add `--
 | Step | Player interaction | Implementation |
 | --- | --- | --- |
 | Welcome | Learn the rescue objective and hear the three practice rhythms. | Implemented in Mission 1. |
-| Mission 1 · Crack the Cosmic Code | Classify each signal, show one answer card per prompt, and revise the code with Reachy's feedback. | Implemented with a three- or six-signal session. |
-| Mission 2 · Find My Home Planet | Investigate three candidates and choose a planet with two matching evidence properties. | Implemented in `study.py` and `planets.py`; physical props and projection remain untested. |
-| Follow-up and results | Answer a new question unaided after each mission; give an optional helpfulness rating. | One-shot assessments, completion screen, JSONL logs, CSV rows, and descriptive JSON summaries implemented. |
+| Mission 1 · Crack the Cosmic Code | Classify each signal, choose a letter at each prompt, and revise the code with Reachy's feedback. | Implemented with a three- or six-signal session. |
+| Mission 2 · Find My Home Planet | Use the Hint card or button to reveal one-word clues one property at a time, then choose the matching planet. | Implemented in `study.py` and `planets.py`. |
+| Follow-up and results | Answer an optional rhythm question after Mission 1. Hear Reachy's congratulations after Mission 2. | Completion screen, JSONL logs, CSV rows, and descriptive JSON summaries implemented. |
 
 The terminal, browser, and camera supply commands to `StudySession` in `study.py`, which wraps the existing `game.py` rhythm engine. `reachy_output.py` handles audio and animation. `kids.html` shows mission status and revealed evidence without serializing hidden answers. The screen can be projected; physical projection has not been checked.
 
-For the planned tabletop setup, place the stationary Reachy at one end of the table with a clear area for showing one card to the camera. Keep projected visuals off the card-reading area. Leave room for three planet props and the four investigation cards for atmosphere, temperature, density, and orbit. The laptop runs both missions, shows the facilitator controls, and powers the projector. The proposal budgets 25–30 minutes for the full game and 5–6 minutes for the condensed testing version. Final scoring is planned around accuracy (60 points), hint use (20), and completion time (20).
+For the planned tabletop setup, place the stationary Reachy at one end of the table with a clear area for showing the Hint card to the camera. Keep projected visuals off the card-reading area. Leave room for three planet props. The laptop runs both missions, shows the facilitator controls, and powers the projector. The proposal budgets 25–30 minutes for the full game and 5–6 minutes for the condensed testing version. Final scoring is planned around accuracy (60 points), hint use (20), and completion time (20).
 
 ## Pilot the feedback comparison
 

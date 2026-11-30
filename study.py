@@ -10,8 +10,16 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from game import Game, Speak, Pulse, Reaction, Stage, Rate, make_signals
+from game import Emotion, Game, Speak, Pulse, Reaction, Stage, Rate, make_signals
 from planets import TOPICS, make_planets
+
+
+PLANET_HINTS = {
+    "atmosphere": "A planet’s atmosphere is the layer of gases around it.",
+    "temperature": "Mean temperature tells us how hot or cold a planet is on average.",
+    "density": "Density tells us how much matter is packed into a given amount of space.",
+    "orbit": "A planet’s orbital period is the time it takes to go around the Sun once.",
+}
 
 
 class TrialLog:
@@ -52,7 +60,7 @@ class StudySession:
         self.game = Game(make_signals(count, seed), condition, presentation,
                          lambda event: self.record({**event, "mission": 1}), clock=clock)
         self.planet = make_planets(seed)
-        self.transfer_planet = make_planets(seed, transfer=True)
+        self.planet_hint_order = random.Random(seed + 1759).sample(TOPICS, k=len(TOPICS))
         rng = random.Random(seed + 401)
         self.transfer_rate = rng.choice(list(Rate))
         self.transfer_interval = self.transfer_rate.interval * rng.choice((0.90, 1.10))
@@ -64,12 +72,10 @@ class StudySession:
         self.planet_first_error = None
         self.planet_attempts = 0
         self.planet_exposures = 0
-        self.planet_hints = 0
         self.planet_replays = 0
         self.planet_disclosed = False
         self.inspected = set()
-        self.selected = None
-        self.assessment = {}
+        self.followup_correct = False
         self.ended = False
 
     @property
@@ -80,7 +86,7 @@ class StudySession:
     def answer_slot(self):
         if self.stage == Stage.MISSION_1:
             return self.game.answer_slot
-        return 1 if self.stage in (Stage.FOLLOWUP_1, Stage.MISSION_2, Stage.FOLLOWUP_2) else None
+        return 1 if self.stage in (Stage.FOLLOWUP_1, Stage.MISSION_2) else None
 
     @property
     def ready_to_answer(self):
@@ -116,10 +122,8 @@ class StudySession:
             events = self.game.handle(command, answers, slot)
             if self.game.stage == Stage.MISSION_2:
                 if self.skip_mission_1_followup:
-                    self.stage = Stage.RATING_1
                     self._log("followup_skipped", 1, item="pulse-transfer-v1")
-                    return events[:-1] + [Speak("Code accepted. Navigation restored! "
-                        "Before the next mission, rate how helpful my feedback was from 1 to 5, or skip.")]
+                    return events + self._start_mission_two()
                 self.stage = Stage.FOLLOWUP_1
                 self._log("followup_started", 1, item="pulse-transfer-v1", interval=self.transfer_interval)
                 # Replace the old handoff with the assessment before Mission 2.
@@ -127,89 +131,50 @@ class StudySession:
                     "Choose A, B, or C once. Your answer will be recorded without correction."),
                     Pulse(self.transfer_interval)]
             return events
-        if self.stage in (Stage.FOLLOWUP_1, Stage.FOLLOWUP_2):
+        if self.stage == Stage.FOLLOWUP_1:
             return self._followup(command, answers)
-        if self.stage in (Stage.RATING_1, Stage.RATING_2):
-            return self._rating(command, answers)
         return self._mission_two(command, answers)
 
     def _followup(self, command, answers):
-        mission = 1 if self.stage == Stage.FOLLOWUP_1 else 2
         if command not in ("answer", "submit", "choose") or len(answers) != 1 or answers[0] not in ("A", "B", "C"):
-            self._log("followup_action_rejected", mission, command=command)
+            self._log("followup_action_rejected", 1, command=command)
             return [Speak("For this unaided question, enter one A, B, or C. Hints, replay, and retries are disabled.")]
-        expected = self.transfer_rate.name if mission == 1 else self.transfer_planet.answer
-        correct = answers[0] == expected
-        self.assessment[mission] = correct
-        self._log("followup_answer", mission, answer=answers[0], expected=expected, correct=correct,
+        expected = self.transfer_rate.name
+        self.followup_correct = answers[0] == expected
+        self._log("followup_answer", 1, answer=answers[0], expected=expected, correct=self.followup_correct,
                   unaided=True)
-        self.stage = Stage.RATING_1 if mission == 1 else Stage.RATING_2
-        return [Speak("Answer recorded. How helpful was Reachy's feedback in this mission? "
-                      "Enter rate 1 (not helpful) through rate 5 (very helpful), or skip.")]
-
-    def _rating(self, command, answers):
-        mission = 1 if self.stage == Stage.RATING_1 else 2
-        value = answers[0] if len(answers) == 1 else None
-        if command != "skip" and (command != "rate" or value not in ("1", "2", "3", "4", "5")):
-            return [Speak("Enter rate 1 through rate 5, or skip.")]
-        self._log("helpfulness_rating", mission, value=None if command == "skip" else int(value))
-        if mission == 1:
-            return self._start_mission_two()
-        self.stage = Stage.RESULTS
-        only_one_followup = self.starting_mission == 2 or self.skip_mission_1_followup
-        self._log("trial_completed", followup_correct=sum(self.assessment.values()),
-                  followup_total=1 if only_one_followup else 2)
-        if self.starting_mission == 2:
-            return [Speak("Your mission and follow-up question are complete. Thank you, crew!")]
-        if self.skip_mission_1_followup:
-            return [Speak("Both missions are complete. Thank you, crew!")]
-        return [Speak("Both missions and follow-up questions are complete. Thank you, crew!")]
+        return [Speak("Answer recorded."), *self._start_mission_two()]
 
     def _start_mission_two(self):
         self.stage = Stage.MISSION_2
         self.planet_started_at = self.clock()
         self._log("mission_2_started", 2, puzzle=self.planet.version,
-                  candidates=self.planet.candidates, target=self.planet.target)
-        return [Speak("Mission 2: Find My Home Planet. These planets are fictional game worlds. "
+                  candidates=self.planet.candidates, target=self.planet.target,
+                  names=self.planet.names, followup_expected=False)
+        return [Speak("Mission 2. Find My Home Planet. These planets are in our Solar System. "
                       + self.planet.brief()),
-                Speak("Investigate with inspect atmosphere, inspect temperature, inspect density, "
-                      "and inspect orbit. Choose a planet and two matching properties, for example "
-                      "choose A atmosphere density. You can also show an A, B, or C card, "
-                      "then type evidence followed by two properties.")]
+                Speak("Show the Hint card or ask me for a clue to reveal one property for all three planets. "
+                      "Then choose the planet that matches my home.")]
 
     def _mission_two(self, command, answers):
-        if command == "inspect" and len(answers) == 1 and answers[0] in TOPICS:
-            topic = answers[0]
+        if command == "help" or (command == "inspect" and len(answers) == 1 and answers[0] in TOPICS):
+            if len(self.inspected) == len(TOPICS):
+                return [Speak("You’ve revealed all four clues, so compare them with my home profile.")]
+            topic = self.planet_hint_order[len(self.inspected)]
             self.inspected.add(topic)
-            self._log("planet_inspected", 2, topic=topic)
-            return [Speak(f"{topic.capitalize()}. {self.planet.clue(topic)}.")]
-        if command == "help":
-            self.planet_hints += 1
-            self._log("help_requested", 2)
-            return [Speak("Compare each candidate with the home profile. Rule out any planet with a mismatch. "
-                          "Support your choice with two properties you investigated.")]
+            self._log("help_requested", 2, topic=topic)
+            return [Speak(PLANET_HINTS[topic])]
         if command == "replay":
             self.planet_replays += 1
-            self._log("replay", 2)
-            return [Speak(self.planet.brief()), *[Speak(self.planet.clue(t)) for t in TOPICS if t in self.inspected]]
-        if command == "answer" and len(answers) == 1 and answers[0] in ("A", "B", "C"):
-            self.selected = answers[0]
-            return [Speak(f"Planet {self.selected} selected. Enter evidence and two investigated properties.")]
-        if command == "evidence" and self.selected:
-            answers = (self.selected, *answers)
-            command = "choose"
-        if command != "choose":
-            return [Speak("Use inspect atmosphere, temperature, density, or orbit; then choose A, B, or C "
-                          "with two evidence properties. Help and replay are available.")]
-        if (len(answers) != 3 or answers[0] not in ("A", "B", "C") or
-                len(set(answers[1:])) != 2 or any(t not in self.inspected for t in answers[1:])):
-            self._log("submission_rejected", 2, reason="need_planet_and_two_distinct_investigated_properties")
-            return [Speak("Choose one planet with two different properties you already investigated, "
-                          "for example choose A atmosphere density.")]
-        letter, *topics = answers
+            topic = self.planet_hint_order[len(self.inspected) - 1] if self.inspected else None
+            self._log("replay", 2, topic=topic)
+            return [Speak(PLANET_HINTS[topic] if topic else self.planet.brief())]
+        if command not in ("answer", "choose") or len(answers) != 1 or answers[0] not in ("A", "B", "C"):
+            return [Speak("Ask for a clue or choose one planet, A, B, or C.")]
+        letter = answers[0]
         self.planet_attempts += 1
-        correct = letter == self.planet.answer and self.planet.evidence_matches(letter, topics)
-        self._log("submission", 2, attempt=self.planet_attempts, answers=[letter], evidence=topics,
+        correct = letter == self.planet.answer
+        self._log("submission", 2, attempt=self.planet_attempts, answers=[letter],
                   correct_count=int(correct), disclosed=self.planet_disclosed)
         if not correct:
             if self.planet_first_error is None:
@@ -217,19 +182,23 @@ class StudySession:
             self.planet_exposures += 1
             self.planet_disclosed = self.condition == "direct"
             self._log("feedback", 2, disclosed=self.planet_disclosed)
-            text = (f"The home planet is {self.planet.answer}; all four properties match the profile."
+            text = (f"My home is planet {self.planet.answer}, {self.planet.names[self.planet.answer]}."
                     if self.planet_disclosed else
-                    "At least one property of that planet does not match the home profile. Compare the evidence again.")
-            return [Reaction(False), Speak(text + " Choose again with two matching properties.")]
+                    "At least one property of that planet does not match the home profile.")
+            return [Reaction(False), Speak(text + " Compare the clues and try again.")]
         recovery = None if self.planet_first_error is None else round(self.clock() - self.planet_first_error, 3)
         outcome = ("first_attempt_correct" if self.planet_first_error is None else
                    "assisted_after_disclosure" if self.planet_disclosed else "corrected_without_disclosure")
         self._log("mission_2_completed", 2, attempts=self.planet_attempts, exposures=self.planet_exposures,
                   replays=self.planet_replays, outcome=outcome, recovery_seconds=recovery,
                   duration_seconds=round(self.clock() - self.planet_started_at, 3))
-        self.stage = Stage.FOLLOWUP_2
-        self._log("followup_started", 2, item=self.transfer_planet.version)
-        return [Reaction(True), Speak("Home planet found! One new case now, without help. "
-                    + self.transfer_planet.brief()),
-                *[Speak(f"{topic.capitalize()}. {self.transfer_planet.clue(topic)}.") for topic in TOPICS],
-                Speak("Which new planet matches all four properties? Enter A, B, or C once. No hints or retries.")]
+        self.stage = Stage.RESULTS
+        self._log("trial_completed", followup_correct=int(self.followup_correct),
+                  followup_total=int(self.starting_mission == 1 and not self.skip_mission_1_followup))
+        name = self.planet.names[letter]
+        if self.starting_mission == 1:
+            message = (f"Congratulations, crew! You cracked the cosmic code and found my home planet, {name}. "
+                       "You completed both missions!")
+        else:
+            message = f"Congratulations, crew! You found my home planet, {name}, and completed Mission Two!"
+        return [Reaction(True), Speak(message, Emotion.CELEBRATING)]

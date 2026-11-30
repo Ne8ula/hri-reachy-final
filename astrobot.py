@@ -16,8 +16,7 @@ from study import StudySession, TrialLog
 
 
 COMMANDS = ('next, replay [number], help, ready, A/B/C, submit ABC; '
-            'inspect atmosphere/temperature/density/orbit, choose A atmosphere density, '
-            'evidence atmosphere density; rate 1..5, skip, quit.')
+            'choose A, quit.')
 
 
 class TerminalOutput:
@@ -56,12 +55,10 @@ def keyboard_action(line):
     command = parts[0].lower()
     if command in ("quit", "q", "exit"):
         return ("quit", (), None)
-    if command == "skip" and len(parts) == 1:
-        return ("skip", (), None)
-    if command in ("inspect", "evidence", "rate"):
+    if command == "inspect":
         return (command, tuple(p.lower() for p in parts[1:]), None)
     if command == "choose":
-        return (command, tuple([parts[1].upper(), *[p.lower() for p in parts[2:]]]) if len(parts) > 1 else (), None)
+        return (command, tuple(p.upper() for p in parts[1:]), None)
     if command in ("a", "b", "c") and len(parts) == 1:
         return ("answer", (command.upper(),), None)
     if command in ("help", "scan", "next") and len(parts) == 1:
@@ -225,7 +222,7 @@ def main(argv=None):
             if get_frame:
                 from astro_cards import CardScanner
 
-                scanner = CardScanner(answer_count=count, reverse_order=args.reverse_cards)
+                scanner = CardScanner(answer_count=count, reverse_order=args.reverse_cards, hint_only=True)
                 commands = camera_commands(get_frame, scanner)
             game = StudySession(count, args.condition, args.presentation, args.seed, log.record)
             try:
