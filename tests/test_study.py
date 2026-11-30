@@ -3,6 +3,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from threading import Event
 
 from analyze_trials import analyze, read_trial, summarize, trial_rows
 from astrobot import keyboard_action
@@ -41,6 +42,35 @@ class StudyTests(unittest.TestCase):
         s=StudySession(count=6,presentation="broadcast",seed=11,record=self.events.append,clock=self.clock)
         scripted_trial(s,"recover",self.clock)
         self.assertEqual(s.stage,Stage.RESULTS)
+
+    def test_start_at_mission_two_completes_with_one_followup(self):
+        session = self.new_session()
+        introduction = session.start(mission=2)
+        self.assertEqual(session.stage, Stage.MISSION_2)
+        self.assertTrue(introduction[0].text.startswith("Mission 2"))
+        for topic in ("atmosphere", "density"):
+            session.handle("inspect", (topic,))
+        session.handle("choose", (session.planet.answer, "atmosphere", "density"))
+        session.handle("answer", (session.transfer_planet.answer,))
+        session.handle("skip")
+        self.assertEqual(session.stage, Stage.RESULTS)
+        self.assertFalse(any(event.get("mission") == 1 for event in self.events))
+        self.assertEqual(self.events[-1]["followup_total"], 1)
+
+    def test_correct_code_can_go_to_rating_without_extra_rhythm(self):
+        events = []
+        session = StudySession(presentation="broadcast", skip_mission_1_followup=True,
+                               record=events.append)
+        session.start()
+        response = session.handle("submit", tuple(rate.name for rate in session.game.signals))
+        self.assertEqual(session.stage, Stage.RATING_1)
+        self.assertTrue(any(isinstance(line, Speak) and "Navigation restored" in line.text
+                            for line in response))
+        self.assertFalse(any(event["event"] == "followup_started" for event in events))
+        session.handle("rate", ("4",))
+        self.assertEqual(session.stage, Stage.MISSION_2)
+        self.assertTrue(any(event["event"] == "helpfulness_rating" and event["mission"] == 1
+                            and event["value"] == 4 for event in events))
 
     def test_qr_planet_card_debounce_and_release(self):
         import cv2
@@ -207,6 +237,90 @@ class StudyTests(unittest.TestCase):
             finally:player.close()
             events=read_trial(next(Path(d).glob("*.jsonl")))
             self.assertEqual(sum(e["event"]=="trial_aborted" for e in events),1)
+
+    def test_browser_shortcut_switches_after_current_cue(self):
+        cue_started, release_cue = Event(), Event()
+
+        class Output:
+            voice_status = "Test output"
+
+            def speak(self, *_):
+                cue_started.set()
+                release_cue.wait(3)
+
+        with tempfile.TemporaryDirectory() as directory:
+            log_dir = Path(directory)
+            player = PlayerSession(Output(), 3, log_dir=log_dir)
+            try:
+                self.assertEqual(player.submit("game 1")[0], 200)
+                self.assertTrue(cue_started.wait(3))
+                self.assertEqual(player.submit("game 2")[0], 200)
+                self.assertEqual(player.snapshot()["phase"], "restarting")
+                release_cue.set()
+                deadline = time.monotonic() + 3
+                while player.snapshot()["phase"] != "playing" and time.monotonic() < deadline:
+                    time.sleep(.01)
+                state = player.snapshot()
+                self.assertEqual((state["phase"], state["stage"]), ("playing", "mission_2"))
+                self.assertEqual(state["view"]["candidates"], {"A": {}, "B": {}, "C": {}})
+                self.assertEqual(state["cues"], [])
+            finally:
+                release_cue.set()
+                player.close()
+
+            logs = {events[0]["scenario"]: events for events in
+                    (read_trial(path) for path in (log_dir / "shortcuts").glob("*.jsonl"))}
+            self.assertEqual(logs["game_1_shortcut"][-1]["reason"], "game_shortcut")
+            self.assertEqual(logs["game_2_shortcut"][1]["event"], "mission_2_started")
+
+    def test_browser_pauses_at_cue_boundary_and_keeps_progress(self):
+        speaking, release = Event(), Event()
+        spoken = []
+
+        class Output:
+            voice_status = "Test output"
+
+            def speak(self, text, _emotion):
+                spoken.append(text)
+                speaking.set()
+                release.wait(3)
+
+            def signal(self, *_):
+                pass
+
+        def await_phase(player, phase):
+            deadline = time.monotonic() + 3
+            while player.snapshot()["phase"] != phase and time.monotonic() < deadline:
+                time.sleep(.01)
+            self.assertEqual(player.snapshot()["phase"], phase)
+
+        with tempfile.TemporaryDirectory() as log_dir:
+            player = PlayerSession(Output(), 3, log_dir=log_dir, presentation="broadcast")
+            try:
+                self.assertEqual(player.submit("start")[0], 200)
+                self.assertTrue(speaking.wait(3))
+                self.assertEqual(player.submit("pause")[0], 200)
+                self.assertEqual(player.snapshot()["phase"], "pausing")
+                release.set()
+                await_phase(player, "paused")
+                self.assertEqual(len(spoken), 1)
+                self.assertEqual(player.submit("ready")[0], 409)
+
+                self.assertEqual(player.submit("resume")[0], 200)
+                await_phase(player, "playing")
+                self.assertEqual(spoken.count(spoken[0]), 1)
+                self.assertEqual(player.submit("ready")[0], 200)
+                await_phase(player, "playing")
+                answer = player.snapshot()["answer_slot"]
+                self.assertEqual(answer, 1)
+                self.assertEqual(player.submit("pause")[0], 200)
+                await_phase(player, "paused")
+                self.assertEqual(player.submit("A")[0], 409)
+                self.assertEqual(player.submit("resume")[0], 200)
+                self.assertEqual(player.snapshot()["answer_slot"], answer)
+            finally:
+                release.set()
+                player.close()
 
 
 if __name__=="__main__":unittest.main()

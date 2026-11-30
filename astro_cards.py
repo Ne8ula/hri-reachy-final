@@ -56,6 +56,7 @@ class CardScanner:
         except AttributeError as exc:
             raise ValueError(f"Unknown OpenCV ArUco dictionary {dictionary!r}.") from exc
         self._qr_detector = getattr(cv2, "QRCodeDetectorAruco", cv2.QRCodeDetector)()
+        self._qr_fallback = cv2.QRCodeDetector()
         self._aruco_detector = aruco.ArucoDetector(aruco.getPredefinedDictionary(dictionary_id))
         self._command_ids = dict(command_ids)
         self._answer_ids = dict(answer_ids)
@@ -66,7 +67,7 @@ class CardScanner:
         self._candidate_frames = 0
         self._latched_card = None
 
-    def scan(self, frame) -> list[CardAction]:
+    def scan(self, frame, *, accept_answer: bool = True) -> list[CardAction]:
         """Process a frame from mini.media.get_frame() and emit at most one action."""
         if frame is None:
             # A missing camera frame is not evidence that a card was removed.
@@ -75,7 +76,7 @@ class CardScanner:
 
         action, card = self._read_qr(frame)
         if card is not None:
-            if action is None:
+            if action is None or (action.command == "answer" and not accept_answer):
                 self._candidate_frames = 0
                 return []
             return self._debounce(action, card)
@@ -118,6 +119,8 @@ class CardScanner:
             if not payload:
                 # The single-code decoder can recover smaller cards missed by multi-decode.
                 payload, single_corners, _ = self._qr_detector.detectAndDecode(frame)
+                if not payload and (corners is not None or single_corners is not None):
+                    payload, _, _ = self._qr_fallback.detectAndDecode(frame)
                 if not payload:
                     return None, "" if corners is not None or single_corners is not None else None
         except UnicodeDecodeError:

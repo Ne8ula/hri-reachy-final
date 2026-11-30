@@ -26,7 +26,7 @@
     .status-bar { padding: 1rem; border-bottom: 1px solid var(--line); }
     .status-bar p { margin: 0; color: var(--secondary); line-height: 1.4; }
     .status-bar strong { color: var(--text); }
-    #start-button { margin-top: .8rem; }
+    #start-button, #pause-button { margin-top: .8rem; }
     .voice-input { margin-top: .8rem; }
     .status-bar .voice-input p { margin-top: .5rem; font-size: .9rem; }
     .camera { margin-top: .8rem; }
@@ -74,6 +74,7 @@
         <p role="status"><strong id="status">Connecting to Reachy…</strong><span id="progress"></span></p>
         <p id="voice-status" role="status" hidden></p>
         <button id="start-button" type="button" hidden>Start mission</button>
+        <button id="pause-button" type="button" hidden>Pause</button>
         <div class="voice-input" id="voice-input" hidden>
           <button id="voice-toggle" type="button" aria-describedby="mic-status">Use microphone</button>
           <p id="mic-status" role="status"></p>
@@ -125,9 +126,12 @@
     const voiceToggle = document.querySelector('#voice-toggle');
     const micStatus = document.querySelector('#mic-status');
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const pauseButton = document.querySelector('#pause-button');
     const phaseLabels = {
       ready: 'Ready to play',
       busy: 'Reachy is responding…',
+      pausing: 'Pausing after this cue…',
+      paused: 'Paused. Select Resume to continue.',
       restarting: 'Restarting the game…',
       playing: 'Your turn',
       complete: 'Mission complete',
@@ -137,6 +141,8 @@
       ready: 'Start mission',
       busy: 'Restart game',
       playing: 'Restart game',
+      pausing: 'Restart game',
+      paused: 'Restart game',
       restarting: 'Restart game',
       complete: 'Play again',
       error: 'Play again',
@@ -337,7 +343,12 @@
     function updateControls() {
       const canPlay = connected && phase === 'playing' && !sending;
       const startText = startLabels[phase];
+      const paused = phase === 'pausing' || phase === 'paused';
       commandInput.disabled = sendButton.disabled = !canPlay;
+      pauseButton.hidden = !connected || (!paused && phase !== 'playing' && phase !== 'busy');
+      pauseButton.disabled = sending;
+      const pauseLabel = paused ? 'Resume' : 'Pause';
+      if (pauseButton.textContent !== pauseLabel) pauseButton.textContent = pauseLabel;
       startButton.hidden = !connected || !startText;
       startButton.disabled = sending || phase === 'restarting';
       startButton.classList.toggle('restart', startText === 'Restart game');
@@ -460,6 +471,9 @@
 
     startButton.addEventListener('click', async () => {
       if (await send(phase === 'ready' ? 'start' : 'restart')) commandInput.value = '';
+    });
+    pauseButton.addEventListener('click', () => {
+      send(phase === 'pausing' || phase === 'paused' ? 'resume' : 'pause');
     });
     voiceToggle.addEventListener('click', () => {
       if (!Recognition || (!voiceEnabled && !readyForVoice())) return;

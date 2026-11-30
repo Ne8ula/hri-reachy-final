@@ -44,7 +44,7 @@ class StudySession:
     """Adapter shared by terminal, browser, robot output, and scripted tests."""
 
     def __init__(self, count=3, condition="guided", presentation="step", seed=0,
-                 record=None, clock=time.monotonic):
+                 record=None, clock=time.monotonic, *, skip_mission_1_followup=False):
         if condition not in ("guided", "direct"):
             raise ValueError("condition must be guided or direct")
         self.condition, self.seed, self.clock = condition, seed, clock
@@ -58,6 +58,8 @@ class StudySession:
         self.transfer_interval = self.transfer_rate.interval * rng.choice((0.90, 1.10))
         self.stage = Stage.WELCOME
         self.started_at = None
+        self.starting_mission = 1
+        self.skip_mission_1_followup = skip_mission_1_followup
         self.planet_started_at = None
         self.planet_first_error = None
         self.planet_attempts = 0
@@ -88,10 +90,15 @@ class StudySession:
         self.record(dict(event=event, mission=mission,
                          elapsed_seconds=round(self.clock() - self.started_at, 3), **fields))
 
-    def start(self):
+    def start(self, *, mission=1):
         if self.started_at is not None:
             raise RuntimeError("A trial can only be started once")
+        if mission not in (1, 2):
+            raise ValueError("Choose Game 1 or Game 2")
         self.started_at = self.clock()
+        self.starting_mission = mission
+        if mission == 2:
+            return self._start_mission_two()
         self.stage = Stage.MISSION_1
         return self.game.start()
 
@@ -108,6 +115,11 @@ class StudySession:
         if self.stage == Stage.MISSION_1:
             events = self.game.handle(command, answers, slot)
             if self.game.stage == Stage.MISSION_2:
+                if self.skip_mission_1_followup:
+                    self.stage = Stage.RATING_1
+                    self._log("followup_skipped", 1, item="pulse-transfer-v1")
+                    return events[:-1] + [Speak("Code accepted. Navigation restored! "
+                        "Before the next mission, rate how helpful my feedback was from 1 to 5, or skip.")]
                 self.stage = Stage.FOLLOWUP_1
                 self._log("followup_started", 1, item="pulse-transfer-v1", interval=self.transfer_interval)
                 # Replace the old handoff with the assessment before Mission 2.
@@ -142,19 +154,28 @@ class StudySession:
             return [Speak("Enter rate 1 through rate 5, or skip.")]
         self._log("helpfulness_rating", mission, value=None if command == "skip" else int(value))
         if mission == 1:
-            self.stage = Stage.MISSION_2
-            self.planet_started_at = self.clock()
-            self._log("mission_2_started", 2, puzzle=self.planet.version,
-                      candidates=self.planet.candidates, target=self.planet.target)
-            return [Speak("Mission 2: Find My Home Planet. These planets are fictional game worlds. "
-                          + self.planet.brief()),
-                    Speak("Investigate with inspect atmosphere, inspect temperature, inspect density, "
-                          "and inspect orbit. Choose a planet and two matching properties, for example "
-                          "choose A atmosphere density. You can also show an A, B, or C card, "
-                          "then type evidence followed by two properties.")]
+            return self._start_mission_two()
         self.stage = Stage.RESULTS
-        self._log("trial_completed", followup_correct=sum(self.assessment.values()), followup_total=2)
+        only_one_followup = self.starting_mission == 2 or self.skip_mission_1_followup
+        self._log("trial_completed", followup_correct=sum(self.assessment.values()),
+                  followup_total=1 if only_one_followup else 2)
+        if self.starting_mission == 2:
+            return [Speak("Your mission and follow-up question are complete. Thank you, crew!")]
+        if self.skip_mission_1_followup:
+            return [Speak("Both missions are complete. Thank you, crew!")]
         return [Speak("Both missions and follow-up questions are complete. Thank you, crew!")]
+
+    def _start_mission_two(self):
+        self.stage = Stage.MISSION_2
+        self.planet_started_at = self.clock()
+        self._log("mission_2_started", 2, puzzle=self.planet.version,
+                  candidates=self.planet.candidates, target=self.planet.target)
+        return [Speak("Mission 2: Find My Home Planet. These planets are fictional game worlds. "
+                      + self.planet.brief()),
+                Speak("Investigate with inspect atmosphere, inspect temperature, inspect density, "
+                      "and inspect orbit. Choose a planet and two matching properties, for example "
+                      "choose A atmosphere density. You can also show an A, B, or C card, "
+                      "then type evidence followed by two properties.")]
 
     def _mission_two(self, command, answers):
         if command == "inspect" and len(answers) == 1 and answers[0] in TOPICS:

@@ -43,3 +43,6 @@ background-image:repeating-radial-gradient(circle at 50% 56%,transparent 0 30px,
 .planet-card h2{margin-top:11px;letter-spacing:-.055em}
 @media(max-width:620px){.planet-art{border-bottom:0}.planet-card h2{margin-top:3px}}
 .layout.solo{grid-template-columns:minmax(0,1fr)} h1{margin-top:18px}footer{justify-content:flex-end}
+.steps button{font:inherit;font-size:14px;font-weight:700;background:transparent}
+.steps button.active{border-color:var(--orange)}
+.steps button[data-cmd=resume]{border-color:var(--mint);color:var(--mint)}

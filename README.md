@@ -2,6 +2,47 @@
 
 ASTROBOT is a cooperative space-science game for teams of three or four. In **Crack the Cosmic Code**, the team classifies pulsar rhythms. In **Find My Home Planet**, it investigates three fictional planets and supports its choice with two matching properties. Both missions now have guided/direct feedback, an unaided transfer question, a helpfulness rating, and trial logging.
 
+## Play both missions on a physical Reachy Mini
+
+Use Reachy Mini Control to connect to the robot, test its speaker, and confirm the head and antennas can move freely. For a **Lite (USB)**, plug in both power and USB and start the hardware daemon in Reachy Mini Control. For a **Wireless** model, power it on, put it on the same network as the laptop, and wake it in Reachy Mini Control. Stop any other app driving the robot. The daemon should be running with media enabled. [Reachy Mini quickstart](https://huggingface.co/docs/reachy_mini/en/SDK/quickstart)
+
+On macOS, set up the project from this directory once. On a Mac with Reachy Mini Control, use `~/.local/bin/python3.12` if `python3.12` is unavailable on your PATH. For a Python SDK install on another platform, see the [Reachy Mini installation guide](https://huggingface.co/docs/reachy_mini/en/SDK/installation).
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+Choose the launch command for your robot. For Wireless, replace `ROBOT_IP` with the IP address shown for your unit in Reachy Mini Control. Verify that the selected unit matches the physical robot before starting. `--robot-port` changes the daemon port if needed. On Windows, use `.venv/Scripts/python.exe` in place of `.venv/bin/python`.
+
+```sh
+# Reachy Mini Lite via USB
+.venv/bin/python astrobot_play.py --robot --local --seed 11 --condition guided --team-id REHEARSAL
+
+# Reachy Mini Wireless over the local network
+.venv/bin/python astrobot_play.py --robot --host ROBOT_IP --seed 11 --condition guided --team-id REHEARSAL
+```
+
+Open **http://127.0.0.1:8765/** on the laptop and click **Start**. Reachy plays the speech, beeps, and gestures. The laptop shows the controls and clues. Use **Enter code** when the team has agreed on the rhythm code. After each mission, answer the follow-up once and rate or skip to continue. The default plays three signals in sequence. Add `--full` for six signals with a **Next signal** button. For each team, use its assigned `--seed`, `--condition guided` or `--condition direct`, and a new anonymous `--team-id`. Completed and interrupted trial logs are saved in `trials/`.
+
+On launch, Reachy lifts its head to face forward. While the physical game is open, its onboard camera detects a face in view and the robot turns its head toward it while gesturing. The game does not save camera frames. Seat the players in front of Reachy and keep the camera clear.
+
+Use **Game 1** or **Game 2** in the player page header to start a fresh round at the chosen game. **Game 1** continues to Game 2 after the first follow-up and rating. Shortcut runs are saved in the `shortcuts` subdirectory of the log folder.
+
+Add `--skip-mission-1-followup` to go from a correct code to the Mission 1 rating, then directly into Mission 2.
+
+Select **Pause** in the player header or facilitator controls to hold the game. Reachy finishes its current cue, then waits for **Resume**.
+
+In Mission 1, say “I’m ready to answer” when the player page prompts you or select **Enter code**. The physical browser game recognizes the phrase locally using Reachy’s microphone. Audio and transcripts are never saved by the game.
+
+Print the [ten-card QR deck](mission-1-cards.html) at actual size and cut out the cards. The physical browser game automatically scans with Reachy's onboard camera. Hold one card in front of Reachy after the prompt, then lower it after the chime. For the laptop webcam instead, launch the browser game with `--card-camera webcam`, open `/facilitator`, and click **Scan cards**. To use the terminal game with the onboard camera, run the command below. For Wireless, replace `--local` with `--host ROBOT_IP` using the verified address.
+
+```sh
+.venv/bin/python astrobot.py --robot --local --camera robot --demo --seed 11 --condition guided --team-id REHEARSAL
+```
+
+In the terminal, use `next` or scan **Next Signal** to advance, then type `ready` after the last signal and show A/B/C cards one at a time. In Mission 2, scan investigation cards, scan a planet letter, then type `evidence` and two investigated properties. Type `rate 1` through `rate 5` or `skip` at each rating. For a speech-free hardware check, add `--terminal-speech` to either launcher. The game displays dialogue and Reachy still plays the beeps. Normal dialogue uses macOS `say` or eSpeak and supports optional ElevenLabs speech.
+
 ## Play both missions on Windows
 
 The installed project environment is `.venv`. Start the child-facing browser game without robot hardware:
@@ -10,7 +51,7 @@ The installed project environment is `.venv`. Start the child-facing browser gam
 .venv/Scripts/python.exe astrobot_play.py --text-only --seed 11 --condition guided --team-id TEAM01
 ```
 
-Open **http://127.0.0.1:8765/** and click **Let's begin** to enable browser audio. The page has large answer buttons, investigation cards, evidence checkboxes, follow-up questions, and ratings. `/facilitator` retains the keyboard/camera console. Do not operate both pages simultaneously during a trial. Browser reload does not replay missed audio; use the replay button during training. A follow-up interrupted by a reload should be abandoned and recorded as incomplete.
+Open **http://127.0.0.1:8765/** and click **Start** to enable browser audio. The page has large answer buttons, investigation cards, evidence checkboxes, follow-up questions, and ratings. `/facilitator` retains the keyboard/camera console. Do not operate both pages simultaneously during a trial. Browser reload does not replay missed audio; use the replay button during training. A follow-up interrupted by a reload should be abandoned and recorded as incomplete.
 
 For Reachy Mini simulation, start the daemon described below, then omit `--text-only`. The simulator supplies sound and motion; the browser displays the same study state. Logs are saved automatically under `trials/` and are never overwritten. Set a new anonymous `--team-id` and the assigned `--seed` and `--condition` for each team. Restarting creates a new log and marks any unfinished trial as aborted.
 
@@ -56,12 +97,12 @@ python astrobot.py --sim --camera webcam --demo --log trial-01.jsonl
 
 1. Print [the QR card deck](mission-1-cards.html) at actual size. The sheet includes six rhythm and command cards and four planet clue cards.
 2. Reachy plays three practice rhythms, then the first mystery signal. Hold up **NEXT SIGNAL** to keep going, **REPLAY** to hear it again, or **HELP** for a hint. Remove the card after Reachy responds.
-3. After hearing every signal, say **“I’m ready to answer”**. Reachy asks for the answers in order. Hold up one **A**, **B**, or **C** card at each prompt and take it away after Reachy reads back the letter. Reuse the same card for repeated letters.
-4. Each accepted scan makes a short chime. Reachy reads back the full code after the last card, then checks it. If you need to revise, replay the signals and say the readiness phrase again. A correct code restores navigation.
+3. After hearing every signal, type **`ready`** in the terminal. Reachy asks for the answers in order. Hold up one **A**, **B**, or **C** card at each prompt and take it away after Reachy reads back the letter. Reuse the same card for repeated letters.
+4. Each accepted scan makes a short chime. Reachy reads back the full code after the last card, then checks it. If you need to revise, replay the signals and type `ready` again. A correct code restores navigation.
 
-For a browser preview, run `python astrobot_play.py` with the simulator running, open `http://127.0.0.1:8765`, then use **Scan cards** and grant the browser camera access. In the three-signal preview, Reachy plays all three mystery signals in order and **REPLAY** repeats the sequence. When Reachy asks whether the team is ready, select **Enable voice input** and allow microphone access. The browser handles speech recognition. You can type the same phrase in the command field. Reachy’s speech and gestures run locally.
+For a browser preview, run `python astrobot_play.py` with the simulator running. Open `http://127.0.0.1:8765/facilitator`, then use **Scan cards** and grant the browser camera access. In the three-signal preview, Reachy plays all three mystery signals in order and **REPLAY** repeats the sequence. To say “I’m ready to answer,” select **Use microphone** and allow microphone access. You can also type `ready` in the command field. Reachy’s speech and gestures run locally.
 
-The real robot adapter is available for later integration with `--robot --host reachy-mini.local --camera robot`. A local USB daemon uses `--robot --local`. The simulator workflow uses a separate loopback port and verifies the daemon is a simulator before sending motion. [Reachy Mini simulator setup](https://huggingface.co/docs/reachy_mini/en/SDK/quickstart)
+The simulator workflow uses a separate loopback port and verifies the daemon is a simulator before sending motion. [Reachy Mini simulator setup](https://huggingface.co/docs/reachy_mini/en/SDK/quickstart)
 
 ### Try an ElevenLabs voice
 

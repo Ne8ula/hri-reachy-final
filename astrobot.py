@@ -190,6 +190,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not args.robot and (args.host or args.local or args.camera == "robot"):
         parser.error("--host, --local, and --camera robot require --robot")
+    if args.robot and not (args.host or args.local):
+        parser.error("--robot requires --host with your robot's address or --local for USB")
     if args.port is not None and (not (args.robot or args.sim) or not 1 <= args.port <= 65535):
         parser.error("--port requires --sim or --robot and a port from 1 to 65535")
     if args.reverse_cards and not args.camera:

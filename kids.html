@@ -16,7 +16,14 @@
 
 <body><main>
 
-  <header><div class="brand">MISSION ASTROBOT</div><nav class="steps" aria-label="Mission progress"><span id="step1" class="active">01 &nbsp; Fix the map</span><span id="step2">02 &nbsp; Find home</span></nav></header>
+  <header>
+    <div class="brand">MISSION ASTROBOT</div>
+    <nav class="steps" aria-label="Game controls">
+      <button id="step1" type="button" data-cmd="game 1" class="active" aria-current="step" title="Start a new round of Crack the Cosmic Code" disabled>Game 1</button>
+      <button id="step2" type="button" data-cmd="game 2" title="Start a new round of Find My Home Planet" disabled>Game 2</button>
+      <button id="pause" type="button" data-cmd="pause" hidden>Pause</button>
+    </nav>
+  </header>
 
 
 
@@ -70,15 +77,21 @@
 
     if (pending) return;
 
-    if (!audio) { const AC=window.AudioContext||window.webkitAudioContext; if(AC) audio=new AC(); }
-
-    if(audio) await audio.resume();
-
-    if(command==='restart') { if(audio) { await audio.close(); audio=null; } nextAudioTime=0; }
-
     pending=true; updateButtons(); $('error').hidden=true;
 
-    try { const r=await fetch('/api/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command})}); const data=await r.json(); if(!r.ok) throw Error(data.error); }
+    try {
+      if(['restart','game 1','game 2'].includes(command)) {
+        if(audio) { await audio.close(); audio=null; }
+        nextAudioTime=0;
+      }
+      if(command!=='restart'&&command!=='pause') {
+        if(!audio) { const AC=window.AudioContext||window.webkitAudioContext; if(AC) audio=new AC(); }
+        if(audio) await audio.resume();
+      }
+      const r=await fetch('/api/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command})});
+      const data=await r.json();
+      if(!r.ok) throw Error(data.error);
+    }
 
     catch(e){ $('error').textContent=e.message; $('error').hidden=false; }
 
@@ -100,13 +113,27 @@
 
     $('restart').disabled=pending||!state;
 
+    const canJump=state&&!pending&&state.phase!=='restarting';
+    $('step1').disabled=$('step2').disabled=!canJump;
+
+    const paused=['pausing','paused'].includes(state?.phase);
+    const pause=$('pause');
+    pause.hidden=!paused&&!['busy','playing'].includes(state?.phase);
+    pause.disabled=pending;
+    pause.dataset.cmd=paused?'resume':'pause';
+    const pauseLabel=paused?'Resume':'Pause';
+    if(pause.textContent!==pauseLabel)pause.textContent=pauseLabel;
+
     document.querySelectorAll('.answer').forEach(b=>b.disabled=!playable||state?.answer_slot==null);
+    document.querySelectorAll('#checks input').forEach(input=>input.disabled=!playable);
 
     $('confirm').disabled=!playable||selectedClues.size!==2;
 
   }
 
   function cues(){
+
+    if(pending||state.phase==='restarting')return;
 
     for(const cue of state.cues||[]) { if(cue.id<=lastCue)continue; lastCue=cue.id;
 
@@ -141,7 +168,11 @@
     const instruction=follow?(isPlanet?'Choose once using the new clues.':'Listen once. Choose A, B, or C.') : isPlanet?'Tap a clue, then choose the planet that matches my home.':'Listen to the beeps. Remember each rhythm in order.';
     $('intro').textContent=instruction;
     $('intro').hidden=done||rating;
-    $('step1').classList.toggle('active',!isPlanet&&s!=='rating_2'&&!done);$('step2').classList.toggle('active',isPlanet||s==='rating_2'||done);
+    const secondGame=isPlanet||s==='rating_2'||done;
+    for(const [id,current] of [['step1',!secondGame],['step2',secondGame]]) {
+      $(id).classList.toggle('active',current);
+      $(id).setAttribute('aria-current',current?'step':'false');
+    }
 
     const slotLabel = s==='mission_1' && state.answer_slot ? 'Signal '+state.answer_slot+' of '+state.count : '';
     $('rhythm-label').textContent=slotLabel;
@@ -202,7 +233,19 @@
 
     } else {lastPlanetKey='';previousClues=null;}
 
-    $('status').textContent=state.phase==='busy'?'Listen…':state.phase==='error'?'Game paused. Ask for help.':'';
+    let status='';
+    if(state.phase==='busy') status='Listen…';
+    else if(state.phase==='pausing') status='Pausing after this cue…';
+    else if(state.phase==='paused') status='Paused. Select Resume to continue.';
+    else if(state.phase==='restarting') status='Finishing the current cue…';
+    else if(state.phase==='error') status='Game paused. Ask for help.';
+    else if(state.phase==='playing'&&state.ready_to_answer) {
+      status=state.robot_voice_ready?'Say “I’m ready to answer” or select Enter code.':'Select Enter code when your team is ready.';
+    }
+    else if(state.phase==='playing'&&state.robot_camera&&!rating) {
+      status=state.robot_camera_ready?'Show one card to Reachy. Lower it after the chime.':'Reachy’s camera is unavailable. Use the buttons.';
+    }
+    $('status').textContent=status;
     $('status').hidden=!$('status').textContent;
     document.querySelector('.board').hidden=done;
     updateButtons();cues();

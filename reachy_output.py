@@ -37,6 +37,7 @@ BEAT_MOTION_SECONDS = 0.22
 BEAT_MOTION_STEPS = 10
 EXPRESSION_FRAME_SECONDS = 1 / 40
 EXPRESSION_BLEND_SECONDS = 0.4
+FACE_TRACKING_WEIGHT = 0.75
 
 EMOTIONS_DATASET = "pollen-robotics/reachy-mini-emotions-library"
 INSTRUCTION_MOVES = {
@@ -264,6 +265,7 @@ class ReachyOutput:
         self.elevenlabs_error: str | None = None
         self.instruction_moves = instruction_moves or {}
         self.opening_clips = opening_clips or {}
+        self.motion_interruptions = 0
         self.voice_status = "Local voice" if speech else "Dialogue shown as text"
         if speech and elevenlabs_voice is not None:
             self.voice_status = "ElevenLabs selected · waiting for the first line"
@@ -315,28 +317,41 @@ class ReachyOutput:
                 sleep(0.08)
 
     def _animate_speech(self, text: str, emotion: Emotion, duration: float) -> None:
-        # Keep speech in one clip. Estimate sentence boundaries for gestures only.
-        weights = [len(sentence.split()) + 1 for sentence in SENTENCE_BREAK.split(text)]
-        seconds_per_weight = duration / sum(weights)
-        deadline = monotonic()
-        if emotion == Emotion.CELEBRATING:
-            self._express(emotion, duration)
+        with self._gesture(duration):
+            # Keep speech in one clip. Estimate sentence boundaries for gestures only.
+            weights = [len(sentence.split()) + 1 for sentence in SENTENCE_BREAK.split(text)]
+            seconds_per_weight = duration / sum(weights)
+            deadline = monotonic()
+            if emotion == Emotion.CELEBRATING:
+                self._express(emotion, duration)
 
-        for weight in weights:
-            deadline += weight * seconds_per_weight
-            remaining = deadline - monotonic()
-            if remaining >= EXPRESSION_FRAME_SECONDS:
-                self._express(emotion, remaining)
+            for weight in weights:
+                deadline += weight * seconds_per_weight
+                remaining = deadline - monotonic()
+                if remaining >= EXPRESSION_FRAME_SECONDS:
+                    self._express(emotion, remaining)
+                sleep(max(0.0, deadline - monotonic()))
+
+    @contextmanager
+    def _gesture(self, duration: float) -> Iterator[None]:
+        from websockets.exceptions import ConnectionClosed
+
+        deadline = monotonic() + duration
+        try:
+            yield
+        except (ConnectionError, ConnectionClosed, TimeoutError) as error:
+            if self.sim:
+                raise
+            self.motion_interruptions += 1
+            print(f"Reachy's gesture was interrupted. Continuing the cue. {error}", file=sys.stderr)
             sleep(max(0.0, deadline - monotonic()))
 
     def _rest_pose(self):
-        if self.sim:
-            # Use a fixed upright pose instead of accumulating sensor drift between gestures.
-            from reachy_mini.reachy_mini import INIT_ANTENNAS_JOINT_POSITIONS, INIT_HEAD_POSE
+        from reachy_mini.reachy_mini import INIT_ANTENNAS_JOINT_POSITIONS, INIT_HEAD_POSE
 
-            return INIT_HEAD_POSE, INIT_ANTENNAS_JOINT_POSITIONS, 0.0
-        head_joints, antennas = self.mini.get_current_joint_positions()
-        return self.mini.get_current_head_pose(), antennas, head_joints[0]
+        # The daemon blends the camera aim with this pose. Using the measured
+        # head pose here would feed the previous tracking offset into the next move.
+        return INIT_HEAD_POSE, INIT_ANTENNAS_JOINT_POSITIONS, 0.0
 
     def _express(self, emotion: Emotion, seconds: float) -> None:
         recording = self.instruction_moves.get(emotion)
@@ -397,11 +412,12 @@ class ReachyOutput:
         rest = {"head": head, "antennas": antennas, "body_yaw": body_yaw}
         accents = self._beat_poses(head, antennas, body_yaw)
         step_seconds = min(BEAT_MOTION_SECONDS, interval * 0.9) / BEAT_MOTION_STEPS
+        duration = SIGNAL_LEAD_IN + (pulses - 1) * interval + step_seconds * BEAT_MOTION_STEPS
         with TemporaryDirectory(prefix="reachy-pulsar-") as directory:
             folder = Path(directory)
             path = folder / f"{folder.name}.wav"
             _write_signal(path, interval, pulses, width)
-            with self._play_sound(path):
+            with self._play_sound(path), self._gesture(duration):
                 # Playback starts asynchronously. The file's lead-in leaves time
                 # to schedule antenna accents while the same clip is playing.
                 first_pulse = monotonic() + SIGNAL_LEAD_IN
@@ -444,17 +460,15 @@ class ReachyOutput:
         ]
 
     def feedback(self, correct: bool) -> None:
-        rest = list(self.mini.get_present_antenna_joint_positions())
-        accent = self._offset_antennas(rest, 0.25 if correct else -0.18)
         if correct:
             pcm = _tone(660, 0.10) + _tone(830, 0.10) + _tone(1046, 0.20)
         else:
             pcm = _tone(480, 0.14) + _tone(400, 0.20)
-        with self._play_tone_clip(pcm):
-            try:
-                self.mini.goto_target(antennas=accent, duration=0.25, body_yaw=None)
-            finally:
-                self.mini.goto_target(antennas=rest, duration=0.25, body_yaw=None)
+        with self._play_tone_clip(pcm), self._gesture(0.5):
+            rest = list(self.mini.get_present_antenna_joint_positions())
+            accent = self._offset_antennas(rest, 0.25 if correct else -0.18)
+            self.mini.goto_target(antennas=accent, duration=0.25, body_yaw=None)
+            self.mini.goto_target(antennas=rest, duration=0.25, body_yaw=None)
 
     @contextmanager
     def _play_tone_clip(self, pcm: bytes) -> Iterator[None]:
@@ -530,6 +544,8 @@ def open_reachy(
     """Connect to an existing daemon and yield a ReachyOutput adapter."""
     if (local or sim) and host:
         raise ValueError("Choose a remote robot host or local mode.")
+    if not (sim or local or host):
+        raise ValueError("Provide the intended robot's address or select a local USB daemon.")
     elevenlabs_voice = None
     if elevenlabs and speech:
         api_key = os.getenv("ELEVENLABS_API_KEY", "").strip()
@@ -537,8 +553,11 @@ def open_reachy(
         if not api_key or not voice_id:
             raise RuntimeError("--elevenlabs requires ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID.")
         elevenlabs_voice = (api_key, voice_id)
+    daemon_host = host or "127.0.0.1"
     if sim:
         _check_simulator(port)
+    else:
+        _check_physical_robot(daemon_host, port)
     try:
         from reachy_mini import ReachyMini
     except ImportError as error:
@@ -548,7 +567,7 @@ def open_reachy(
         ) from error
 
     with ReachyMini(
-        host=host or "reachy-mini.local",
+        host=daemon_host,
         port=port,
         connection_mode="localhost_only" if local or sim else "network",
         spawn_daemon=False,
@@ -558,34 +577,60 @@ def open_reachy(
             raise RuntimeError("Reachy Mini audio is unavailable. Check the SDK media setup and robot daemon.")
         output = ReachyOutput(mini, sim=sim, speech=speech, elevenlabs_voice=elevenlabs_voice,
                               instruction_moves=_load_instruction_moves())
-        if sim:
-            head, antennas, body_yaw = output._rest_pose()
-            mini.goto_target(head=head, antennas=antennas, body_yaw=body_yaw, duration=1.6)
+        head, antennas, body_yaw = output._rest_pose()
+        mini.goto_target(head=head, antennas=antennas, body_yaw=body_yaw, duration=1.6 if sim else 2.5)
         local_opening = opening if speech and elevenlabs_voice is None else ()
         with _prepare_opening(local_opening) as opening_clips:
             output.opening_clips = opening_clips
-            yield output
+            if not sim:
+                mini.start_head_tracking(weight=FACE_TRACKING_WEIGHT)
+            try:
+                yield output
+            finally:
+                if not sim:
+                    try:
+                        mini.stop_head_tracking()
+                    except ConnectionError as error:
+                        print(f"Could not stop Reachy's head tracking. {error}", file=sys.stderr)
 
 
-def _check_simulator(port: int) -> None:
-    """Verify the loopback daemon is ready and will drive only a simulator."""
-    connection = HTTPConnection("127.0.0.1", port, timeout=2)
+def _daemon_status(host: str, port: int) -> dict:
+    endpoint = f"{host}:{port}"
+    connection = HTTPConnection(host, port, timeout=2)
     try:
         connection.request("GET", "/api/daemon/status")
         response = connection.getresponse()
         if response.status != 200:
-            raise RuntimeError(f"Simulator status returned HTTP {response.status}.")
+            raise RuntimeError(f"Reachy Mini daemon at {endpoint} returned HTTP {response.status}.")
         status = json.load(response)
     except (OSError, ValueError, HTTPException) as error:
-        raise RuntimeError(f"Could not read the Reachy Mini simulator status on localhost port {port}.") from error
+        raise RuntimeError(f"Could not read the Reachy Mini daemon status at {endpoint}. {error}") from error
     finally:
         connection.close()
+    if not isinstance(status, dict):
+        raise RuntimeError(f"Reachy Mini daemon at {endpoint} returned an invalid status.")
+    return status
 
-    if (
-        not isinstance(status, dict)
-        or status.get("simulation_enabled") is not True
-        or status.get("mockup_sim_enabled")
-    ):
+
+def _check_simulator(port: int) -> None:
+    """Verify the loopback daemon is ready and will drive only a simulator."""
+    status = _daemon_status("127.0.0.1", port)
+    if status.get("simulation_enabled") is not True or status.get("mockup_sim_enabled"):
         raise RuntimeError(f"The daemon on port {port} is not a MuJoCo simulator.")
     if status.get("state") != "running":
         raise RuntimeError(f"The MuJoCo simulator on port {port} is not ready.")
+
+
+def _check_physical_robot(host: str, port: int) -> None:
+    """Verify the target is a running physical daemon before connecting the SDK."""
+    status = _daemon_status(host, port)
+    if status.get("state") != "running":
+        detail = status.get("error") or "Start it in Reachy Mini Control."
+        raise RuntimeError(f"The Reachy Mini daemon at {host}:{port} is not running. {detail}")
+    if status.get("simulation_enabled") is not False or status.get("mockup_sim_enabled"):
+        raise RuntimeError(f"The daemon at {host}:{port} is not running a physical Reachy Mini.")
+    if status.get("no_media"):
+        raise RuntimeError(f"Media is disabled on the Reachy Mini daemon at {host}:{port}. Enable media for mission audio.")
+    backend = status.get("backend_status") or {}
+    if backend.get("motor_control_mode") == "disabled":
+        raise RuntimeError(f"The motors at {host}:{port} are disabled. Wake Reachy in Reachy Mini Control first.")
