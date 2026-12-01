@@ -6,241 +6,348 @@
 
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
-  <title>Mission ASTROBOT</title>
+  <title>Astrobot · Student projector</title>
 
+  <link rel="stylesheet" href="/flight-kit.css">
   <link rel="stylesheet" href="/orbital.css">
+  <script src="/interface-text.js"></script>
+  <script src="/flight-score.js"></script>
 
-  <script src="/orbital-art.js"></script>
+  <script type="module" src="/assets/viewer/model-viewer.min.js"></script>
 
 </head>
 
-<body><main>
+<body class="flight-game">
+<div class="monitor-glass" aria-hidden="true"><i id="scan-beam"></i><canvas id="tube-rim"></canvas></div>
+<main>
 
   <header>
-    <div class="brand">MISSION ASTROBOT</div>
-    <nav class="steps" aria-label="Game controls">
-      <button id="step1" type="button" data-cmd="game 1" class="active" aria-current="step" title="Start a new round of Crack the Cosmic Code" disabled>Game 1</button>
-      <button id="step2" type="button" data-cmd="game 2" title="Start a new round of Find My Home Planet" disabled>Game 2</button>
-      <button id="pause" type="button" data-cmd="pause" hidden>Pause</button>
+    <div class="brand"><i class="flight-mark" aria-hidden="true"></i>Astrobot</div>
+    <div id="score-meter" hidden>
+      <span class="crew-insignia" aria-hidden="true">✦</span>
+      <div class="crew-call"><small>Crew</small><strong id="meter-crew"></strong></div>
+      <div class="points-readout" aria-hidden="true"><strong id="meter-points">0</strong><small>PTS</small></div>
+      <span id="meter-total" class="sr-only"></span>
+    </div>
+    <nav class="steps" aria-label="Flight progress">
+      <span id="round-progress" hidden><i></i><i></i><span id="round-label"></span></span>
     </nav>
-  </header>
+  </header><hr class="rail">
 
 
 
-  <h1 id="title" tabindex="-1">Crack the Cosmic Code</h1>
+  <h1 id="title" tabindex="-1">Planet Detectives</h1>
 
-  <p class="intro" id="intro">Listen to the beeps. Remember each rhythm in order.</p>
+  <p class="intro" id="intro">Find Astrobot’s location, then help find the way home.</p>
 
+  <section id="results" hidden aria-label="Flight results">
+    <div class="flight-ticket"><i class="medal" aria-hidden="true"></i><div><h2 id="winning-crew"></h2><p id="final-score"></p></div><dl id="score-parts"></dl></div>
+  </section>
+  <div id="award-toast" role="status" hidden></div>
   <div class="layout"><section class="board" aria-label="Mission activity">
 
-    <div id="rhythm"><div class="orbit"><div class="star" id="star"><canvas id="signal-world" aria-hidden="true"></canvas></div></div><p class="label" id="rhythm-label" hidden></p>
-
-      <div class="answers"><button class="answer" data-cmd="A"><b>A</b><small>Slow</small></button><button class="answer" data-cmd="B"><b>B</b><small>Medium</small></button><button class="answer" data-cmd="C"><b>C</b><small>Fast</small></button></div>
-
+    <div id="launch-art">
+      <img class="launch-saturn" src="/assets/planets/saturn.webp" alt="Saturn">
     </div>
+    <div id="planet-view" hidden><div class="planets" id="planets"></div></div>
 
-    <div id="planet-view" hidden><p class="profile" id="profile"></p><div class="planets" id="planets"></div></div>
-
-    <div class="actions"><button class="primary" id="start" data-cmd="start">Start</button><button id="next" data-cmd="next">Next signal →</button><button id="ready" class="primary" data-cmd="ready">Enter code</button><button id="hint" data-cmd="help">Ask for a Clue</button><button id="replay" data-cmd="replay">Hear it Again</button></div>
+    <p id="radio-intro" hidden></p>
+    <p id="card-prompt" hidden><span class="scan-signal" aria-hidden="true"><i></i></span><span>Stuck? Show the <strong>Hint</strong> card for a clue or <strong>Listen Again</strong> to hear <span class="word-pair">my story.</span></span></p>
 
     <p id="status" role="status">Connecting to Astro Bot…</p><p id="error" role="alert" hidden></p>
 
-  </section><aside>
+  </section><aside aria-labelledby="speaker-name" hidden>
 
     <svg class="robot" viewBox="0 0 150 120" role="img" aria-label="Astro Bot"><path d="M43 28 35 8M108 28l9-20" stroke="#b8f17a" stroke-width="5" stroke-linecap="round"/><circle cx="35" cy="8" r="5" fill="#b8f17a"/><circle cx="117" cy="8" r="5" fill="#b8f17a"/><rect x="19" y="26" width="112" height="70" rx="27" fill="#e5edf7"/><rect x="29" y="37" width="92" height="45" rx="20" fill="#263853"/><circle cx="54" cy="59" r="8" fill="#b8f17a"/><circle cx="96" cy="59" r="8" fill="#b8f17a"/><path d="M66 76q9 7 18 0" stroke="#e5edf7" stroke-width="3" fill="none"/><path d="M58 97v11h34V97" fill="#94a9c0"/><rect x="46" y="107" width="58" height="10" rx="5" fill="#e5edf7"/></svg>
 
-    <div><h2>Astro Bot</h2><p id="dialogue">Can you fix my map?</p></div>
+    <div><h2 id="speaker-name">Astrobot</h2><p id="dialogue" aria-live="polite" aria-atomic="true"></p></div>
 
   </aside></div>
 
-  <footer><button id="restart" data-cmd="restart" hidden>Start over</button></footer>
+  <section id="leaderboard" hidden aria-labelledby="leader-title"><h2 id="leader-title">Session leaderboard</h2><div id="rankings"></div></section>
 
-</main><script>
+</main>
+<section id="selection" role="status" aria-live="polite" aria-atomic="true" hidden>
+  <div class="selection-card">
+    <span id="selected-result"></span>
+    <img id="selected-art" alt="">
+    <h2 id="selected-name"></h2>
+    <p id="selected-message"></p>
+  </div>
+</section>
+<dialog id="round-guide" aria-labelledby="guide-title" aria-describedby="guide-copy">
+  <div class="guide-meta"><span id="guide-round"></span><span id="guide-count"></span></div>
+  <div class="guide-picture" aria-hidden="true">
+    <div id="guide-radio"><i></i><span id="guide-mascot"></span><i></i></div>
+    <div id="guide-worlds" hidden></div>
+    <div id="guide-letters" hidden><b>A</b><b>B</b><b>C</b></div>
+  </div>
+  <div class="guide-body">
+    <h2 id="guide-title" tabindex="-1"></h2>
+    <p id="guide-copy"></p>
+    <div class="guide-timer">
+      <progress id="guide-progress" value="0" max="7" aria-label="Time elapsed on this slide"></progress>
+      <span id="guide-time" aria-hidden="true">0 / 7 s</span>
+    </div>
+  </div>
+</dialog>
+<script src="/projector-glass.js"></script>
+<script>
 
   const $ = id => document.getElementById(id);
 
-  orbitalArt.mount($('signal-world'));
 
-  let previousClues = null, previousStage = null;
+
+  let previousStage = null;
 
   const topics = ['atmosphere','temperature','density','orbit'];
 
-  let state=null, pending=false, audio=null, lastCue=0, nextAudioTime=0, lastPlanetKey='', lastDialogue='';
+  let state=null, lastPlanetKey='', lastDialogue='', lastSelection='';
 
-  async function send(command) {
+  const guide = $('round-guide');
+  let guideToken = '';
+  let guideFrame;
+  $('guide-mascot').append(document.querySelector('.robot').cloneNode(true));
+  guide.addEventListener('cancel', event => event.preventDefault());
 
-    if (pending) return;
-
-    pending=true; updateButtons(); $('error').hidden=true;
-
-    try {
-      if(['restart','game 1','game 2'].includes(command)) {
-        if(audio) { await audio.close(); audio=null; }
-        nextAudioTime=0;
+  function startGuideProgress(tutorial) {
+    cancelAnimationFrame(guideFrame);
+    const bar = $('guide-progress');
+    const label = $('guide-time');
+    const start = performance.now() - tutorial.elapsed * 1000;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    bar.max = tutorial.duration;
+    function tick(now) {
+      const elapsed = Math.min(bar.max, (now - start) / 1000);
+      const seconds = Math.floor(elapsed);
+      bar.value = reducedMotion ? seconds : elapsed;
+      const time = seconds + ' / ' + bar.max + ' s';
+      if (label.textContent !== time || !bar.hasAttribute('aria-valuetext')) {
+        label.textContent = time;
+        bar.setAttribute('aria-valuetext', seconds + ' of ' + bar.max + ' seconds');
       }
-      if(command!=='restart'&&command!=='pause') {
-        if(!audio) { const AC=window.AudioContext||window.webkitAudioContext; if(AC) audio=new AC(); }
-        if(audio) await audio.resume();
+      if (elapsed < bar.max) guideFrame = requestAnimationFrame(tick);
+    }
+    tick(performance.now());
+  }
+
+  function renderGuide() {
+    const tutorial = state.tutorial;
+    if (!tutorial) {
+      if (guide.open) {
+        cancelAnimationFrame(guideFrame);
+        guide.close();
+        $('title').focus({preventScroll:true});
       }
-      const r=await fetch('/api/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command})});
-      const data=await r.json();
-      if(!r.ok) throw Error(data.error);
+      guideToken = '';
+      return;
     }
-
-    catch(e){ $('error').textContent=e.message; $('error').hidden=false; }
-
-    finally { pending=false; await poll(false); }
-
-  }
-
-  document.addEventListener('click', e=>{const b=e.target.closest('[data-cmd]'); if(b&&!b.disabled)send(b.dataset.cmd);});
-
-  function updateButtons(){
-
-    const playable=state?.phase==='playing'&&!pending;
-
-    document.querySelectorAll('button').forEach(b=>b.disabled=!playable);
-
-    $('start').disabled=state?.phase!=='ready'||pending;
-
-    $('restart').disabled=pending||!state;
-
-    const canJump=state&&!pending&&state.phase!=='restarting';
-    $('step1').disabled=$('step2').disabled=!canJump;
-
-    const paused=['pausing','paused'].includes(state?.phase);
-    const pause=$('pause');
-    pause.hidden=!paused&&!['busy','playing'].includes(state?.phase);
-    pause.disabled=pending;
-    pause.dataset.cmd=paused?'resume':'pause';
-    const pauseLabel=paused?'Resume':'Pause';
-    if(pause.textContent!==pauseLabel)pause.textContent=pauseLabel;
-
-    document.querySelectorAll('.answer').forEach(b=>b.disabled=!playable||state?.answer_slot==null);
-    if(state?.stage==='mission_2' && state.view?.inspected?.length===topics.length) $('hint').disabled=true;
-
-  }
-
-  function cues(){
-
-    if(pending||state.phase==='restarting')return;
-
-    for(const cue of state.cues||[]) { if(cue.id<=lastCue)continue; lastCue=cue.id;
-
-      if(!audio||!state.browser_audio)continue;
-
-      const begin=Math.max(audio.currentTime+.08,nextAudioTime);
-
-      for(let i=0;i<cue.count;i++){const t=begin+i*cue.interval;const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=660;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.01);g.gain.linearRampToValueAtTime(0,t+.12);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.13);
-
-        setTimeout(()=>{$('star').classList.add('beat');setTimeout(()=>$('star').classList.remove('beat'),120);},Math.max(0,(t-audio.currentTime)*1000));}
-
-      nextAudioTime=begin+(cue.count-1)*cue.interval+.2;
-
+    if (guideToken === tutorial.token) return;
+    guideToken = tutorial.token;
+    const step = tutorial.step;
+    const round = state.stage === 'mission_1' ? 1 : 2;
+    const steps = [
+      round === 1
+        ? ['Find out where I am', state.intro]
+        : ['Find my home planet', 'This time I’ll tell you about home. Listen or read along, and look for clues about a different world.'],
+      ['Compare the three worlds', 'Read the facts on the planet cards. Use Hint for another clue, or Listen Again to hear my story again.'],
+      ['Choose as a crew', 'Agree on a planet, then show my camera its matching A, B, or C card.']
+    ];
+    setInterfaceText($('guide-round'), 'Round ' + round + ' guide');
+    setInterfaceText($('guide-count'), 'Step ' + step + ' of 3');
+    setInterfaceText($('guide-title'), steps[step - 1][0]);
+    setInterfaceText($('guide-copy'), steps[step - 1][1]);
+    $('guide-radio').hidden = step !== 1;
+    $('guide-worlds').hidden = step !== 2;
+    $('guide-letters').hidden = step !== 3;
+    if (step === 2) {
+      const thumbnails = Object.values(state.view.models).map(src => {
+        const img = document.createElement('img');
+        img.src = src.replace('.glb','.webp');
+        img.alt = '';
+        return img;
+      });
+      $('guide-worlds').replaceChildren(...thumbnails);
     }
-
+    if (!guide.open) guide.showModal();
+    startGuideProgress(tutorial);
+    $('guide-title').focus({preventScroll:true});
   }
+
+  const factNames = {atmosphere:'Atmosphere', temperature:'Temperature', density:'Average density', orbit:'Orbital period'};
+  const ringFraming = new ResizeObserver(entries => {
+    for (const {target, contentRect} of entries) {
+      const wide = contentRect.width > 1.5 * contentRect.height;
+      const distance = wide && target.dataset.world !== 'Uranus' ? '67%' : 'auto';
+      target.querySelector('model-viewer').setAttribute('camera-orbit', '8deg 75deg ' + distance);
+    }
+  });
+
+  function drawPlanets(view) {
+    const key = JSON.stringify(view.names);
+    if (lastPlanetKey === key) return;
+    lastPlanetKey = key;
+    ringFraming.disconnect();
+    const cards = [];
+    for (const letter of 'ABC') {
+      const name = view.names[letter];
+      const card = document.createElement('article');
+      card.className = 'planet-card';
+
+      const art = document.createElement('div');
+      art.className = 'world-window';
+      art.dataset.world = name;
+      const src = view.models[letter];
+      const poster = src.replace('.glb', '.webp');
+      const still = document.createElement('img');
+      still.src = poster;
+      still.alt = name;
+      art.append(still);
+      const model = document.createElement('model-viewer');
+      model.src = src;
+      model.alt = 'Rotating model of ' + name;
+      model.setAttribute('inert','');
+      model.setAttribute('auto-rotate-delay','0');
+      model.setAttribute('disable-zoom', '');
+      model.setAttribute('disable-pan', '');
+      model.setAttribute('interaction-prompt','none');
+      model.setAttribute('camera-orbit', '8deg 75deg auto');
+      model.setAttribute('environment-image', '/assets/viewer/studio.hdr');
+      model.setAttribute('field-of-view', ['Saturn','Haumea','Uranus'].includes(name) ? '22deg' : '28deg');
+      model.setAttribute('loading','eager');
+      model.setAttribute('shadow-intensity','0');
+      const spin = {Mercury:3, Venus:-2, Mars:5, Jupiter:9, Saturn:8, Uranus:-6, Neptune:6, Ceres:7, Pluto:-3, Haumea:10, Makemake:4, Eris:3};
+      model.setAttribute('rotation-per-second', spin[name] + 'deg');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) model.setAttribute('auto-rotate','');
+      model.addEventListener('load', () => model.classList.add('loaded'));
+      model.addEventListener('model-visibility', event => {
+        still.hidden = event.detail.visible;
+        model.classList.toggle('on-screen', event.detail.visible);
+      });
+      model.addEventListener('error', () => { still.hidden = false; model.hidden = true; });
+      art.append(model);
+      if (['Saturn','Haumea','Uranus'].includes(name)) ringFraming.observe(art);
+
+      const heading = document.createElement('h2');
+      const badge = document.createElement('span');
+      badge.className = 'choice-letter';
+      badge.textContent = letter;
+      heading.append(badge, name);
+      if (view.kinds[letter] === 'Dwarf planet') {
+        const kind = document.createElement('span');
+        kind.className = 'world-kind';
+        kind.textContent = view.kinds[letter];
+        art.append(kind);
+      }
+      const facts = document.createElement('dl');
+      for (const topic of topics) {
+        const row = document.createElement('div');
+        const term = document.createElement('dt');
+        const value = document.createElement('dd');
+        setInterfaceText(term, factNames[topic]);
+        setInterfaceText(value, view.candidates[letter][topic]);
+        row.append(term, value);
+        facts.append(row);
+      }
+      card.append(art, heading, facts);
+      cards.push(card);
+    }
+    $('planets').replaceChildren(...cards);
+  }
+
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => {
+    document.querySelectorAll('model-viewer').forEach(model => model.toggleAttribute('auto-rotate', !event.matches));
+  });
 
   function render(){
 
-    const s=state.stage, isPlanet=s==='mission_2', follow=s==='followup_1', done=state.phase==='complete';
-    const missionHandoff=isPlanet&&(previousStage==='mission_1'||previousStage==='followup_1');
+    const s=state.stage, isPlanet=['mission_1','mission_2'].includes(s), done=state.phase==='complete';
+    const missionHandoff=s==='mission_2' && previousStage==='mission_1';
     previousStage=s;
-
+    if (!isPlanet || state.view.opening) projectorGlass.tune(s);
     document.body.classList.toggle('planet-mode',isPlanet);
-    $('rhythm').hidden=isPlanet||done; $('planet-view').hidden=!isPlanet;
-
-    $('start').hidden=state.phase!=='ready'; $('next').hidden=s!=='mission_1'||state.ready_to_answer||state.answer_slot!=null||state.presentation==='broadcast';
-
-    $('ready').hidden=!state.ready_to_answer; $('replay').hidden=follow||done||state.phase==='ready'; $('hint').hidden=$('replay').hidden;
-
-    $('restart').hidden=state.phase==='ready';
+    document.body.dataset.phase = state.phase;
+    flightScore.render(state);
+    $('planet-view').hidden=!isPlanet;
+    const ready = state.phase === 'ready';
+    $('launch-art').hidden = !ready;
+    $('radio-intro').hidden = !ready;
+    setInterfaceText($('radio-intro'), state.intro);
+    $('card-prompt').hidden = !isPlanet;
 
     const lines=state.lines.filter(line=>line.speaker==='Reachy');
-    $('title').textContent=done?'Astro Bot is home!':isPlanet?'Find My Home Planet':follow?'One more rhythm':'Crack the Cosmic Code';
-    const instruction=done?lines.at(-1)?.text||'Mission complete.':follow?'Listen once. Choose A, B, or C.':isPlanet?'Reveal clues, then choose the planet that matches my home.':'Listen to the beeps. Remember each rhythm in order.';
-    $('intro').textContent=instruction;
-    const secondGame=isPlanet||done;
-    for(const [id,current] of [['step1',!secondGame],['step2',secondGame]]) {
-      $(id).classList.toggle('active',current);
-      $(id).setAttribute('aria-current',current?'step':'false');
-    }
-
-    const slotLabel = s==='mission_1' && state.answer_slot ? 'Signal '+state.answer_slot+' of '+state.count : '';
-    $('rhythm-label').textContent=slotLabel;
-    $('rhythm-label').hidden=!slotLabel;
-
-    let message=lines.at(-1)?.text || 'Can you fix my map?';
-    if (s==='mission_1' && message.includes('say "')) {
-      const feedback=lines.at(-2)?.text || '';
-      message=feedback.startsWith('Good try') ? feedback : '';
-    }
-    if (s==='mission_1' && message.startsWith('Show me your letter card')) message='';
-    if (done || follow) message='';
+    setInterfaceText($('title'), done?'Astrobot is home!':s==='mission_1'?'Find the Planet I’m On':s==='mission_2'?'Find My Home Planet':'Planet Detectives');
+    setInterfaceText($('intro'), done ? lines.at(-1)?.text || 'Flight complete.' : isPlanet ?
+      'Compare the three worlds. Choose A, B, or C.' : 'Find Astrobot’s location, then help find the way home.');
+    $('round-progress').hidden=!isPlanet;
+    $('round-progress').dataset.round=s==='mission_2'?'2':'1';
+    setInterfaceText($('round-label'), s==='mission_2'?'Round 2 of 2':'Round 1 of 2');
+    const opening = state.view.opening;
+    const storyStarted = lines.some(line => line.text === opening);
+    const message = isPlanet ? (state.selection ? '' : storyStarted ? lines.at(-1).text : opening || lines.at(-1)?.text || '') : '';
     $('dialogue').closest('aside').hidden=!message;
     document.querySelector('.layout').classList.toggle('solo',!message);
-    if(message!==lastDialogue){$('dialogue').textContent=message;lastDialogue=message;}
+    if(message!==lastDialogue){setInterfaceText($('dialogue'), message);lastDialogue=message;}
 
-    if(isPlanet){
+    if (isPlanet) drawPlanets(state.view);
+    else if (lastPlanetKey) {
+      ringFraming.disconnect();
+      lastPlanetKey = '';
+      $('planets').replaceChildren();
+    }
 
-      const v=state.view;const key=JSON.stringify(v);
-
-      if(key!==lastPlanetKey){lastPlanetKey=key;
-
-        const revealed = previousClues ? v.inspected.filter(topic => !previousClues.has(topic)) : [];
-
-        previousClues = new Set(v.inspected);
-
-        $('profile').replaceChildren();const strong=document.createElement('strong');strong.textContent='My home  ';$('profile').append(strong,topics.map(t=>`${t}: ${v.target[t]}`).join(' · '));
-
-        $('planets').replaceChildren();
-
-        for(const letter of 'ABC'){const card=document.createElement('div');card.className='planet-card';const planet=document.createElement('div');planet.className='planet-art';
-
-          const globe=document.createElement('canvas');
-
-          globe.setAttribute('aria-hidden','true'); planet.append(globe);
-
-          orbitalArt.mount(globe, 'ABC'.indexOf(letter), true);
-          const scan=document.createElement('span');scan.className='scan-label';
-          const visibleTopics=topics.filter(t=>v.candidates[letter][t]);
-          planet.append(orbitalArt.chart('ABC'.indexOf(letter),visibleTopics.length));
-          scan.textContent=visibleTopics.length ? visibleTopics.length+' / 4 clues' : '0 / 4 clues';
-          planet.append(scan);
-          const marker=document.createElement('i');marker.className='satellite';marker.setAttribute('aria-hidden','true');planet.append(marker);
-          const name=v.names[letter];
-          const heading=document.createElement('h2');heading.textContent=name;card.append(planet,heading);const dl=document.createElement('dl');
-
-          for(const t of topics){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=t[0].toUpperCase()+t.slice(1);dd.textContent=v.candidates[letter][t]||'—';if(revealed.includes(t))dd.classList.add('new-clue');dl.append(dt,dd);}card.append(dl);const b=document.createElement('button');b.textContent='Choose '+letter;b.dataset.cmd=letter;b.setAttribute('aria-label',`Choose ${letter}, ${name}`);card.append(b);$('planets').append(card);if(revealed.length)globe.spin();}
-
-      }
-
-    } else {lastPlanetKey='';previousClues=null;}
-
+    const selected = state.selection;
+    const panel = $('selection');
+    const selectionKey = JSON.stringify(selected);
+    if (selected && selectionKey !== lastSelection) {
+      const result = selected.correct ? 'correct' : 'retry';
+      panel.dataset.result = result;
+      setInterfaceText($('selected-result'), selected.correct ? 'Planet identified' : 'Look again, crew');
+      setInterfaceText($('selected-name'), selected.letter + ' · ' + selected.name);
+      setInterfaceText($('selected-message'), selected.message);
+      $('selected-art').src = state.view.models[selected.letter].replace('.glb', '.webp');
+    }
+    lastSelection = selectionKey;
+    panel.hidden = !selected;
     let status='';
     if(state.phase==='busy') status='Listen…';
     else if(state.phase==='pausing') status='Pausing after this cue…';
-    else if(state.phase==='paused') status='Paused. Select Resume to continue.';
+    else if(state.phase==='paused') status='Flight paused.';
     else if(state.phase==='restarting') status='Finishing the current cue…';
     else if(state.phase==='error') status='Game paused. Ask for help.';
-    else if(state.phase==='playing'&&state.ready_to_answer) {
-      status=state.robot_voice_ready?'Say “I’m ready to answer” or select Enter code.':'Select Enter code when your team is ready.';
-    }
     else if(state.phase==='playing'&&isPlanet&&state.view.inspected.length===topics.length) {
-      status='All four clues are revealed. Choose the matching planet.';
+      status='You’ve heard all four hints.';
     }
-    else if(state.phase==='playing'&&state.robot_camera&&!follow) {
-      status=state.robot_camera_ready?'Show Reachy the Hint card. Lower it after the chime and wait for the clue before scanning again.':'Reachy’s camera is unavailable. Use the buttons.';
+    else if(state.phase==='playing'&&state.robot_camera) {
+      status=state.robot_camera_ready?'Show one card at a time. Lower it after the chime.':'Waiting for the camera…';
     }
-    $('status').textContent=status;
+    setInterfaceText($('status'), status);
     $('status').hidden=!$('status').textContent;
     document.querySelector('.board').hidden=done;
     if(missionHandoff){$('title').focus({preventScroll:true});window.scrollTo(0,0);}
-    updateButtons();cues();
+    renderGuide();
+
 
   }
 
-  async function poll(repeat=true){try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error();state=await r.json();render();}catch(e){$('status').hidden=false;$('status').textContent='Reconnecting to Astro Bot…';document.querySelectorAll('button').forEach(b=>b.disabled=true);}if(repeat)setTimeout(poll,200);}
+  let newestPoll = 0;
+  async function poll(repeat=true) {
+    const request = ++newestPoll;
+    try {
+      const r = await fetch('/api/state', {cache:'no-store'});
+      if (!r.ok) throw Error();
+      const snapshot = await r.json();
+      if (request === newestPoll) { state=snapshot; render(); }
+    } catch {
+      if (request === newestPoll) {
+        $('status').hidden=false;
+        setInterfaceText($('status'), 'Reconnecting to Astro Bot…');
+
+      }
+    } finally {
+      if (repeat) setTimeout(poll,200);
+    }
+  }
 
   poll();
 

@@ -1,25 +1,37 @@
 {
   "checks": [
-    "both missions through visible controls",
-    "wrong-code recovery",
-    "rhythm browser audio context and cues",
-    "unaided follow-up controls",
-    "hidden planet evidence",
-    "two-clue submission",
-    "ratings and completion",
+    "separate PC and projector windows",
+    "read-only student display",
+    "matching QR and controller feedback",
+    "controller pause and resume",
+    "three-step guide before both rounds with back and reload",
+    "six distinct worlds across two rounds",
+    "wrong-planet recovery",
+    "one point per incorrect controller or QR choice",
+    "crew counter and positive award feedback",
+    "twelve facts per round before hints",
+    "automatic planet rotation without controls",
+    "two crews and persistent results after reload",
+    "both missions with QR inputs",
+    "opening story replay after hints",
+    "four distinct hints",
+    "original stationary projector dots",
+    "reduced motion",
     "restart",
-    "390px overflow check",
-    "clue reveal spin",
-    "no spin on repeat",
-    "reduced motion"
+    "390px overflow check"
   ],
   "javascript_errors": [],
   "screenshots": [
-    "completed.png",
-    "followup-planet.png",
-    "followup-rhythm.png",
+    "facilitator.png",
+    "choice-retry.png",
+    "choice-correct.png",
+    "ready.png",
+    "round-guide.png",
+    "round-guide-mobile.png",
     "mission-1.png",
+    "mission-2.png",
     "mission-2-mobile.png",
-    "mission-2.png"
+    "completed.png",
+    "session-leaderboard.png"
   ]
 }

@@ -3,93 +3,85 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Crack the Cosmic Code · ASTROBOT</title>
+  <title>Astrobot · PC controller</title>
+  <script src="/interface-text.js"></script>
+  <link rel="stylesheet" href="/flight-kit.css">
   <style>
-    :root {
-      color-scheme: dark;
-      --background: #0b1220;
-      --panel: #141f32;
-      --line: #35445c;
-      --text: #f2f7ff;
-      --secondary: #b4c2d9;
-      --accent: #9fe7e9;
-      font-family: system-ui, sans-serif;
-    }
-
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--background); color: var(--text); }
-    main { width: min(100% - 2rem, 47rem); margin: clamp(1.5rem, 6vw, 4rem) auto; }
-    header p { margin: 0 0 .35rem; color: var(--accent); font-weight: 700; }
-    h1 { margin: 0; font-size: clamp(1.85rem, 5.8vw, 3rem); line-height: 1.1; }
-    .intro { margin: .75rem 0 1.5rem; color: var(--secondary); line-height: 1.55; }
-    .console { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; }
-    .status-bar { padding: 1rem; border-bottom: 1px solid var(--line); }
-    .status-bar p { margin: 0; color: var(--secondary); line-height: 1.4; }
-    .status-bar strong { color: var(--text); }
-    #start-button, #pause-button { margin-top: .8rem; }
-    .voice-input { margin-top: .8rem; }
-    .status-bar .voice-input p { margin-top: .5rem; font-size: .9rem; }
-    .camera { margin-top: .8rem; }
-    .camera video { display: block; width: min(100%, 30rem); margin-top: .75rem; border-radius: .5rem; background: var(--background); }
-    .status-bar .camera p { margin-top: .5rem; font-size: .9rem; }
-    .status-bar .camera .notice { color: #f7ca81; }
-    .log { margin: 0; padding: 0; height: clamp(13rem, 38vh, 23rem); overflow: auto; list-style: none; }
-    .log li { padding: .75rem 1rem; display: grid; grid-template-columns: 4.25rem 1fr; gap: .65rem; line-height: 1.5; }
-    .log li + li { border-top: 1px solid #29364a; }
-    .log li[data-speaker="You"] { background: #18263c; }
-    #welcome { display: block; color: var(--secondary); }
-    .speaker { color: var(--accent); font-weight: 700; }
-    .message { overflow-wrap: anywhere; }
-    .entry { padding: 1rem; border-top: 1px solid var(--line); }
-    label { display: block; margin-bottom: .45rem; font-weight: 700; }
-    .input-row { display: flex; gap: .55rem; }
-    input, button { min-height: 2.9rem; border-radius: .5rem; font: inherit; }
-    input { min-width: 0; flex: 1; padding: .6rem .75rem; border: 1px solid var(--line); background: var(--background); color: var(--text); }
-    input::placeholder { color: var(--secondary); }
-    button { padding: .6rem .9rem; border: 1px solid transparent; background: var(--accent); color: #102231; font-weight: 700; cursor: pointer; }
-    #start-button.restart { border-color: var(--line); background: transparent; color: var(--text); }
-    button:disabled, input:disabled { opacity: .65; cursor: default; }
-    :focus-visible { outline: 2px solid #f7ca81; outline-offset: 3px; }
-    .commands, .notice { margin: .65rem 0 0; color: var(--secondary); font-size: .9rem; line-height: 1.5; }
-    .commands code { color: var(--text); white-space: nowrap; }
-    .notice { color: #f7ca81; }
-    body[data-presentation="broadcast"] [data-step-only],
-    body:not([data-presentation="broadcast"]) [data-broadcast-only] { display: none; }
-    [hidden] { display: none !important; }
-    @media (max-width: 29rem) {
-      .log li { grid-template-columns: 1fr; gap: .05rem; }
-      .log { height: 40vh; height: 40dvh; }
+    main{width:min(calc(100% - 32px),860px);margin:24px auto}
+    header{margin-bottom:20px}header p{margin:0 0 12px}
+    h1{margin:22px 0 6px;color:var(--gold);font-size:clamp(28px,5vw,46px);letter-spacing:-.025em}
+    .console{background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden}
+    .status-bar{padding:18px;background:var(--well);border-bottom:4px solid var(--mint)}
+    .status-bar p,.commands,.notice{margin:4px 0;font-size:14px;color:var(--secondary)}
+    #crew-status{font:700 clamp(22px,3vw,34px) var(--display);font-variant-numeric:tabular-nums}#status,#crew-status{color:var(--gold)}.camera,.voice-input{margin-top:10px}
+    .camera video{margin-top:8px;width:min(100%,440px);border-radius:10px}
+    .log{list-style:none;padding:0;margin:0;height:clamp(180px,35vh,370px);overflow:auto}
+    .log li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}
+    .log #welcome{display:block}
+    .log li[data-speaker=You]{background:var(--well)}.speaker,label{color:var(--mint);font-weight:400}
+    .commands code{font-family:var(--body);font-weight:400}
+    .message{overflow-wrap:anywhere}.entry{padding:18px;border-top:3px solid var(--slate)}
+    label{display:block;margin-bottom:4px}.input-row{display:flex;gap:8px}.input-row input{flex:1}
+    .status-bar button,.input-row button{margin:4px 0}.notice{color:var(--gold)}
+    @media(max-width:480px){.log li{grid-template-columns:1fr;gap:2px}}
+    .console-heading,.flight-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    #open-projector{color:var(--mint);text-underline-offset:4px;font-weight:600}
+    .flight-controls{justify-content:flex-start;margin:12px 0}
+    .card-deck{padding:18px;border-bottom:1px solid var(--line)}
+    .card-deck h2{font-size:18px;color:var(--gold);margin:0 0 12px}
+    .card-deck .answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .card-deck .answers button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:66px}
+    .answers b{font-size:24px}.answers span{font:500 17px var(--body)}
+    details{padding:12px 18px}summary{color:var(--mint);cursor:pointer}
+    #notice{margin:10px 18px}#crew-field{margin-top:12px}
+    @media(max-width:520px){
+      .card-deck .answers{grid-template-columns:1fr;gap:6px}
+      .card-deck .answers button{min-height:44px;justify-content:flex-start;padding:6px 16px}
+      .answers span{font-size:16px}
     }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <p>ASTROBOT</p>
-      <h1>Facilitator controls</h1>
+      <p class="brand"><i class="flight-mark" aria-hidden="true"></i>Astrobot</p><hr class="rail">
+      <div class="console-heading"><h1>Flight controller</h1><a id="open-projector" href="/projector" target="astrobot-projector">Open projector ↗</a></div>
     </header>
 
     <section class="console" aria-label="Player console">
       <div class="status-bar">
         <p role="status"><strong id="status">Connecting to Reachy…</strong><span id="progress"></span></p>
         <p id="voice-status" role="status" hidden></p>
-        <button id="start-button" type="button" hidden>Start mission</button>
-        <button id="pause-button" type="button" hidden>Pause</button>
-        <div class="voice-input" id="voice-input" hidden>
-          <button id="voice-toggle" type="button" aria-describedby="mic-status">Use microphone</button>
-          <p id="mic-status" role="status"></p>
+        <p id="session-name"></p><p id="crew-status" hidden></p>
+        <div id="crew-field"><label for="crew-name">Team name</label><input id="crew-name" maxlength="24" placeholder="Auto-assign a crew" autocomplete="off"></div>
+        <div class="flight-controls">
+          <button id="guide-back" type="button" hidden>Back</button>
+          <button class="primary" id="start-button" type="button" hidden>Start flight</button>
+          <button id="pause-button" type="button" hidden>Pause</button>
+          <button id="restart" type="button" hidden>Start over</button>
         </div>
         <div class="camera" id="card-camera" hidden>
           <button id="camera-toggle" type="button" aria-controls="camera-feed" aria-expanded="false">Scan cards</button>
           <div id="camera-feed" hidden>
             <video id="camera-preview" aria-label="Live card preview" autoplay muted playsinline></video>
-            <p>Show one card at a time. Lower it after the chime.</p>
+            <p>Show one card at a time. Lower it after <span class="word-pair">the chime.</span></p>
           </div>
           <p id="camera-notice" class="notice" role="status" hidden></p>
         </div>
       </div>
+      <section class="card-deck" id="card-deck" hidden aria-labelledby="deck-title">
+        <h2 id="deck-title">Send a card</h2>
+        <div class="answers">
+          <button data-play="A"><b>A</b><span></span></button>
+          <button data-play="B"><b>B</b><span></span></button>
+          <button data-play="C"><b>C</b><span></span></button>
+        </div>
+        <div class="flight-controls"><button id="hint" data-play="help">Hint</button><button id="replay" data-play="replay">Listen Again</button></div>
+      </section>
+      <p id="notice" class="notice" role="alert" hidden></p>
+      <details><summary>Transmission log and <span class="word-pair">keyboard input</span></summary>
       <ol class="log" id="log" role="log" aria-label="Transmission log" aria-relevant="additions" tabindex="0">
-        <li id="welcome">Start the mission to hear the practice rhythms.</li>
+        <li id="welcome">Start the flight to receive Astrobot’s first <span class="word-pair">planet story.</span></li>
       </ol>
       <form id="command-form" class="entry">
         <label for="command">Game command</label>
@@ -97,9 +89,8 @@
           <input id="command" name="command" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="send" placeholder="Type a command" aria-describedby="commands" required disabled>
           <button id="send-button" type="submit" disabled>Send</button>
         </div>
-        <p id="commands" class="commands"><span data-step-only><code>next</code> for the next signal · </span><code>replay</code> to listen again · <code>help</code> for a clue · <code>I'm ready to answer</code> to begin · <code id="submit-example">submit ABC</code> to send the full code</p>
-        <p id="notice" class="notice" role="alert" hidden></p>
-      </form>
+        <p id="commands" class="commands">Choose <code>A</code>, <code>B</code>, or <code>C</code>. Use <code>help</code> for a hint or <code>replay</code> to hear the <span class="word-pair">story again.</span></p>
+      </form></details>
     </section>
   </main>
   <script>
@@ -110,7 +101,6 @@
     const form = document.querySelector('#command-form');
     const commandInput = document.querySelector('#command');
     const sendButton = document.querySelector('#send-button');
-    const submitExample = document.querySelector('#submit-example');
     const notice = document.querySelector('#notice');
     const log = document.querySelector('#log');
     const welcome = document.querySelector('#welcome');
@@ -122,13 +112,10 @@
     const cameraCanvas = document.createElement('canvas');
     const cameraContext = cameraCanvas.getContext('2d');
     const cameraFrameInterval = 1000 / 6;
-    const voiceInput = document.querySelector('#voice-input');
-    const voiceToggle = document.querySelector('#voice-toggle');
-    const micStatus = document.querySelector('#mic-status');
-    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const pauseButton = document.querySelector('#pause-button');
     const phaseLabels = {
       ready: 'Ready to play',
+      tutorial: 'Student round guide',
       busy: 'Reachy is responding…',
       pausing: 'Pausing after this cue…',
       paused: 'Paused. Select Resume to continue.',
@@ -137,18 +124,9 @@
       complete: 'Mission complete',
       error: 'The mission paused',
     };
-    const startLabels = {
-      ready: 'Start mission',
-      busy: 'Restart game',
-      playing: 'Restart game',
-      pausing: 'Restart game',
-      paused: 'Restart game',
-      restarting: 'Restart game',
-      complete: 'Play again',
-      error: 'Play again',
-    };
-
-    let phase = null;
+    const startLabels = {ready:'Start flight', tutorial:'Next'};
+    let view = {};
+    let phase = null, tutorial = null;
     let sending = false;
     let connected = false;
     let focusOnTurn = false;
@@ -156,89 +134,8 @@
     let cameraAvailable = false;
     let cameraSession = null;
     let stateRequest = 0;
-    let readyToAnswer = false;
-    let voiceEnabled = false;
-    let voiceError = '';
-    let listener = null;
-    let voiceRetry = null;
-
-    function readyForVoice() {
-      return connected && !sending && !document.hidden && phase === 'playing' && readyToAnswer;
-    }
-
-    function stopVoiceListener() {
-      window.clearTimeout(voiceRetry);
-      voiceRetry = null;
-      if (!listener || listener.stopping) return;
-      listener.stopping = true;
-      listener.recognition.abort();
-    }
-
-    function startVoiceListener() {
-      const recognition = new Recognition();
-      const session = { recognition, listening: false, stopping: false };
-      listener = session;
-      recognition.lang = 'en-US';
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.onstart = () => {
-        if (listener !== session || session.stopping) return;
-        session.listening = true;
-        updateVoiceControls();
-      };
-      recognition.onresult = event => {
-        if (listener !== session || session.stopping || !readyForVoice() || !voiceEnabled) return;
-        const result = event.results[event.resultIndex];
-        if (!result?.isFinal) return;
-        const phrase = result[0].transcript.toLowerCase().replace(/['‘’]/g, '').replace(/[^a-z]+/g, ' ').trim();
-        if (phrase === 'im ready to answer' || phrase === 'i am ready to answer') send('ready');
-      };
-      recognition.onerror = event => {
-        if (listener !== session || session.stopping || ['aborted', 'no-speech'].includes(event.error)) return;
-        voiceEnabled = false;
-        voiceError = ['not-allowed', 'service-not-allowed'].includes(event.error)
-          ? 'Allow microphone access, or type “I’m ready to answer”.'
-          : 'Voice input is unavailable. Type “I’m ready to answer”.';
-        updateVoiceControls();
-      };
-      recognition.onend = () => {
-        if (listener !== session) return;
-        listener = null;
-        if (voiceEnabled && readyForVoice()) {
-          voiceRetry = window.setTimeout(() => {
-            voiceRetry = null;
-            updateVoiceControls();
-          }, 350);
-        }
-        updateVoiceControls();
-      };
-      try {
-        recognition.start();
-      } catch {
-        listener = null;
-        voiceEnabled = false;
-        voiceError = 'Voice input could not start. Type “I’m ready to answer”.';
-      }
-    }
-
-    function updateVoiceControls() {
-      const ready = readyForVoice();
-      if (!voiceEnabled || !ready) stopVoiceListener();
-      else if (!listener && voiceRetry === null) startVoiceListener();
-
-      voiceInput.hidden = !ready && !voiceEnabled;
-      voiceToggle.hidden = !Recognition;
-      const label = voiceEnabled ? 'Turn off microphone' : 'Use microphone';
-      if (voiceToggle.textContent !== label) voiceToggle.textContent = label;
-      const message = voiceError || (ready && voiceEnabled
-        ? (listener?.listening ? 'Listening for “I’m ready to answer”.' : 'Opening the microphone…')
-        : ready ? 'Say “I’m ready to answer”, or type it in the command field.'
-          : 'Microphone paused.');
-      if (micStatus.textContent !== message) micStatus.textContent = message;
-    }
-
     function showCameraNotice(message) {
-      if (cameraNotice.textContent !== message) cameraNotice.textContent = message;
+      if (cameraNotice.textContent !== message) setInterfaceText(cameraNotice, message);
       cameraNotice.hidden = !message;
     }
 
@@ -306,7 +203,7 @@
     async function startCamera() {
       if (!cameraAvailable || cameraSession) return;
       if (!navigator.mediaDevices?.getUserMedia || !cameraContext) {
-        showCameraNotice('Camera access is unavailable here. Use the game command field.');
+        showCameraNotice('Camera access is unavailable here. Use the card buttons.');
         return;
       }
 
@@ -335,27 +232,40 @@
         stopCamera();
         const message = error.name === 'NotAllowedError'
           ? 'Allow camera access in your browser to scan cards.'
-          : 'The camera could not open. Use the game command field.';
+          : 'The camera could not open. Use the card buttons.';
         showCameraNotice(message);
       }
     }
 
     function updateControls() {
       const canPlay = connected && phase === 'playing' && !sending;
-      const startText = startLabels[phase];
+      const startText = tutorial?.step === 3 ? 'Start round' : startLabels[phase];
       const paused = phase === 'pausing' || phase === 'paused';
       commandInput.disabled = sendButton.disabled = !canPlay;
-      pauseButton.hidden = !connected || (!paused && phase !== 'playing' && phase !== 'busy');
+      pauseButton.hidden = !connected || (!paused && !['playing','busy','tutorial'].includes(phase));
       pauseButton.disabled = sending;
       const pauseLabel = paused ? 'Resume' : 'Pause';
       if (pauseButton.textContent !== pauseLabel) pauseButton.textContent = pauseLabel;
       startButton.hidden = !connected || !startText;
       startButton.disabled = sending || phase === 'restarting';
-      startButton.classList.toggle('restart', startText === 'Restart game');
+      const restart = document.querySelector('#restart');
+      restart.hidden = phase === 'ready' || !phase;
+      restart.disabled = !connected || sending || phase === 'restarting';
+      restart.textContent = phase === 'complete' ? 'Next team' : 'Start over';
+      const back = document.querySelector('#guide-back');
+      back.hidden = !tutorial || tutorial.step === 1;
+      back.disabled = sending || !connected;
+      document.querySelector('#card-deck').hidden = !view.names;
+      for (const key of document.querySelectorAll('[data-play]')) {
+        const action = key.dataset.play;
+        key.disabled = !canPlay || (action === 'help' && view.inspected?.length === 4);
+        const name = key.querySelector('span');
+        if (name) name.textContent = view.names?.[action] || '';
+      }
       updateCameraControls();
-      updateVoiceControls();
+
       if (startText && startButton.textContent !== startText) startButton.textContent = startText;
-      if (canPlay && focusOnTurn) {
+      if (form.closest('details').open && canPlay && focusOnTurn) {
         if (document.activeElement === document.body || document.activeElement === startButton) {
           commandInput.focus({ preventScroll: true });
         }
@@ -380,7 +290,7 @@
         speaker.className = 'speaker';
         speaker.textContent = line.speaker;
         message.className = 'message';
-        message.textContent = line.text;
+        setInterfaceText(message, line.text);
         row.append(speaker, message);
         log.append(row);
       }
@@ -401,27 +311,28 @@
       }
       if (request !== stateRequest) return;
       connected = true;
+      if (state.phase === 'ready' && phase !== 'ready') document.querySelector('#crew-name').value = state.score.default_crew;
       phase = state.phase;
-      const presentation = state.presentation === 'broadcast' ? 'broadcast' : 'step';
-      if (document.body.dataset.presentation !== presentation) document.body.dataset.presentation = presentation;
-      readyToAnswer = state.ready_to_answer === true;
+      tutorial = state.tutorial;
+      document.querySelector('#crew-field').hidden = phase !== 'ready';
+      const crewStatus = document.querySelector('#crew-status');
+      setInterfaceText(document.getElementById('session-name'), 'Leaderboard session · ' + state.score.session);
+      crewStatus.hidden = !state.score.crew;
+      setInterfaceText(crewStatus, state.score.crew + ' · ' + state.score.awards.reduce((sum,a)=>sum+a.points,0) + ' pts');
+      view = state.view;
       cameraAvailable = state.camera === true;
       if (!cameraAvailable) stopCamera();
       const answerSlot = phase === 'playing' ? state.answer_slot : null;
-      const stageLabels = { mission_2: 'Find My Home Planet', followup_1: 'New rhythm' };
-      const status = phase === 'playing' && stageLabels[state.stage] ? stageLabels[state.stage]
-        : answerSlot ? `Answer signal ${answerSlot}` : (phaseLabels[phase] || 'Connecting to Reachy…');
-      const currentSignal = state.stage === 'mission_1' && !answerSlot && state.slot ? ` · Signal ${state.slot} of ${state.count}` : '';
-      const example = state.count === 6 ? 'submit ABCBCA' : 'submit ABC';
-      const placeholder = state.stage === 'mission_2' ? 'help, replay, or choose A'
-        : answerSlot ? 'Enter A, B, or C' : (readyToAnswer ? 'I’m ready to answer' : 'Type a command');
-      if (statusLabel.textContent !== status) statusLabel.textContent = status;
+      const stageLabels = {mission_1:'Find the Planet I’m On', mission_2:'Find My Home Planet'};
+      const status = phase === 'playing' ? stageLabels[state.stage] : tutorial ? 'Student guide · Step ' + tutorial.step + ' of 3' : phaseLabels[phase];
+      const currentSignal = stageLabels[state.stage] ? (state.stage === 'mission_1' ? ' · Round 1 of 2' : ' · Round 2 of 2') : '';
+      const placeholder = answerSlot ? 'A, B, C, help, or replay' : 'Type a command';
+      if (statusLabel.textContent !== status) setInterfaceText(statusLabel, status);
       const voice = state.voice?.startsWith('Dialogue shown as text') ? 'Read the dialogue below.' : '';
-      if (voiceStatus.textContent !== voice) voiceStatus.textContent = voice;
+      if (voiceStatus.textContent !== voice) setInterfaceText(voiceStatus, voice);
       voiceStatus.hidden = !voice;
-      if (progress.textContent !== currentSignal) progress.textContent = currentSignal;
-      document.querySelector('#commands').hidden = state.stage !== 'mission_1';
-      if (submitExample.textContent !== example) submitExample.textContent = example;
+      if (progress.textContent !== currentSignal) setInterfaceText(progress, currentSignal);
+      document.querySelector('#commands').hidden = !stageLabels[state.stage];
       if (commandInput.placeholder !== placeholder) commandInput.placeholder = placeholder;
       renderLog(state.lines);
       updateControls();
@@ -432,7 +343,7 @@
         if (!sending) await readState();
       } catch {
         connected = false;
-        statusLabel.textContent = 'Waiting for Reachy to connect…';
+        setInterfaceText(statusLabel, 'Waiting for Reachy to connect…');
         voiceStatus.hidden = true;
         updateControls();
       } finally {
@@ -451,14 +362,14 @@
         const response = await fetch('/api/command', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ command }),
+          body: JSON.stringify({ command, ...(tutorial ? {guide:tutorial.token} : {}), ...(command === 'start' ? {crew:document.querySelector('#crew-name').value.trim()} : {}) }),
         });
         const result = await response.json();
         if (!response.ok || !result.ok) throw new Error(result.error || 'Try sending that command again.');
         await readState();
         return true;
       } catch (error) {
-        notice.textContent = error.message;
+        setInterfaceText(notice, error.message);
         notice.hidden = false;
         return false;
       } finally {
@@ -468,27 +379,27 @@
     }
 
     startButton.addEventListener('click', async () => {
-      if (await send(phase === 'ready' ? 'start' : 'restart')) commandInput.value = '';
+      if (await send(phase === 'ready' ? 'start' : tutorial ? 'guide next' : 'restart')) commandInput.value = '';
     });
     pauseButton.addEventListener('click', () => {
       send(phase === 'pausing' || phase === 'paused' ? 'resume' : 'pause');
     });
-    voiceToggle.addEventListener('click', () => {
-      if (!Recognition || (!voiceEnabled && !readyForVoice())) return;
-      voiceEnabled = !voiceEnabled;
-      voiceError = '';
-      updateVoiceControls();
+    document.querySelector('#open-projector').addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const projector = window.open('/projector', 'astrobot-projector', 'popup,width=1280,height=800');
+      if (projector) { event.preventDefault(); projector.focus(); }
+    });
+    document.querySelector('#restart').addEventListener('click', () => send('restart'));
+    document.querySelector('#guide-back').addEventListener('click', () => send('guide back'));
+    document.querySelector('.card-deck').addEventListener('click', event => {
+      const key = event.target.closest('[data-play]');
+      if (key && !key.disabled) send(key.dataset.play);
     });
     cameraToggle.addEventListener('click', () => {
       if (cameraSession) stopCamera();
       else startCamera();
     });
     window.addEventListener('pagehide', stopCamera);
-    window.addEventListener('pagehide', () => {
-      voiceEnabled = false;
-      updateVoiceControls();
-    });
-    document.addEventListener('visibilitychange', updateVoiceControls);
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const command = commandInput.value.trim();

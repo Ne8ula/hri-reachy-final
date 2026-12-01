@@ -1,0 +1,70 @@
+@import url("https://use.typekit.net/cvp2jnt.css");
+
+:root{
+  --space:#14131c;--well:#1c2030;--panel:#2d3748;--slate:#445369;--line:#516071;
+  --gold:#f3d794;--cream:#fff1ce;--mint:#99c8bb;--amber:#ff973a;--coral:#f45c42;
+  --text:#f6efdf;--secondary:#c4c9c6;--display:"futura-100",Futura,"Futura PT","Tw Cen MT","Century Gothic",sans-serif;
+  --body:europa,"Century Gothic","Avenir Next",sans-serif;
+  font:400 16px/1.5 var(--body);color:var(--text);background:var(--space);color-scheme:dark
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% -20%,#333248 0,transparent 52%),var(--space)}
+body:before{position:fixed;inset:0;pointer-events:none;content:"";background-image:radial-gradient(circle,#c4c0a62e 1px,transparent 1.4px);background-size:15px 15px;mask-image:linear-gradient(120deg,#000,transparent 29%,transparent 70%,#000)}
+main{position:relative}
+body{text-wrap:pretty}
+h1,h2,h3,summary,label,button,dt,dd{text-wrap:balance}
+.word-pair{display:inline-block;max-width:100%;vertical-align:baseline;overflow-wrap:anywhere}
+h1,h2,h3,.brand{font-family:var(--display);font-weight:700}
+button,input{font-family:var(--body)}
+strong,label{font-weight:400}
+button,input{font-size:inherit}
+/* The two rails frame the label. Action variants use the same rounded housing. */
+button{
+  --cap:var(--slate);--rim:var(--mint);--legend:var(--cream);
+  position:relative;isolation:isolate;cursor:pointer;min-height:46px;padding:10px 22px;
+  border:2px solid var(--rim);border-radius:16px;color:var(--legend);
+  background:
+    linear-gradient(var(--amber),var(--amber)) center 3px / calc(100% - 26px) 3px no-repeat,
+    linear-gradient(var(--mint),var(--mint)) center calc(100% - 3px) / calc(100% - 26px) 3px no-repeat,
+    var(--cap);
+  box-shadow:0 2px 0 var(--space);
+  font:700 16px/1.15 var(--display);letter-spacing:.015em;
+  transition:filter .15s,transform .12s;
+}
+button:enabled:hover{filter:brightness(1.1);transform:translateY(-1px)}
+button:active:enabled{transform:translateY(1px);filter:brightness(.96)}
+button:disabled{opacity:.58;cursor:default}
+button.primary,#send-button,button[data-cmd="next"]{
+  --cap:var(--gold);--rim:var(--amber);--legend:var(--space);
+  padding:9px 24px 15px;
+  background:repeating-linear-gradient(to top,var(--amber) 0 2px,transparent 2px 4px)
+    center bottom / 100% 11px no-repeat,var(--cap);
+  box-shadow:inset 0 0 0 2px var(--space),0 2px 0 var(--space);
+}
+#hint,#camera-toggle{
+  --cap:var(--mint);--rim:var(--amber);--legend:var(--space);
+  padding-inline:28px;
+  background:linear-gradient(90deg,transparent,var(--cap) 21px,var(--cap) calc(100% - 21px),transparent),
+    radial-gradient(ellipse 2px 2.6px,var(--gold) 95%,transparent) 0 center / 7px 8px,
+    var(--cap);
+  box-shadow:inset 0 0 0 2px var(--gold),0 2px 0 var(--space);
+}
+#replay,#voice-toggle{
+  --rim:var(--mint);--legend:var(--space);
+  background:var(--gold);box-shadow:inset 0 0 0 2px var(--space),0 2px 0 var(--space);
+}
+#restart,#pause,#pause-button{
+  --cap:var(--well);--rim:var(--mint);--legend:var(--cream);
+  background:linear-gradient(to bottom,var(--cap) calc(100% - 11px),transparent calc(100% - 3px)),
+    radial-gradient(circle,#768e9b 1.15px,transparent 1.45px) center bottom / 6px 4px,var(--cap);
+}
+button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+input{min-height:44px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--well);color:var(--cream);padding:8px 12px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:21px;letter-spacing:.05em;text-transform:uppercase;color:var(--gold)}
+.flight-mark{position:relative;display:inline-block;flex:none;width:32px;height:32px;overflow:hidden;border-radius:50%;border:2px solid var(--gold);background:linear-gradient(to bottom,var(--gold) 0 48%,var(--space) 48% 60%,var(--mint) 60%)}
+.flight-mark:before{content:"";position:absolute;top:3px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--space)}
+.flight-mark:after{content:"";position:absolute;top:10px;left:3px;width:5px;height:5px;border-radius:50%;background:var(--coral)}
+.rail{border:0;height:5px;margin:0;background:linear-gradient(90deg,var(--amber) 0 10%,var(--space) 10% 10.5%,var(--mint) 10.5% 36%,var(--space) 36% 36.5%,var(--slate) 36.5% 97%,var(--space) 97% 97.5%,var(--coral) 97.5%);border-radius:5px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

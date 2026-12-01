@@ -1,4 +1,4 @@
-"""Send speech, pulsar signals, and feedback to a Reachy Mini."""
+"""Send speech, card chimes, and feedback to a Reachy Mini."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, suppress
 from http.client import HTTPConnection, HTTPException
 import json
-from math import isfinite, pi, radians, sin
+from math import pi, radians, sin
 import os
 from pathlib import Path
 import re
@@ -31,10 +31,6 @@ if TYPE_CHECKING:
 
 
 SAMPLE_RATE = 16_000
-SIGNAL_LEAD_IN = 0.2
-ANTENNA_OFFSET = 0.22
-BEAT_MOTION_SECONDS = 0.22
-BEAT_MOTION_STEPS = 10
 EXPRESSION_FRAME_SECONDS = 1 / 40
 EXPRESSION_BLEND_SECONDS = 0.4
 FACE_TRACKING_WEIGHT = 0.75
@@ -229,15 +225,6 @@ def _tone(frequency: float, width: float) -> bytes:
     return struct.pack(f"<{sample_count}h", *samples)
 
 
-def _write_signal(path: Path, interval: float, pulses: int, width: float) -> None:
-    """Put the whole signal in one WAV so its beat spacing is fixed."""
-    beep = _tone(780, width)
-    period = round(interval * SAMPLE_RATE)
-    gap = b"\0\0" * (period - len(beep) // 2)
-    lead_in = b"\0\0" * round(SIGNAL_LEAD_IN * SAMPLE_RATE)
-    _write_mono_wav(path, lead_in + gap.join([beep] * pulses))
-
-
 def _expression_times(duration: float) -> Iterator[float]:
     started_at = monotonic()
     while (elapsed := monotonic() - started_at) < duration:
@@ -402,62 +389,6 @@ class ReachyOutput:
         pcm = _tone(1040, 0.055) + b"\0\0" * round(0.015 * SAMPLE_RATE) + _tone(1470, 0.085)
         with self._play_tone_clip(pcm):
             sleep(len(pcm) / (2 * SAMPLE_RATE) + 0.06)
-
-    def signal(self, interval: float, pulses: int) -> None:
-        if not isfinite(interval) or interval < 0.1 or pulses < 1:
-            raise ValueError("A pulsar signal needs at least one pulse and an interval of 0.1 seconds or more.")
-
-        width = min(0.12, interval * 0.45)
-        head, antennas, body_yaw = self._rest_pose()
-        rest = {"head": head, "antennas": antennas, "body_yaw": body_yaw}
-        accents = self._beat_poses(head, antennas, body_yaw)
-        step_seconds = min(BEAT_MOTION_SECONDS, interval * 0.9) / BEAT_MOTION_STEPS
-        duration = SIGNAL_LEAD_IN + (pulses - 1) * interval + step_seconds * BEAT_MOTION_STEPS
-        with TemporaryDirectory(prefix="reachy-pulsar-") as directory:
-            folder = Path(directory)
-            path = folder / f"{folder.name}.wav"
-            _write_signal(path, interval, pulses, width)
-            with self._play_sound(path), self._gesture(duration):
-                # Playback starts asynchronously. The file's lead-in leaves time
-                # to schedule antenna accents while the same clip is playing.
-                first_pulse = monotonic() + SIGNAL_LEAD_IN
-                try:
-                    for index in range(pulses):
-                        onset = first_pulse + index * interval
-                        sleep(max(0.0, onset - monotonic()))
-                        if self.sim:
-                            print("*", end=" ", flush=True)
-                        for step, pose in enumerate(accents[index % 2], start=1):
-                            sleep(max(0.0, onset + step * step_seconds - monotonic()))
-                            self.mini.set_target(**pose)
-                        sleep(max(0.0, onset + BEAT_MOTION_STEPS * step_seconds - monotonic()))
-                        self.mini.set_target(**rest)
-                except BaseException:
-                    with suppress(Exception):
-                        self.mini.set_target(**rest)
-                    raise
-                finally:
-                    if self.sim:
-                        print()
-
-    def _beat_poses(self, head, antennas, body_yaw):
-        from reachy_mini.utils import create_head_pose
-
-        # Lift and tilt the head up with each beep, then ease back to rest.
-        strengths = [sin(pi * step / BEAT_MOTION_STEPS) ** 2 for step in range(1, BEAT_MOTION_STEPS)]
-        return [
-            [
-                {
-                    "head": head @ create_head_pose(
-                        z=4 * strength, pitch=-8 * strength, roll=direction * 2 * strength, mm=True,
-                    ),
-                    "antennas": self._offset_antennas(antennas, ANTENNA_OFFSET * strength),
-                    "body_yaw": body_yaw + direction * (3.5 * pi / 180) * strength,
-                }
-                for strength in strengths
-            ]
-            for direction in (1, -1)
-        ]
 
     def feedback(self, correct: bool) -> None:
         if correct:

@@ -8,38 +8,42 @@ from time import monotonic, sleep
 from types import SimpleNamespace
 from unittest.mock import Mock, call, patch
 
+from tests.guide_support import finish_guide
+
 import astrobot
 import astrobot_play
-from game import Emotion, make_signals
+from game import Emotion
 from reachy_output import FACE_TRACKING_WEIGHT, ReachyOutput, _check_physical_robot, open_reachy
 
 
 class HardwareLauncherTests(unittest.TestCase):
-    def test_correct_code_opens_mission_two_before_narration_finishes(self):
+    def test_correct_planet_stays_on_projector_through_feedback(self):
         speaking, release = Event(), Event()
 
         class Output(astrobot_play.TerminalOutput):
             def speak(self, text, emotion):
-                if "Navigation restored!" in text:
+                if "You found me on" in text:
                     speaking.set()
                     release.wait(3)
 
         with TemporaryDirectory() as log_dir, redirect_stdout(StringIO()):
-            player = astrobot_play.PlayerSession(Output(fast=True), 3, log_dir=log_dir,
-                                                 presentation="broadcast", seed=11)
+            player = astrobot_play.PlayerSession(Output(fast=True), log_dir=log_dir, seed=11)
             try:
                 self.assertEqual(player.submit("start")[0], 200)
+                finish_guide(player)
                 deadline = monotonic() + 3
-                while not player.snapshot()["ready_to_answer"] and monotonic() < deadline:
+                while player.snapshot()["phase"] != "playing" and monotonic() < deadline:
                     sleep(.01)
-                code = "".join(rate.name for rate in make_signals(3, 11))
-                self.assertEqual(player.submit(f"submit {code}")[0], 200)
+                answer = player.game.planet.answer
+                self.assertEqual(player.submit(answer)[0], 200)
                 self.assertTrue(speaking.wait(3))
                 state = player.snapshot()
-                self.assertEqual((state["phase"], state["stage"]), ("busy", "mission_2"))
-                self.assertFalse(state["ready_to_answer"])
-                self.assertEqual(state["view"]["candidates"], {"A": {}, "B": {}, "C": {}})
+                self.assertEqual((state["phase"], state["stage"]), ("busy", "mission_1"))
+                self.assertTrue(state["selection"]["correct"])
+                self.assertEqual(state["selection"]["name"], state["view"]["names"][answer])
+                self.assertEqual([len(facts) for facts in state["view"]["candidates"].values()], [4, 4, 4])
                 release.set()
+                finish_guide(player)
                 deadline = monotonic() + 3
                 while player.snapshot()["phase"] == "busy" and monotonic() < deadline:
                     sleep(.01)
@@ -66,7 +70,6 @@ class HardwareLauncherTests(unittest.TestCase):
                 self.assertIs(server.session.output, output)
                 self.assertEqual(server.session.mode, "robot")
                 state = server.session.snapshot()
-                self.assertFalse(state["browser_audio"])
                 self.assertEqual(state["robot_camera"], robot_camera)
                 self.assertEqual(state["camera"], not robot_camera)
 
@@ -83,10 +86,11 @@ class HardwareLauncherTests(unittest.TestCase):
         blank = np.full_like(frame, 255)
         camera_frame = blank
         with TemporaryDirectory() as log_dir, redirect_stdout(StringIO()):
-            player = astrobot_play.PlayerSession(output, 3, CardScanner(hint_only=True),
+            player = astrobot_play.PlayerSession(output, CardScanner(),
                                                  log_dir=log_dir, robot_camera=lambda: camera_frame)
             try:
                 self.assertEqual(player.submit("game 2")[0], 200)
+                finish_guide(player)
                 for expected in range(1, 5):
                     camera_frame = frame
                     deadline = monotonic() + 3
@@ -94,39 +98,29 @@ class HardwareLauncherTests(unittest.TestCase):
                         sleep(.01)
                     state = player.snapshot()
                     self.assertEqual(len(state["view"]["inspected"]), expected)
-                    self.assertEqual({len(values) for values in state["view"]["candidates"].values()}, {expected})
+                    self.assertEqual({len(values) for values in state["view"]["candidates"].values()}, {4})
                     camera_frame = blank
                     sleep(.45)
                 self.assertTrue(player.snapshot()["robot_camera_ready"])
             finally:
                 player.close()
 
-    def test_robot_readiness_phrase_opens_mission_one_answers(self):
-        media, detector = Mock(), Mock()
-
-        def read_audio():
-            sleep(.01)
-            return object()
-
-        media.get_audio_sample.side_effect = read_audio
-        detector.feed.return_value = True
+    def test_robot_can_accept_planet_cards_as_soon_as_the_story_finishes(self):
         output = astrobot_play.TerminalOutput(fast=True)
         with TemporaryDirectory() as log_dir, redirect_stdout(StringIO()):
-            player = astrobot_play.PlayerSession(output, 3, log_dir=log_dir,
-                                                 presentation="broadcast", robot_voice=(media, detector))
+            player = astrobot_play.PlayerSession(output, log_dir=log_dir)
             try:
-                sleep(.03)
-                detector.feed.assert_not_called()
                 self.assertEqual(player.submit("start")[0], 200)
+                finish_guide(player)
                 deadline = monotonic() + 3
                 while player.snapshot()["answer_slot"] is None and monotonic() < deadline:
                     sleep(.01)
                 state = player.snapshot()
                 self.assertEqual((state["stage"], state["answer_slot"]), ("mission_1", 1))
-                self.assertTrue(state["robot_voice_ready"])
+                self.assertEqual(player.submit("I’m ready to answer")[0], 400)
+                self.assertEqual(player.submit("A", from_card=True)[0], 200)
             finally:
                 player.close()
-        media.stop_recording.assert_called_once()
 
     def test_speech_continues_when_robot_motion_disconnects(self):
         mini = Mock()

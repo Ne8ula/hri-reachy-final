@@ -36,13 +36,15 @@ def trial_rows(events):
         followup = next((e for e in selected if e["event"] == "followup_answer"), None)
         completion = next((e for e in selected if e["event"] == f"mission_{mission}_completed"), None)
         rating = next((e for e in selected if e["event"] == "helpfulness_rating"), None)
-        start_name = "session_started" if mission == 1 else "mission_2_started"
-        start = next((e for e in selected if e["event"] == start_name), None)
+        start_names = {f"mission_{mission}_started"}
+        if mission == 1:
+            start_names.add("session_started")  # Archived rhythm trials.
+        start = next((e for e in selected if e["event"] in start_names), None)
         followup_expected = (start is not None and start.get("followup_expected", True)
                              and not any(e["event"] == "followup_skipped" for e in selected))
         first_accuracy = None
         if submissions:
-            denominator = start["signal_count"] if mission == 1 else 1
+            denominator = start.get("signal_count", 1)
             first_accuracy = submissions[0]["correct_count"] / denominator
         feedback = [e for e in selected if e["event"] == "feedback"]
         result.append(dict(trial_id=meta["trial_id"], team_id=meta["team_id"],

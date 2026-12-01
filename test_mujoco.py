@@ -1,7 +1,6 @@
 """Exercise both missions against a real headless MuJoCo daemon, without paid TTS.
 
-Speech gestures are shortened for this integration check. Pulsar timings and
-feedback motions use the production output adapter unchanged.
+Speech gestures are shortened for this integration check. Feedback motions use the production output adapter unchanged.
 """
 
 import argparse
@@ -22,7 +21,7 @@ from study import StudySession, TrialLog
 class SmokeOutput(ReachyOutput):
     def __init__(self, mini):
         super().__init__(mini, sim=True, speech=False)
-        self.speech_events = self.pulse_events = self.feedback_events = 0
+        self.speech_events = self.feedback_events = 0
         self.samples = []
 
     def sample(self):
@@ -35,11 +34,6 @@ class SmokeOutput(ReachyOutput):
     def speak(self, text, emotion=Emotion.NEUTRAL):
         self.speech_events += 1
         self._express(emotion, .15)
-        self.sample()
-
-    def signal(self, interval, pulses):
-        self.pulse_events += 1
-        super().signal(interval, pulses)
         self.sample()
 
     def feedback(self, correct):
@@ -77,14 +71,14 @@ def run(port, output):
                 raise AssertionError(f"Rest pose failed: max matrix difference {rest_delta}")
             values = np.array(adapter.samples)
             results.append(dict(condition=condition, completed=True,
-                speech_gestures=adapter.speech_events, pulse_sequences=adapter.pulse_events,
+                speech_gestures=adapter.speech_events,
                 feedback_motions=adapter.feedback_events, finite_joint_samples=len(adapter.samples),
                 max_joint_range_radians=float(np.ptp(values,axis=0).max()), rest_pose_max_difference=rest_delta))
     receipt = dict(utc=datetime.now(timezone.utc).isoformat(), daemon_port=port,
         simulator="Reachy Mini 1.10.0 / MuJoCo", conditions=results,
         elapsed_wall_seconds=round(time.monotonic()-start,2),
         limits="No physical robot, camera, microphone, children, or paid speech. Speech gestures shortened to 0.15 s. "
-               "Pulses and feedback use production adapter. Trial clock is synthetic; wall runtime reported separately. "
+               "Feedback uses the production adapter. Trial clock is synthetic; wall runtime reported separately. "
                "Windows sound API exercised; audibility was not independently measured.")
     (output/"receipt.json").write_text(json.dumps(receipt,indent=2),encoding="utf-8")
     print(json.dumps(receipt,indent=2))

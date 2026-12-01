@@ -5,82 +5,204 @@ const path = require('path');
 const assert = require('assert');
 
 (async()=>{
-  const out=path.resolve('artifacts/screenshots');fs.mkdirSync(out,{recursive:true});
-  const answers=JSON.parse(execFileSync(path.resolve('.venv/Scripts/python.exe'),['-c',
-    'import json; from study import StudySession; s=StudySession(seed=11); print(json.dumps(dict(code=[r.name for r in s.game.signals], planet=s.planet.answer)))'],{encoding:'utf8'}));
-  const browser=await chromium.launch({channel:'msedge',headless:true});
-  const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
-  const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const api=()=>page.request.get('http://127.0.0.1:8765/api/state').then(r=>r.json());
-  const idle=async()=>{for(let i=0;i<200;i++){const s=await api();if(['playing','ready','complete','error'].includes(s.phase)){assert.notEqual(s.phase,'error');await page.waitForTimeout(350);return s;}await page.waitForTimeout(150);}throw Error('Idle timeout');};
-  async function click(selector){await page.locator(selector).waitFor({state:'visible'});await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/command')&&r.request().method()==='POST'),page.locator(selector).click()]);return idle();}
-  await page.goto('http://127.0.0.1:8765');await page.locator('#start:not([disabled])').waitFor();
-  let s=await click('#start');assert.equal(s.stage,'mission_1');
-  assert(s.cues.length>=6);assert(await page.evaluate(()=>audio?.state==='running'));
-  await page.screenshot({path:path.join(out,'mission-1.png'),fullPage:true});
-  await click('#ready');
-  for(const letter of answers.code)await click(`.answer[data-cmd="${letter==='A'?'B':'A'}"]`);
-  s=await api();assert.equal(s.stage,'mission_1');
-  await click('#ready');for(const letter of answers.code)s=await click(`.answer[data-cmd="${letter}"]`);
-  assert.equal(s.stage,'mission_2');assert.deepEqual(s.view.candidates,{A:{},B:{},C:{}});
-  assert.deepEqual(await page.locator('.planet-card h2').allTextContents(), Object.values(s.view.names));
-  // Record the first real clue reveal directly from the rendered globe.
-  await page.evaluate(()=>{
-    window.revealClip=new Promise(resolve=>{
-      const observer=new MutationObserver(()=>{
-        if(!document.querySelector('.new-clue'))return;
-        observer.disconnect();
-        const canvas=document.querySelector('.planet-art canvas');
-        const frames=[];
-        const start=performance.now();
-        function sample(now){
-          if(now-start>=frames.length*50)frames.push(canvas.toDataURL().split(',')[1]);
-          if(frames.length<21)requestAnimationFrame(sample);
-          else resolve(frames);
-        }
-        requestAnimationFrame(sample);
-      });
-      observer.observe(document.querySelector('#planets'),{childList:true});
-    });
+  const base = process.env.ASTROBOT_URL || 'http://127.0.0.1:8765';
+  const out=path.resolve(process.env.ASTROBOT_CAPTURES || 'artifacts/screenshots');fs.mkdirSync(out,{recursive:true});
+  const answers=JSON.parse(execFileSync(path.resolve(process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python'),['-c',
+    'import json; from planets import make_planet_rounds; print(json.dumps([p.answer for p in make_planet_rounds(11)]))'],{encoding:'utf8'}));
+  const browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader']});
+  const context=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1});
+  const controller=await context.newPage();
+  await controller.goto(base+'/controller');
+  const [page]=await Promise.all([controller.waitForEvent('popup'),controller.locator('#open-projector').click()]);
+  await page.setViewportSize({width:1440,height:1000});
+  const errors=[];for(const tab of [page,controller]) tab.on('pageerror',e=>errors.push(e.message));
+  const api=()=>page.request.get(base+'/api/state').then(r=>r.json());
+  const idle=async()=>{for(let i=0;i<200;i++){const s=await api();if(['playing','ready','complete','error','tutorial','paused'].includes(s.phase)){assert.notEqual(s.phase,'error');await page.waitForTimeout(350);return s;}await page.waitForTimeout(150);}throw Error('Idle timeout');};
+  async function press(selector) {
+    const [response]=await Promise.all([controller.waitForResponse(r=>r.url().endsWith('/api/command')&&r.request().method()==='POST'),controller.locator(selector).click()]);
+    assert(response.ok(), await response.text());
+  }
+  async function click(selector){await press(selector);return idle();}
+  async function guide(round, inspect=false) {
+    const dialog=page.getByRole('dialog');
+    await dialog.waitFor();
+    assert.equal(await page.locator('#guide-count').innerText(),'Step 1 of 3');
+    if(inspect) {
+      const before=await api();
+      assert.equal(before.phase,'tutorial');
+      assert(!before.view.opening);
+      assert.equal((await click('#pause-button')).phase,'paused');
+      await dialog.waitFor({state:'hidden'});
+      assert.equal((await click('#pause-button')).phase,'tutorial');
+      await dialog.waitFor();
+      assert.equal((await page.request.post(base+'/api/command',{data:{command:'A'}})).status(),409);
+      assert.equal((await page.request.post(base+'/api/command',{data:{command:'help'}})).status(),409);
+      await page.keyboard.press('Escape');
+      assert(await dialog.isVisible());
+      await page.waitForFunction(()=>document.querySelector('#guide-progress').value >= 2);
+      await page.screenshot({path:path.join(out,'round-guide.png')});
+    }
+    await click('#start-button');
+    if(inspect) {
+      await page.setViewportSize({width:390,height:844});
+      await page.reload();
+      await dialog.waitFor();
+      assert.equal(await page.locator('#guide-count').innerText(),'Step 2 of 3');
+      assert.equal(await page.locator('#guide-worlds img').count(),3);
+      const bounds = await dialog.boundingBox();
+      assert(bounds.x >= 0 && bounds.x + bounds.width <= 390 && bounds.y >= 0 && bounds.y + bounds.height <= 844);
+      assert.equal(await dialog.locator('button').count(),0);
+      await page.screenshot({path:path.join(out,'round-guide-mobile.png')});
+      await page.setViewportSize({width:1440,height:1000});
+      await click('#guide-back');
+      await click('#start-button');
+    }
+    await click('#start-button');
+    await controller.getByRole('button',{name:'Start round',exact:true}).waitFor();
+    const state=await click('#start-button');
+    assert.equal(state.phase,'playing');
+    await dialog.waitFor({state:'hidden'});
+    return state;
+  }
+  await page.locator('#radio-intro').waitFor();
+  assert.equal(await controller.locator('.monitor-glass').count(),0);
+  assert.equal(await page.locator('#dot-field').count(),0);
+  const backdrop = await page.evaluate(()=>{
+    const dots = getComputedStyle(document.body,'::before');
+    return [dots.backgroundImage, dots.backgroundSize, dots.animationName];
   });
-  s=await click('#hint');
-  assert.equal(s.view.inspected.length,1);
-  const firstClue=s.view.inspected[0];
-  for(const values of Object.values(s.view.candidates))assert.match(values[firstClue],/^[A-Za-z]+$/);
-  const globePixel=()=>page.locator('.planet-art canvas').first().evaluate(c=>c.toDataURL());
-  const turning=await globePixel();
-  await page.waitForTimeout(950);
-  const rest=await globePixel();
-  assert.notEqual(turning,rest,'Surface should turn during reveal');
-  const frames=await page.evaluate(()=>window.revealClip);
-  assert(new Set(frames).size>5);
-  const frameDir=path.resolve('artifacts/qa/reveal-frames');
-  fs.mkdirSync(frameDir,{recursive:true});
-  frames.forEach((frame,i)=>fs.writeFileSync(path.join(frameDir,String(i).padStart(2,'0')+'.png'),Buffer.from(frame,'base64')));
-  s=await click('#replay');
-  assert.deepEqual(s.view.inspected,[firstClue]);
-  assert.equal(await globePixel(),rest,'Replaying a clue should not spin');
-  await page.emulateMedia({reducedMotion:'reduce'});
-  s=await click('#hint');
-  assert.equal(s.view.inspected.length,2);
-  assert.equal(await globePixel(),rest,'Reduced motion should show the stationary planet');
-  assert.equal(await page.locator('.new-clue').count(),3);
-  await page.emulateMedia({reducedMotion:'no-preference'});
-  await click('#hint');s=await click('#hint');
-  assert.equal(s.view.inspected.length,4);
-  assert(await page.locator('#hint').isDisabled());
-  await page.waitForTimeout(900);
+  assert.match(backdrop[0], /radial-gradient/);
+  assert.deepEqual(backdrop.slice(1), ['15px 15px','none']);
+  assert.equal(await page.locator('main button,main input,dialog button').count(),0);
+  assert.match(await page.locator('#radio-intro').innerText(), /radio receiver.*QR codes/);
+  assert.equal(await page.locator('#launch-art img').count(),1);
+  await page.getByRole('img',{name:'Saturn',exact:true}).evaluate(img=>img.decode());
+  await page.screenshot({path:path.join(out,'ready.png'),fullPage:true});
+  await controller.locator('#crew-name').fill('Moon Moths');
+  await click('#start-button');
+  let s=await guide(1,true);assert.equal(s.stage,'mission_1');
+  assert.equal(await page.locator('#title').innerText(),'Find the Planet I’m On');
+  const firstNames = Object.values(s.view.names);
+  const firstOpening = await page.locator('#dialogue').innerText();
+  await page.waitForFunction(()=>document.querySelectorAll('model-viewer.loaded').length===3);
+  await page.screenshot({path:path.join(out,'mission-1.png'),fullPage:true});
+  async function scan(name) {
+    const image = fs.readFileSync(path.resolve('card-jpegs',name+'.jpg'));
+    for (let i = 0; i < 3; i++) {
+      const r = await page.request.post(base+'/api/cards',{headers:{'Content-Type':'image/jpeg'},data:image});
+      assert(r.ok(),await r.text());
+    }
+    return idle();
+  }
+  const wrong=answers[0]==='A'?'B':'A';
+  await controller.screenshot({path:path.join(out,'facilitator.png'),fullPage:true});
+  assert.match(await page.locator('#card-prompt').innerText(),/Hint.*Listen Again/);
+  assert.equal(await page.locator('.scan-signal i').evaluate(el=>getComputedStyle(el).animationName),'scan-orbit');
+  assert.equal((await click('#pause-button')).phase,'paused');
+  assert.equal((await click('#pause-button')).phase,'playing');
+  await press('[data-play="'+wrong+'"]');
+  await page.locator('#selection[data-result="retry"]').waitFor();
+  assert.match(await page.locator('#selected-message').innerText(),new RegExp(s.view.names[wrong]));
+  await page.screenshot({path:path.join(out,'choice-retry.png')});
+  await idle();
+  await scan(wrong);
+  await scan('Hint');
+  await scan('Listen Again');
+  assert.equal(await page.locator('#dialogue').innerText(),firstOpening);
+  const correctScan=scan(answers[0]);
+  await page.locator('#selection[data-result="correct"]').waitFor();
+  assert.match(await page.locator('#selected-name').innerText(),new RegExp(s.view.names[answers[0]]));
+  await page.screenshot({path:path.join(out,'choice-correct.png')});
+  s=await correctScan;
+  assert.equal(s.phase,'tutorial');
+  s=await guide(2);
+  assert(firstNames.every(name=>!Object.values(s.view.names).includes(name)));
+  assert.equal(s.view.inspected.length,0);
+  assert.equal(await page.locator('#title').innerText(),'Find My Home Planet');
+  await page.waitForFunction(points=>Number(document.querySelector('#meter-points').textContent)===points,s.score.awards[0].points);
+  assert.equal(await page.locator('#meter-crew').innerText(),'Moon Moths');
+  assert.equal(s.score.awards[0].mission,1);
+  assert.equal(s.score.awards[0].wrong_choices,2);
+  assert.equal(s.score.awards[0].points,58+s.score.awards[0].discovery+s.score.awards[0].pace);
+  assert.equal(s.stage,'mission_2');
+  assert.equal(await page.locator('.planet-card dd').count(),12);
+  const names=await page.locator('.planet-card h2').evaluateAll(bs=>bs.map(b=>b.lastChild.textContent));
+  assert.deepEqual(names,Object.values(s.view.names));
+  await page.waitForFunction(()=>document.querySelectorAll('model-viewer.loaded').length===3);
+  const model = page.locator('model-viewer').first();
+  await model.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.querySelector('model-viewer').modelIsVisible);
+  assert.equal(await page.locator('model-viewer[camera-controls]').count(),0);
+  const angle = await model.evaluate(el=>el.turntableRotation);
+  await page.waitForFunction(before=>Math.abs(document.querySelector('model-viewer').turntableRotation-before)>.02,angle);
+  assert.equal(s.score.awards.length,1);
+  assert(s.score.awards[0].discovery < 20);
+  const opening=await page.locator('#dialogue').textContent();
   await page.screenshot({path:path.join(out,'mission-2.png'),fullPage:true});
+  const first=await scan('Hint');
+  assert.equal(first.view.inspected.length,1);
+  assert.notEqual(await page.locator('#dialogue').textContent(),opening);
+  s=await scan('Listen Again');
+  assert.deepEqual(s.view.inspected, first.view.inspected);
+  assert.equal(await page.locator('#dialogue').textContent(),opening);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await page.locator('.scan-signal i').evaluate(el=>getComputedStyle(el).animationName),'none');
+  await page.waitForFunction(()=>document.querySelectorAll('model-viewer[auto-rotate]').length===0);
+  for(let i=2;i<=4;i++) {
+    s=await click('#hint');
+    assert.equal(s.view.inspected.length,i);
+  }
+  assert(await controller.locator('#hint').isDisabled());
+  await click('#replay');
+  assert.equal(await page.locator('#dialogue').textContent(),opening);
   await page.setViewportSize({width:390,height:844});await page.waitForTimeout(250);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  for (const card of await page.locator('.planet-card').all()) {
+    await card.scrollIntoViewIfNeeded();
+    await card.locator('model-viewer.on-screen').waitFor();
+  }
+  await page.evaluate(()=>scrollTo(0,0));
+  await page.waitForTimeout(300);
   await page.screenshot({path:path.join(out,'mission-2-mobile.png'),fullPage:true});
   await page.setViewportSize({width:1440,height:1000});
-  s=await click(`#planets [data-cmd="${answers.planet}"]`);assert.equal(s.phase,'complete');
-  assert.match(await page.locator('#intro').textContent(), /Congratulations.*both missions/);
+  s=await scan(answers[1]);assert.equal(s.phase,'complete');
+  assert.match(await page.locator('#intro').textContent(), /Congratulations.*home planet/);
   await page.screenshot({path:path.join(out,'completed.png'),fullPage:true});
+  assert.equal(s.score.crew,'Moon Moths');
+  assert.equal(s.score.awards.length,2);
+  assert(await page.locator('#rankings').getByText('Moon Moths').isVisible());
+  await page.reload();
+  assert(await page.locator('#final-score').innerText());
+  await click('#restart');
+  await controller.locator('#crew-name').fill('Comets');
+  await click('#start-button');
+  async function timedGuide() {
+    for (let step=1; step<=3; step++) {
+      await page.waitForFunction(n=>document.querySelector('#round-guide').open
+        && document.querySelector('#guide-count').textContent === 'Step '+n+' of 3', step);
+      const slide = (await api()).tutorial;
+      assert.equal(slide.duration,7);
+      const began = performance.now() - slide.elapsed*1000;
+      await page.waitForFunction(()=>document.querySelector('#guide-progress').value >= 6);
+      await page.waitForFunction(n=>!document.querySelector('#round-guide').open
+        || document.querySelector('#guide-count').textContent !== 'Step '+n+' of 3', step);
+      const elapsed = performance.now()-began;
+      assert(elapsed >= 6850 && elapsed < 8500, 'Slide duration: '+elapsed+' ms');
+    }
+    assert.equal((await idle()).phase,'playing');
+  }
+  await timedGuide();
+  await click('[data-play="'+answers[0]+'"]');
+  await timedGuide();
+  s=await click('[data-play="'+answers[1]+'"]');
+  assert.equal(s.phase,'complete');
+  assert.equal(s.score.standings.filter(row=>row.finished).length,2);
+  assert.equal(s.score.awards.length,2);
+  assert.equal(s.score.awards[0].discovery,20);
+  await page.screenshot({path:path.join(out,'session-leaderboard.png'),fullPage:true});
   assert.deepEqual(errors,[]);
   await click('#restart');assert.equal((await api()).phase,'ready');
-  const receipt={checks:['automatic handoff after the correct rhythm code','wrong-code recovery','rhythm browser audio context and cues','hidden planet clues','planet names','direct planet submission and congratulations','restart','390px overflow check','clue reveal spin','no spin on repeat','reduced motion'],javascript_errors:errors,screenshots:fs.readdirSync(out).filter(n=>n.endsWith('.png'))};
+  const receipt={checks:['separate PC and projector windows','read-only student display','matching QR and controller feedback','controller pause and resume','three-step guide before both rounds with back and reload','six distinct worlds across two rounds','wrong-planet recovery','one point per incorrect controller or QR choice','crew counter and positive award feedback','twelve facts per round before hints','automatic planet rotation without controls','two crews and persistent results after reload','both missions with QR inputs','opening story replay after hints','four distinct hints','original stationary projector dots','reduced motion','restart','390px overflow check'],javascript_errors:errors,screenshots:['facilitator.png','choice-retry.png','choice-correct.png','ready.png','round-guide.png','round-guide-mobile.png','mission-1.png','mission-2.png','mission-2-mobile.png','completed.png','session-leaderboard.png']};
   fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify(receipt,null,2));console.log(JSON.stringify(receipt));
   await browser.close();
 })().catch(e=>{console.error(e);process.exit(1);});

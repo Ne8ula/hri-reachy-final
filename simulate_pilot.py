@@ -8,7 +8,6 @@ from pathlib import Path
 
 from analyze_trials import analyze
 from game import Stage
-from planets import TOPICS
 from study import StudySession, TrialLog
 
 
@@ -31,45 +30,25 @@ def scripted_trial(session, scenario, clock, output=None):
         if output is not None:
             play(events, output)
 
-    def act(command, answers=(), slot=None):
+    def act(command, answers=()):
         clock.step()
-        show(session.handle(command, tuple(answers), slot))
+        show(session.handle(command, tuple(answers)))
 
     show(session.start())
-    for _ in range(len(session.game.signals)-1):
-        act("scan")
-    code = tuple(rate.name for rate in session.game.signals)
-    if scenario != "first_correct":
-        wrong = tuple("B" if letter == "A" else "A" for letter in code)
-        act("submit", wrong)
-        act("replay")
-        act("help")
-        if scenario == "multiple_errors":
-            act("submit", wrong)
-    act("ready")
-    for letter in code:
-        act("answer", (letter,))
-    assert session.stage == Stage.FOLLOWUP_1
-    act("help")  # Must be rejected; actual test suite verifies the rejection.
-    if scenario == "aborted_followup":
-        session.end("scripted_abort")
-        return
-    answer = session.transfer_rate.name
-    if scenario == "multiple_errors":
-        answer = "B" if answer == "A" else "A"
-    act("answer", (answer,))
-    assert session.stage == Stage.MISSION_2
-    for _ in TOPICS:
-        act("help")
-    correct = session.planet.answer
-    if scenario != "first_correct":
-        wrong = next(letter for letter in "ABC" if letter != correct)
-        act("choose", (wrong,))
-        act("help")
-        act("replay")
-        if scenario == "multiple_errors":
+    for mission in (1, 2):
+        assert session.mission == mission
+        if mission == 2 and scenario == "aborted_round_two":
+            session.end("scripted_abort")
+            return
+        correct = session.planet.answer
+        if scenario != "first_correct":
+            wrong = next(letter for letter in "ABC" if letter != correct)
             act("choose", (wrong,))
-    act("answer", (correct,))
+            act("help")
+            act("replay")
+            if scenario == "multiple_errors":
+                act("choose", (wrong,))
+        act("answer", (correct,))
     assert session.stage == Stage.RESULTS
 
 
@@ -79,7 +58,7 @@ def run_pilot(output):
     output.mkdir(parents=True, exist_ok=False)
     logs = output / "logs"
     for seed in (11, 22, 33):
-        for scenario in ("first_correct", "recover", "multiple_errors", "aborted_followup"):
+        for scenario in ("first_correct", "recover", "multiple_errors", "aborted_round_two"):
             for condition in ("guided", "direct"):
                 path = logs / f"seed-{seed}-{scenario}-{condition}.jsonl"
                 with TrialLog(path, condition=condition, seed=seed, mode="scripted_simulation",

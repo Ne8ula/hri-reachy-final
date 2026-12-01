@@ -10,3 +10,8 @@ artifacts/qa/
 !artifacts/mujoco-final/*.jsonl
 !artifacts/pilot-verified/logs/*.jsonl
 node_modules/
+
+scoreboard.sqlite3
+scoreboard.sqlite3-journal
+.DS_Store
+~$*.docx
