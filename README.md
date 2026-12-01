@@ -83,6 +83,8 @@ Print the [one-page Letter PDF](card-jpegs/ASTROBOT%20Five%20Cards.pdf) at actua
 
 In the terminal, enter a letter, `help`, or `replay`.
 
+The cards retain their illustrated headers and cream backgrounds. Larger dark navy vector QR codes have transparent backgrounds and a four-module clear margin over the solid cream card. Keep that margin clear when printing or cutting. To regenerate the JPEGs, ZIP, Letter PDF, [A4 PDF](artifacts/ASTROBOT%20QR%20Cards.pdf), and preview after editing `mission-1-cards.html`, run `node scripts/export_cards.cjs` with the project's Playwright dependency, Google Chrome, and Python 3 installed.
+
 ## Play both missions on Windows
 
 The installed project environment is `.venv`. Start the child-facing browser game without robot hardware:
