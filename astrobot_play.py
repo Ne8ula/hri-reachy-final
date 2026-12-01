@@ -10,19 +10,19 @@ from contextlib import nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from astrobot import keyboard_action, TerminalOutput
+from astrobot import keyboard_action, speak_cue, TerminalOutput
+from background_music import BackgroundMusic
 from planets import CATALOG, card_facts
+from planet_readings import DENSITY_TIP
 from scoreboard import Scoreboard, FlightScore
-from study import StudySession, TrialLog, opening_dialogue
-from game import Reaction, Speak, Stage
+from study import StudySession, TrialLog
+from game import RADIO_INTRO, ROUND_GUIDES, Reaction, Speak, Stage
 from reachy_output import open_reachy
+from voice_library import VoiceLibraryError
 
 
 GAME_SHORTCUTS = {"game 1": 1, "game 2": 2}
-GUIDE_SLIDE_SECONDS = 7
 SELECTION_SECONDS = 2.5
-RADIO_INTRO = ("I can talk, but my radio receiver is broken. "
-               "I can’t hear you, so show my camera the QR codes on your cards.")
 
 
 class BrowserOutput(TerminalOutput):
@@ -33,8 +33,9 @@ class PlayerSession:
     def __init__(self, output, card_scanner=None, *,
                  condition="guided", seed=0, log_dir=Path("trials"), mode="mujoco", team_id="anonymous",
                  scenario=None, robot_camera=None,
-                 session_id=None, score_clock=time.monotonic):
+                 session_id=None, score_clock=time.monotonic, music=None):
         self.output = output
+        self.music = output.music = music
         self.card_scanner = card_scanner
         self.robot_camera = robot_camera
         self.last_robot_frame = float("-inf")
@@ -51,12 +52,12 @@ class PlayerSession:
         self.stage = Stage.WELCOME.value
         self.view = {}
         self.selection = None
-        self.tutorial_timer = None
+        self.speaking_guide = False
+        self.guide_direction = 1
         self.tutorial_token = None
         self.phase = "ready"
         self.resume_phase = None
         self.pending_shortcut = None
-        self.tutorial_remaining = GUIDE_SLIDE_SECONDS
         self.tutorial_step = 0
         self.answer_slot = None
         self.lines = []
@@ -78,15 +79,13 @@ class PlayerSession:
 
     @phase.setter
     def phase(self, value):
-        if self.tutorial_timer is not None:
-            self.tutorial_timer.cancel()
-            self.tutorial_timer = None
         if self.scoring:
             self.scoring.time_decisions(self.stage if value == "playing" else None)
         self._phase = value
-        if value == "tutorial":
-            self._start_tutorial_slide(self.tutorial_step, self.tutorial_remaining)
-            self.tutorial_remaining = GUIDE_SLIDE_SECONDS
+        if self.music:
+            self.music.set_active(value in ("busy", "playing", "tutorial"))
+        if value == "tutorial" and not self.speaking_guide:
+            self._start_tutorial_slide(self.tutorial_step)
 
     def _record_event(self, event):
         self.trial_log.record(event)
@@ -105,14 +104,16 @@ class PlayerSession:
                 self.standings_checked = now
             score = self.scoring
             tutorial = None
-            if self.phase == "tutorial":
+            if self.phase == "tutorial" or (self.phase == "pausing" and self.speaking_guide):
+                title, caption = self._guide_copy()
                 tutorial = {"step": self.tutorial_step, "token": self.tutorial_token,
-                            "duration": GUIDE_SLIDE_SECONDS,
-                            "elapsed": min(GUIDE_SLIDE_SECONDS, now - self.tutorial_started)}
+                            "title": title, "caption": caption}
             return {"selection": self.selection, "intro": RADIO_INTRO, "tutorial": tutorial, "score": {"session": self.scoreboard.session, "flight": score.flight if score else None,
                               "crew": score.crew if score else "", "awards": score.awards.copy() if score else [],
                               "standings": self.standings, "default_crew": self.team_id if self.team_id != "anonymous" and not self.standings else ""},
-                    "phase": self.phase,
+                    "phase": self.phase, "effects_enabled": self.output.effects_enabled,
+                    "music_enabled": self.music.enabled if self.music else None,
+                    "music_available": bool(self.music and self.music.available),
                     "answer_slot": self.answer_slot,
                     "camera": self.card_scanner is not None and self.robot_camera is None,
                     "robot_camera": self.robot_camera is not None,
@@ -120,16 +121,47 @@ class PlayerSession:
                     "voice": self.output.voice_status, "lines": self.lines.copy(), "stage": self.stage,
                     "view": self.view.copy()}
 
-    def _start_tutorial_slide(self, step, remaining=GUIDE_SLIDE_SECONDS):
-        if self.tutorial_timer is not None:
-            self.tutorial_timer.cancel()
+    def _guide_copy(self):
+        return ROUND_GUIDES[self.game.mission][self.tutorial_step - 1]
+
+    def _start_tutorial_slide(self, step):
         self.tutorial_step = step
-        self.tutorial_started = time.monotonic() - (GUIDE_SLIDE_SECONDS - remaining)
         self.tutorial_token = uuid.uuid4().hex
-        self.tutorial_timer = threading.Timer(remaining, self.submit, args=("guide next",),
-                                              kwargs={"tutorial_token": self.tutorial_token})
-        self.tutorial_timer.daemon = True
-        self.tutorial_timer.start()
+        self.guide_direction = 1
+        if getattr(self.output, "voice", None) is not None:
+            self.commands.put((("narrate guide", (self.tutorial_token,)), False))
+
+    def _advance_guide(self, direction):
+        step = max(1, self.tutorial_step + direction)
+        if step <= len(ROUND_GUIDES[self.game.mission]):
+            self._start_tutorial_slide(step)
+        else:
+            self.phase = "busy"
+            self.commands.put((("begin story", ()), False))
+
+    def _narrate_guide(self, token):
+        with self.lock:
+            if self.input_stop.is_set() or self.phase != "tutorial" or self.tutorial_token != token:
+                return
+            _, caption = self._guide_copy()
+            self.speaking_guide = True
+            self.lines.append({"speaker": "Reachy", "text": caption})
+        try:
+            speak_cue(Speak(caption), self.output)
+        except Exception:
+            with self.lock:
+                self.speaking_guide = False
+            raise
+        with self.lock:
+            self.speaking_guide = False
+            if self.input_stop.is_set():
+                return
+            if self.phase == "restarting":
+                self._finish_restart()
+            elif self.phase == "pausing":
+                self.phase = "paused"
+            elif self.phase == "tutorial" and self.tutorial_token == token:
+                self._advance_guide(self.guide_direction)
 
     def submit(self, text, *, from_card=False, callsign=None, tutorial_token=None):
         text = text.strip()
@@ -137,6 +169,12 @@ class PlayerSession:
         with self.lock:
             if self.input_stop.is_set():
                 return 409, "The game is shutting down."
+            if command in ("effects on", "effects off"):
+                self.output.effects_enabled = command == "effects on"
+                return 200, None
+            if self.music and command in ("music on", "music off"):
+                self.music.set_enabled(command == "music on")
+                return 200, None
             if callsign is not None:
                 if not isinstance(callsign, str) or len(callsign) > 24 or not all(c.isprintable() for c in callsign):
                     return 400, "Use a team name of up to 24 characters."
@@ -147,10 +185,8 @@ class PlayerSession:
                     return 200, None
                 if self.phase not in ("playing", "busy", "tutorial"):
                     return 409, "Start a game before pausing."
-                if self.phase == "tutorial":
-                    self.tutorial_remaining = max(0, GUIDE_SLIDE_SECONDS - (time.monotonic() - self.tutorial_started))
                 self.resume_phase = self.phase
-                self.phase = "pausing" if self.phase == "busy" else "paused"
+                self.phase = "pausing" if self.phase == "busy" or self.speaking_guide else "paused"
                 return 200, None
             if command == "resume":
                 if self.phase not in ("paused", "pausing"):
@@ -159,7 +195,7 @@ class PlayerSession:
                 self.phase_changed.notify_all()
                 return 200, None
 
-            cue_in_progress = self.phase == "busy" or self.resume_phase == "busy"
+            cue_in_progress = self.speaking_guide or self.phase == "busy" or self.resume_phase == "busy"
             if command == "restart":
                 if cue_in_progress:
                     self.phase = "restarting"
@@ -183,13 +219,12 @@ class PlayerSession:
                     return 409, "Finish the round guide first."
                 if tutorial_token != self.tutorial_token:
                     return 409, "The guide has moved to another step."
-                if command == "guide back":
-                    self._start_tutorial_slide(max(1, self.tutorial_step - 1))
-                    return 200, None
-                if self.tutorial_step < 3:
-                    self._start_tutorial_slide(self.tutorial_step + 1)
-                    return 200, None
-                action = ("begin story", ())
+                direction = -1 if command == "guide back" else 1
+                if self.speaking_guide:
+                    self.guide_direction = direction
+                else:
+                    self._advance_guide(direction)
+                return 200, None
             elif self.phase in ("paused", "pausing"):
                 return 409, "Resume the game to enter a command."
             elif self.phase == "busy":
@@ -218,12 +253,12 @@ class PlayerSession:
         self.stage = Stage.WELCOME.value
         self.view = {}
         self.selection = None
-        self.tutorial_remaining = GUIDE_SLIDE_SECONDS
         self.phase = "ready"
         self.resume_phase = None
         self.scoring = None
         self.answer_slot = None
         self.lines.clear()
+        self.phase_changed.notify_all()
 
     def _finish_restart(self):
         shortcut = self.pending_shortcut
@@ -300,10 +335,15 @@ class PlayerSession:
         opening_cue = None
         for (command, answers), from_card in iter(self.commands.get, None):
             try:
+                if command == "narrate guide":
+                    self._narrate_guide(answers[0])
+                    continue
                 with self.lock:
                     self._wait_while_paused()
                     if self.input_stop.is_set():
                         return
+                    if self.phase == "error":
+                        continue
                     if self.phase == "restarting":
                         self._finish_restart()
                         continue
@@ -329,11 +369,6 @@ class PlayerSession:
                     game = self.game = StudySession(condition=self.condition, seed=self.seed,
                                                    record=self._record_event)
                     events = game.start(mission=mission)
-                    if not is_shortcut:
-                        events.insert(0, Speak(RADIO_INTRO))
-                    with self.lock:
-                        self.stage = game.stage.value
-                        self.view = self._public_view(game, include_opening=False)
                 elif command == "begin story":
                     events = [opening_cue]
                     opening_cue = None
@@ -366,7 +401,7 @@ class PlayerSession:
                             self.lines.append({"speaker": "Reachy", "text": event.text})
                     interruptions = getattr(self.output, "motion_interruptions", 0)
                     if isinstance(event, Speak):
-                        self.output.speak(event.spoken_text or event.text, event.emotion)
+                        speak_cue(event, self.output)
                     elif isinstance(event, Reaction):
                         self.output.feedback(event.correct)
                     if getattr(self.output, "motion_interruptions", 0) > interruptions:
@@ -395,9 +430,12 @@ class PlayerSession:
                     else:
                         self.phase = next_phase
                         self.resume_phase = None
-                    if self.phase == "complete" and self.trial_log is not None:
+                    completed = self.phase == "complete"
+                    if completed and self.trial_log is not None:
                         self.trial_log.close()
                         self.trial_log = None
+                if completed:
+                    self.output.play_effect("complete")
             except Exception as error:
                 print(f"Player session failed: {error}", flush=True)
                 with self.lock:
@@ -406,7 +444,8 @@ class PlayerSession:
                     if self.phase == "restarting":
                         self._finish_restart()
                         continue
-                    self.lines.append({"speaker": "Game", "text": "Reachy could not finish that action. Try restarting the game."})
+                    detail = str(error) if isinstance(error, VoiceLibraryError) else "Reachy could not finish that action."
+                    self.lines.append({"speaker": "Game", "text": f"{detail} Try restarting the game."})
                     self.selection = None
                     self.phase = "error"
                     self.resume_phase = None
@@ -419,6 +458,7 @@ class PlayerSession:
             puzzle = game.planet
             if include_opening:
                 view["opening"] = game.opening_story()
+            view["density_tip"] = DENSITY_TIP
             view["names"] = puzzle.names.copy()
             view["kinds"] = {letter: CATALOG[name]["kind"] for letter, name in puzzle.names.items()}
             view["candidates"] = {letter: card_facts(name) for letter, name in puzzle.names.items()}
@@ -429,8 +469,8 @@ class PlayerSession:
     def close(self):
         with self.phase_changed:
             self.input_stop.set()
-            if self.tutorial_timer is not None:
-                self.tutorial_timer.cancel()
+            if self.music:
+                self.music.set_active(False)
             self.phase_changed.notify_all()
         if self.camera_worker is not None:
             self.camera_worker.join()
@@ -525,6 +565,7 @@ class PlayerHandler(BaseHTTPRequestHandler):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765, help="the browser console port")
+    parser.add_argument("--open-controller", action="store_true", help="open the controller once the game is ready")
     parser.add_argument("--sim-port", type=int, help="the MuJoCo simulator port (default: 8010)")
     target = parser.add_mutually_exclusive_group()
     target.add_argument("--text-only", action="store_true", help="run both missions without a robot daemon")
@@ -541,10 +582,14 @@ def main(argv=None):
     parser.add_argument("--session-id", help="classroom session name; reuse it with the same log directory to reopen its leaderboard")
     parser.add_argument("--team-id", default="anonymous")
     parser.add_argument("--scripted", action="store_true", help="label browser automation as scripted simulation")
+    parser.add_argument("--no-sfx", action="store_true", help="start with game sound effects muted")
+    parser.add_argument("--no-music", action="store_true", help="start with background music muted")
     speech = parser.add_mutually_exclusive_group()
     speech.add_argument("--terminal-speech", action="store_true", help="display dialogue without reading it aloud")
-    speech.add_argument("--elevenlabs", action="store_true", help="use the configured ElevenLabs voice for dialogue")
+    speech.add_argument("--elevenlabs", action="store_true", help="play the recorded ElevenLabs voice (default)")
     args = parser.parse_args(argv)
+    if args.text_only and args.elevenlabs:
+        parser.error("choose --text-only for written dialogue or omit it for ElevenLabs speech")
     if not args.robot and (args.host or args.local or args.robot_port is not None):
         parser.error("--host, --local, and --robot-port require --robot")
     if args.card_camera == "robot" and not args.robot:
@@ -572,8 +617,7 @@ def main(argv=None):
         else:
             daemon_port = 8010 if args.sim_port is None else args.sim_port
         output_context = open_reachy(host=args.host, local=args.local, port=daemon_port,
-                                     sim=not args.robot, speech=not args.terminal_speech,
-                                     elevenlabs=args.elevenlabs, opening=opening_dialogue(args.seed))
+                                     sim=not args.robot, speech=not args.terminal_speech)
     if args.scripted:
         mode = "scripted_simulation"
     elif args.robot:
@@ -581,7 +625,12 @@ def main(argv=None):
     else:
         mode = "terminal" if args.text_only else "mujoco"
     try:
-        with ThreadingHTTPServer(("127.0.0.1", args.port), PlayerHandler) as server, output_context as output:
+        with (
+            ThreadingHTTPServer(("127.0.0.1", args.port), PlayerHandler) as server,
+            output_context as output, BackgroundMusic(not args.no_music) as music,
+        ):
+            if args.no_sfx:
+                output.effects_enabled = False
             robot_camera = None
             if args.robot and args.card_camera != "webcam" and card_scanner is not None:
                 robot_camera = output.mini.media.get_frame
@@ -590,13 +639,16 @@ def main(argv=None):
                                            condition=args.condition, seed=args.seed, log_dir=args.log_dir,
                                            mode=mode, session_id=args.session_id,
                                            team_id=args.team_id, scenario="browser_automation" if args.scripted else None,
-                                           robot_camera=robot_camera)
+                                           robot_camera=robot_camera, music=music)
             if args.robot:
                 print(f"Connected to physical Reachy Mini at {args.host or '127.0.0.1'}:{daemon_port}", flush=True)
             print(f"Leaderboard session: {server.session.scoreboard.session}", flush=True)
             print(f"PC controller: http://127.0.0.1:{args.port}/controller", flush=True)
             print(f"Student projector: http://127.0.0.1:{args.port}/projector", flush=True)
             try:
+                if args.open_controller:
+                    import webbrowser
+                    webbrowser.open(f"http://127.0.0.1:{args.port}/controller")
                 server.serve_forever()
             except KeyboardInterrupt:
                 pass

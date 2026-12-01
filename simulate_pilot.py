@@ -42,7 +42,10 @@ def scripted_trial(session, scenario, clock, output=None):
             return
         correct = session.planet.answer
         if scenario != "first_correct":
-            wrong = next(letter for letter in "ABC" if letter != correct)
+            while all(name in session.possible_worlds for name in session.planet.names.values()):
+                act("help")
+            wrong = next(letter for letter, name in session.planet.names.items()
+                         if name not in session.possible_worlds)
             act("choose", (wrong,))
             act("help")
             act("replay")

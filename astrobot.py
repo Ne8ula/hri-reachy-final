@@ -10,29 +10,43 @@ from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
 from astro_cards import CardAction
+from background_music import BackgroundMusic
 from scoreboard import FlightScore, Scoreboard
-from game import Reaction, Speak, Stage
-from study import StudySession, TrialLog, opening_dialogue
+from game import GREETING, RADIO_INTRO, Reaction, Speak, Stage
+from study import StudySession, TrialLog
+from reachy_output import play_host_sound
+from sound_effects import GameSoundOutput
+from voice_library import VoiceLibrary
 from planets import CATALOG, card_facts
+from planet_readings import DENSITY_TIP
 
 
 COMMANDS = "A, B, C, help, replay, quit."
 
 
-class TerminalOutput:
+class TerminalOutput(GameSoundOutput):
     voice_status = "Terminal output"
-    def __init__(self, fast):
-        self.fast = fast
+    def __init__(self, fast, voice=None):
+        self.effects_enabled = not fast
+        self.voice = voice
+        if voice:
+            self.voice_status = "Recorded ElevenLabs voice"
 
     def speak(self, text, emotion):
-        pass  # The runner displays dialogue in both modes.
+        if self.voice:
+            path, duration = self.voice.clip(text, emotion)
+            with self.duck_music(), play_host_sound(path):
+                time.sleep(duration)
 
     def feedback(self, correct):
-        pass  # The next line of dialogue describes the outcome.
+        self.play_effect("correct" if correct else "retry")
 
     def card_scanned(self):
-        bell = "" if self.fast else "\a"
-        print(f"{bell}[Card scanned]", flush=True)
+        print("[Card scanned]", flush=True)
+        self.play_effect("scan")
+
+    def _play_sound(self, path):
+        return play_host_sound(path)
 
 
 def keyboard_action(line):
@@ -107,11 +121,17 @@ def camera_commands(get_frame, scanner):
             time.sleep(0.04)
 
 
+def speak_cue(event, output):
+    if event.lead_effect:
+        output.play_effect(event.lead_effect)
+    output.speak(event.spoken_text or event.text, event.emotion)
+
+
 def play(events, output):
     for event in events:
         if isinstance(event, Speak):
             print(f"ASTROBOT: {event.text}", flush=True)
-            output.speak(event.spoken_text or event.text, event.emotion)
+            speak_cue(event, output)
         elif isinstance(event, Reaction):
             output.feedback(event.correct)
 
@@ -121,13 +141,14 @@ def show_planets(game):
     for letter, name in game.planet.names.items():
         facts = card_facts(name)
         print(f"{letter} · {name} ({CATALOG[name]['kind']}) | Atmosphere {facts['atmosphere']} | "
-              f"Temperature {facts['temperature']} | Average density {facts['density']} | Orbital period {facts['orbit']}")
+              f"Temperature {facts['temperature']} | Density and makeup {facts['density']} | One year here {facts['orbit']}")
+    print(f"Did you know? {DENSITY_TIP}")
 
 
-def run(game, output, commands, scoring=None):
+def run(game, output, commands, scoring=None, *, intro=GREETING):
     opening = game.start()
     show_planets(game)
-    play(opening, output)
+    play([Speak(intro), *opening], output)
     print(f"Commands: {COMMANDS}")
     if scoring:
         scoring.time_decisions(game.stage.value)
@@ -159,6 +180,7 @@ def run(game, output, commands, scoring=None):
                     if row["first_mission"] == 1 and row["finished"]:
                         print(f"{row['crew']}  {row['points']} pts")
             print("Both missions complete. Trial saved.")
+            output.play_effect("complete")
             return
     game.end("input_exhausted")
 
@@ -176,13 +198,15 @@ def main(argv=None):
     parser.add_argument("--webcam-index", type=int, default=0, help="OpenCV webcam number")
     speech = parser.add_mutually_exclusive_group()
     speech.add_argument("--terminal-speech", action="store_true", help="display the planet stories as text")
-    speech.add_argument("--elevenlabs", action="store_true", help="use the configured ElevenLabs voice for dialogue")
+    speech.add_argument("--elevenlabs", action="store_true", help="play the recorded ElevenLabs voice (default)")
     parser.add_argument("--condition", choices=("guided", "direct"), default="guided")
     parser.add_argument("--seed", type=int, default=0, help="repeat the same puzzles in matched sessions")
     parser.add_argument("--session-id", help="classroom session name shared with the browser leaderboard")
     parser.add_argument("--team-id", default="anonymous", help="anonymous team code, not participant names")
     parser.add_argument("--log", type=Path, help="save one session's events to a new JSONL path")
-    parser.add_argument("--fast", action="store_true", help="silence the terminal card-scan bell")
+    parser.add_argument("--fast", action="store_true", help="skip terminal sound effects")
+    parser.add_argument("--no-sfx", action="store_true", help="mute game effects independently of speech")
+    parser.add_argument("--no-music", action="store_true", help="mute the background music")
     args = parser.parse_args(argv)
     if not args.robot and (args.host or args.local or args.camera == "robot"):
         parser.error("--host, --local, and --camera robot require --robot")
@@ -192,18 +216,18 @@ def main(argv=None):
         parser.error("--port requires --sim or --robot and a port from 1 to 65535")
     if args.fast and (args.robot or args.sim):
         parser.error("--fast is for terminal mode")
-    if args.elevenlabs and not (args.robot or args.sim):
-        parser.error("--elevenlabs requires --sim or --robot")
-
     if args.robot or args.sim:
         from reachy_output import open_reachy
 
         port = args.port or (8010 if args.sim else 8000)
         output_context = open_reachy(host=args.host, local=args.local, port=port,
-                                     sim=args.sim, speech=not args.terminal_speech, elevenlabs=args.elevenlabs,
-                                     opening=opening_dialogue(args.seed))
+                                     sim=args.sim, speech=not args.terminal_speech)
     else:
-        output_context = nullcontext(TerminalOutput(args.fast))
+        try:
+            voice = None if args.terminal_speech else VoiceLibrary()
+        except (RuntimeError, OSError) as error:
+            parser.exit(1, f"ASTROBOT could not start: {error}\n")
+        output_context = nullcontext(TerminalOutput(args.fast, voice))
 
     try:
         import uuid
@@ -211,7 +235,13 @@ def main(argv=None):
         mode = "robot" if args.robot else "mujoco" if args.sim else "terminal"
         log_context = TrialLog(log_path, condition=args.condition, seed=args.seed, mode=mode, team_id=args.team_id)
         camera_context = webcam_frames(args.webcam_index) if args.camera == "webcam" else nullcontext()
-        with log_context as log, output_context as output, camera_context as get_frame:
+        with (
+            log_context as log, output_context as output, camera_context as get_frame,
+            BackgroundMusic(not args.no_music and not args.fast) as music,
+        ):
+            output.music = music
+            if args.no_sfx:
+                output.effects_enabled = False
             if args.camera == "robot":
                 get_frame = output.mini.media.get_frame
             commands = keyboard_commands()
@@ -233,7 +263,8 @@ def main(argv=None):
 
             game = StudySession(condition=args.condition, seed=args.seed, record=record)
             try:
-                run(game, output, commands, scoring)
+                music.set_active(True)
+                run(game, output, commands, scoring, intro=RADIO_INTRO if get_frame else GREETING)
             except (RuntimeError, OSError, KeyboardInterrupt):
                 game.end("interrupted")
                 raise

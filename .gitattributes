@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+assets/voice/*.wav binary
+assets/sfx/*.wav binary
+assets/music/*.ogg binary
+*.command text eol=lf

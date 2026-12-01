@@ -36,10 +36,10 @@ For children, start the game and open http://127.0.0.1:8765/:
 .venv/Scripts/python.exe astrobot_play.py --text-only --condition guided --seed 11 --team-id TEAM01
 ```
 
-Omit `--text-only` to use the running MuJoCo daemon for output. Use `--condition direct` for the matched team. The assigned condition applies to both missions. Stop the server before changing team IDs or conditions. The terminal alternative is:
+Omit `--text-only` to use the running MuJoCo daemon for output. Use `--condition direct` for the matched team. The assigned condition applies to both missions. Stop the server before changing team IDs or conditions. For a silent terminal test, run the following command.
 
 ```powershell
-.venv/Scripts/python.exe astrobot.py --seed 11 --condition guided --team-id TEAM01 --log trials/TEAM01.jsonl
+.venv/Scripts/python.exe astrobot.py --terminal-speech --seed 11 --condition guided --team-id TEAM01 --log trials/TEAM01.jsonl
 ```
 
 In each round, confirm that all three named planets and all twelve fact values appear as the story starts. Show **Hint** four times, lowering it after each chime. Each hint describes a different property of the target world. **Listen Again** returns to the opening story at any point. Submit one answer using A, B, or C on the PC controller or in the [five-card deck](mission-1-cards.html). The first correct choice deals three fresh worlds. The second opens the session leaderboard.

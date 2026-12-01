@@ -4,7 +4,6 @@ One team is one trial. This module has no robot or external-service dependency.
 """
 
 import json
-import random
 import time
 import uuid
 from datetime import datetime, timezone
@@ -12,6 +11,9 @@ from pathlib import Path
 
 from game import Emotion, Speak, Reaction, Stage
 from planets import TOPICS, make_planet_rounds
+
+
+MATCHING_GUESS = "Your world fits the clues so far. Listen for one more detail."
 
 
 class TrialLog:
@@ -98,7 +100,9 @@ class StudySession:
         self.mission = mission
         self.stage = Stage.MISSION_1 if mission == 1 else Stage.MISSION_2
         self.inspected.clear()
-        self.planet_hint_order = random.Random(self.seed + 1759 * mission).sample(TOPICS, k=len(TOPICS))
+        opening, hints = self.planet.readings
+        self.possible_worlds = set(self.planet.names.values()) & opening.worlds
+        self.planet_hint_order = [hint.topic for hint in hints]
         self.planet_started_at = self.clock()
         self.planet_first_error = None
         self.planet_attempts = self.planet_exposures = self.planet_replays = 0
@@ -106,16 +110,20 @@ class StudySession:
         self._log(f"mission_{mission}_started", mission, puzzle=self.planet.version,
                   candidates=self.planet.candidates, target=self.planet.target,
                   names=self.planet.names, followup_expected=False)
-        return [Speak(self.opening_story())]
+        return [Speak(self.opening_story(), lead_effect="round")]
+
+    def _reveal_hint(self, hint):
+        self.inspected.add(hint.topic)
+        self.possible_worlds.intersection_update(hint.worlds)
+        return Speak(hint.text, lead_effect="hint")
 
     def _play_round(self, command, answers):
         if command == "help" or (command == "inspect" and len(answers) == 1 and answers[0] in TOPICS):
             if len(self.inspected) == len(TOPICS):
                 return [Speak("Those are all four hints. Which planet fits my story?")]
-            topic = self.planet_hint_order[len(self.inspected)]
-            self.inspected.add(topic)
-            self._log("help_requested", self.mission, topic=topic)
-            return [Speak(self.planet.hint(topic))]
+            hint = next(h for h in self.planet.readings[1] if h.topic not in self.inspected)
+            self._log("help_requested", self.mission, topic=hint.topic)
+            return [self._reveal_hint(hint)]
         if command == "replay":
             self.planet_replays += 1
             self._log("replay", self.mission, scope="opening_story")
@@ -123,6 +131,11 @@ class StudySession:
         if command not in ("answer", "choose") or len(answers) != 1 or answers[0] not in ("A", "B", "C"):
             return [Speak("Pick A, B, or C, or ask me for a hint.")]
         letter = answers[0]
+        world = self.planet.names[letter]
+        if letter != self.planet.answer and world in self.possible_worlds:
+            hint = next(h for h in self.planet.readings[1] if world not in h.worlds and h.topic not in self.inspected)
+            self._log("compatible_guess", self.mission, letter=letter, world=world, free_hint=hint.topic)
+            return [Speak(MATCHING_GUESS), self._reveal_hint(hint)]
         self.planet_attempts += 1
         correct = letter == self.planet.answer
         self._log("submission", self.mission, attempt=self.planet_attempts, answers=[letter],
@@ -133,7 +146,8 @@ class StudySession:
             self.planet_exposures += 1
             self.planet_disclosed = self.condition == "direct"
             self._log("feedback", self.mission, disclosed=self.planet_disclosed)
-            text = self.planet.choice_clue(letter, disclose=self.planet_disclosed)
+            text, matches = self.planet.choice_feedback(letter, disclose=self.planet_disclosed)
+            self.possible_worlds.intersection_update(matches)
             return [Reaction(False), Speak(text)]
         recovery = None if self.planet_first_error is None else round(self.clock() - self.planet_first_error, 3)
         outcome = ("first_attempt_correct" if self.planet_first_error is None else

@@ -49,10 +49,13 @@
     <div id="launch-art">
       <img class="launch-saturn" src="/assets/planets/saturn.webp" alt="Saturn">
     </div>
-    <div id="planet-view" hidden><div class="planets" id="planets"></div></div>
+    <div id="planet-view" hidden>
+      <div class="planets" id="planets"></div>
+    </div>
 
     <p id="radio-intro" hidden></p>
-    <p id="card-prompt" hidden><span class="scan-signal" aria-hidden="true"><i></i></span><span>Stuck? Show the <strong>Hint</strong> card for a clue or <strong>Listen Again</strong> to hear <span class="word-pair">my story.</span></span></p>
+    <p id="density-tip" class="crew-prompt" hidden><span class="tip-icon" aria-hidden="true">i</span><span><strong>Did you know?</strong> <span id="density-tip-copy"></span></span></p>
+    <p id="card-prompt" class="crew-prompt" hidden><span class="scan-signal" aria-hidden="true"><i></i></span><span>Stuck? Show the <strong>Hint</strong> card for a clue or <strong>Listen Again</strong> to hear <span class="word-pair">my story.</span></span></p>
 
     <p id="status" role="status">Connecting to Astro Bot…</p><p id="error" role="alert" hidden></p>
 
@@ -85,10 +88,6 @@
   <div class="guide-body">
     <h2 id="guide-title" tabindex="-1"></h2>
     <p id="guide-copy"></p>
-    <div class="guide-timer">
-      <progress id="guide-progress" value="0" max="7" aria-label="Time elapsed on this slide"></progress>
-      <span id="guide-time" aria-hidden="true">0 / 7 s</span>
-    </div>
   </div>
 </dialog>
 <script src="/projector-glass.js"></script>
@@ -106,36 +105,13 @@
 
   const guide = $('round-guide');
   let guideToken = '';
-  let guideFrame;
   $('guide-mascot').append(document.querySelector('.robot').cloneNode(true));
   guide.addEventListener('cancel', event => event.preventDefault());
-
-  function startGuideProgress(tutorial) {
-    cancelAnimationFrame(guideFrame);
-    const bar = $('guide-progress');
-    const label = $('guide-time');
-    const start = performance.now() - tutorial.elapsed * 1000;
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    bar.max = tutorial.duration;
-    function tick(now) {
-      const elapsed = Math.min(bar.max, (now - start) / 1000);
-      const seconds = Math.floor(elapsed);
-      bar.value = reducedMotion ? seconds : elapsed;
-      const time = seconds + ' / ' + bar.max + ' s';
-      if (label.textContent !== time || !bar.hasAttribute('aria-valuetext')) {
-        label.textContent = time;
-        bar.setAttribute('aria-valuetext', seconds + ' of ' + bar.max + ' seconds');
-      }
-      if (elapsed < bar.max) guideFrame = requestAnimationFrame(tick);
-    }
-    tick(performance.now());
-  }
 
   function renderGuide() {
     const tutorial = state.tutorial;
     if (!tutorial) {
       if (guide.open) {
-        cancelAnimationFrame(guideFrame);
         guide.close();
         $('title').focus({preventScroll:true});
       }
@@ -146,17 +122,10 @@
     guideToken = tutorial.token;
     const step = tutorial.step;
     const round = state.stage === 'mission_1' ? 1 : 2;
-    const steps = [
-      round === 1
-        ? ['Find out where I am', state.intro]
-        : ['Find my home planet', 'This time I’ll tell you about home. Listen or read along, and look for clues about a different world.'],
-      ['Compare the three worlds', 'Read the facts on the planet cards. Use Hint for another clue, or Listen Again to hear my story again.'],
-      ['Choose as a crew', 'Agree on a planet, then show my camera its matching A, B, or C card.']
-    ];
     setInterfaceText($('guide-round'), 'Round ' + round + ' guide');
     setInterfaceText($('guide-count'), 'Step ' + step + ' of 3');
-    setInterfaceText($('guide-title'), steps[step - 1][0]);
-    setInterfaceText($('guide-copy'), steps[step - 1][1]);
+    setInterfaceText($('guide-title'), tutorial.title);
+    setInterfaceText($('guide-copy'), tutorial.caption);
     $('guide-radio').hidden = step !== 1;
     $('guide-worlds').hidden = step !== 2;
     $('guide-letters').hidden = step !== 3;
@@ -170,11 +139,10 @@
       $('guide-worlds').replaceChildren(...thumbnails);
     }
     if (!guide.open) guide.showModal();
-    startGuideProgress(tutorial);
     $('guide-title').focus({preventScroll:true});
   }
 
-  const factNames = {atmosphere:'Atmosphere', temperature:'Temperature', density:'Average density', orbit:'Orbital period'};
+  const factNames = {atmosphere:'Atmosphere', temperature:'Temperature', density:'Density & makeup', orbit:'One year here'};
   const ringFraming = new ResizeObserver(entries => {
     for (const {target, contentRect} of entries) {
       const wide = contentRect.width > 1.5 * contentRect.height;
@@ -273,6 +241,8 @@
     $('launch-art').hidden = !ready;
     $('radio-intro').hidden = !ready;
     setInterfaceText($('radio-intro'), state.intro);
+    $('density-tip').hidden = !isPlanet;
+    if (isPlanet) setInterfaceText($('density-tip-copy'), state.view.density_tip);
     $('card-prompt').hidden = !isPlanet;
 
     const lines=state.lines.filter(line=>line.speaker==='Reachy');

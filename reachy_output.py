@@ -2,28 +2,22 @@
 
 from __future__ import annotations
 
-from array import array
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, suppress
 from http.client import HTTPConnection, HTTPException
 import json
 from math import pi, radians, sin
-import os
 from pathlib import Path
 import re
 import shutil
-import struct
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 from typing import TYPE_CHECKING, Iterator
-from urllib.error import HTTPError
-from urllib.parse import quote
-from urllib.request import Request, urlopen
 import wave
 
-from game import Emotion, Speak
+from game import Emotion
+from sound_effects import GameSoundOutput
+from voice_library import VoiceLibrary
 
 if TYPE_CHECKING:
     from reachy_mini import ReachyMini
@@ -53,17 +47,16 @@ SENTENCE_GESTURES = {
 }
 
 SENTENCE_BREAK = re.compile(r'(?<=[.!?])\s+|(?<=[.!?]["”])\s+')
-SPEECH_SILENCE_LEVEL = 32  # About -60 dB relative to full-scale 16-bit audio.
-SPEECH_PAUSE_LIMIT = 0.25
-SPEECH_PAUSE_RETAINED = 0.20
-SPEECH_EDGE_PAUSE = 0.08
 
 
 def _load_instruction_moves() -> dict[Emotion, RecordedMove]:
+    from huggingface_hub import snapshot_download
     from huggingface_hub.errors import HfHubHTTPError, LocalEntryNotFoundError
     from reachy_mini.motion.recorded_move import RecordedMoves
 
     try:
+        # RecordedMoves tries the Internet on a cache miss. Use built-in gestures in that case.
+        snapshot_download(EMOTIONS_DATASET, repo_type="dataset", local_files_only=True)
         library = RecordedMoves(EMOTIONS_DATASET)
     except (HfHubHTTPError, LocalEntryNotFoundError, OSError, ValueError):
         print("Could not load the Reachy Mini emotion recordings. Using the built-in body gestures.",
@@ -81,148 +74,40 @@ def _write_mono_wav(path: Path, pcm: bytes) -> None:
         audio.writeframes(pcm)
 
 
-def _shorten_speech_pauses(path: Path) -> float:
-    with wave.open(str(path), "rb") as audio:
-        params = audio.getparams()
-        duration = params.nframes / params.framerate
-        if params.nchannels != 1 or params.sampwidth != 2:
-            return duration
-        samples = array("h", audio.readframes(params.nframes))
-
-    window = max(1, round(params.framerate * 0.01))
-    pause_limit = round(params.framerate * SPEECH_PAUSE_LIMIT)
-    keep_each_side = round(params.framerate * SPEECH_PAUSE_RETAINED / 2)
-    edge_pause = round(params.framerate * SPEECH_EDGE_PAUSE)
-    shortened = array("h")
-    quiet_start = copy_from = 0
-    # Process the trailing gap at the end as well as gaps between words.
-    for offset in range(0, len(samples) + window, window):
-        block = samples[offset:offset + window]
-        if block and all(abs(sample) <= SPEECH_SILENCE_LEVEL for sample in block):
-            continue
-        quiet_end = min(offset, len(samples))
-        at_start = quiet_start == 0
-        at_end = quiet_end == len(samples)
-        if quiet_end - quiet_start > (edge_pause if at_start or at_end else pause_limit):
-            if at_start:
-                keep_before, keep_after = 0, edge_pause
-            elif at_end:
-                keep_before, keep_after = edge_pause, 0
-            else:
-                keep_before = keep_after = keep_each_side
-            shortened.extend(samples[copy_from:quiet_start + keep_before])
-            copy_from = quiet_end - keep_after
-        quiet_start = min(offset + window, len(samples))
-
-    if copy_from == 0:
-        return duration
-    shortened.extend(samples[copy_from:])
-    with wave.open(str(path), "wb") as audio:
-        audio.setparams(params)
-        audio.writeframes(shortened.tobytes())
-    return len(shortened) / params.framerate
-
-
-def _synthesize_speech(text: str, path: Path) -> float:
-    say_args = ["-o", str(path), "--file-format=WAVE", "--data-format=LEI16@16000", "-f", "-"]
-    espeak_args = ["--stdin", "-w", str(path)]
-    candidates = (("say", say_args), ("espeak-ng", espeak_args), ("espeak", espeak_args))
-    failures = []
-    for name, arguments in candidates:
-        executable = shutil.which(name)
-        if executable is None:
-            continue
-        try:
-            path.unlink(missing_ok=True)
-            result = subprocess.run(
-                [executable, *arguments], input=text, encoding="utf-8",
-                capture_output=True, timeout=30,
-            )
-            if result.returncode:
-                raise RuntimeError(result.stderr.strip() or f"exit status {result.returncode}")
-            with wave.open(str(path), "rb") as audio:
-                if audio.getnframes() == 0:
-                    raise RuntimeError("returned an empty audio file")
-                return audio.getnframes() / audio.getframerate()
-        except (OSError, EOFError, wave.Error, subprocess.SubprocessError, RuntimeError) as error:
-            failures.append(f"{name}: {error}")
-
-    detail = "; ".join(failures) or "no speech synthesizer found"
-    raise RuntimeError(
-        f"Could not synthesize Reachy's speech ({detail}). "
-        "Test macOS say in a normal terminal or install eSpeak NG."
-    )
-
-
 @contextmanager
-def _prepare_opening(lines: tuple[Speak, ...]) -> Iterator[dict[str, tuple[Path, float]]]:
-    clips = {}
-    if not lines:
-        yield clips
-        return
-    with TemporaryDirectory(prefix="reachy-opening-") as directory:
-        folder = Path(directory)
+def play_host_sound(path: Path) -> Iterator[None]:
+    if sys.platform == "win32":
+        player = shutil.which("ffplay")
+        if player is None:
+            import winsound
 
-        def render(entry):
-            index, line = entry
-            text = line.spoken_text or line.text
-            path = folder / f"{folder.name}-{index}.wav"
+            winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
             try:
-                _synthesize_speech(text, path)
-            except RuntimeError:
-                # Let the normal speech path retry and handle unavailable voices.
-                return text, None
-            return text, (path, _shorten_speech_pauses(path))
+                yield
+            finally:
+                winsound.PlaySound(None, 0)
+            return
+        command = [player, "-nodisp", "-autoexit", "-loglevel", "error", str(path)]
+    else:
+        player = next(
+            (executable for name in ("afplay", "aplay", "paplay") if (executable := shutil.which(name))),
+            None,
+        )
+        if player is None:
+            raise RuntimeError("Install afplay, aplay, or paplay to play ASTROBOT on this computer.")
+        command = [player, str(path)]
 
-        with ThreadPoolExecutor(max_workers=3) as workers:
-            for text, clip in workers.map(render, enumerate(lines)):
-                if clip is not None:
-                    clips[text] = clip
-        yield clips
-
-
-def _synthesize_elevenlabs(
-    text: str, path: Path, emotion: Emotion, api_key: str, voice_id: str,
-) -> float:
-    body = {"text": text, "model_id": "eleven_multilingual_v2"}
-    if emotion == Emotion.ENCOURAGING:
-        body["voice_settings"] = {"speed": 0.9}
-    voice = quote(voice_id, safe="")
-    request = Request(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=pcm_{SAMPLE_RATE}",
-        data=json.dumps(body).encode("utf-8"),
-        headers={"xi-api-key": api_key, "Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urlopen(request, timeout=8) as response:
-            content_type = response.headers.get_content_type()
-            pcm = response.read()
-    except HTTPError as error:
-        guidance = {
-            401: "Check the API key and its Text to Speech permission.",
-            403: "Check that your account and key can use the selected voice.",
-            404: "Copy the voice ID again from My Voices.",
-            429: "Try again after the ElevenLabs request limit clears.",
-        }.get(error.code, "")
-        raise RuntimeError(f"ElevenLabs returned HTTP {error.code}. {guidance}".rstrip()) from None
-    except (OSError, HTTPException, ValueError):
-        raise RuntimeError("Could not reach the ElevenLabs speech service.") from None
-
-    if content_type == "application/json" or content_type.startswith("text/") or not pcm or len(pcm) % 2:
-        raise RuntimeError("ElevenLabs returned an invalid PCM response.")
-    _write_mono_wav(path, pcm)
-    return len(pcm) / (2 * SAMPLE_RATE)
-
-
-def _tone(frequency: float, width: float) -> bytes:
-    sample_count = round(width * SAMPLE_RATE)
-    ramp = round(0.008 * SAMPLE_RATE)
-    samples = []
-    for index in range(sample_count):
-        envelope = min(1, index / ramp, (sample_count - 1 - index) / ramp)
-        samples.append(round(8_000 * envelope * sin(2 * pi * frequency * index / SAMPLE_RATE)))
-    return struct.pack(f"<{sample_count}h", *samples)
+    with subprocess.Popen(command, stderr=subprocess.PIPE, text=True,
+                          creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0) as playback:
+        try:
+            yield
+            _, error = playback.communicate(timeout=2)
+            if playback.returncode:
+                raise RuntimeError(f"Audio playback failed: {error.strip()}")
+        finally:
+            if playback.poll() is None:
+                playback.kill()
+                playback.communicate()
 
 
 def _expression_times(duration: float) -> Iterator[float]:
@@ -236,39 +121,21 @@ def _expression_times(duration: float) -> Iterator[float]:
         sleep(max(0.0, deadline - now))
 
 
-class ReachyOutput:
+class ReachyOutput(GameSoundOutput):
     """An output adapter for a connected Reachy Mini SDK instance."""
 
     def __init__(
         self, mini: ReachyMini, *, sim: bool = False, speech: bool = True,
-        elevenlabs_voice: tuple[str, str] | None = None,
+        voice: VoiceLibrary | None = None,
         instruction_moves: dict[Emotion, RecordedMove] | None = None,
-        opening_clips: dict[str, tuple[Path, float]] | None = None,
     ):
         self.mini = mini
         self.sim = sim
         self.speech = speech
-        self.elevenlabs_voice = elevenlabs_voice
-        self.elevenlabs_error: str | None = None
+        self.voice = voice if voice is not None or not speech else VoiceLibrary()
         self.instruction_moves = instruction_moves or {}
-        self.opening_clips = opening_clips or {}
         self.motion_interruptions = 0
-        self.voice_status = "Local voice" if speech else "Dialogue shown as text"
-        if speech and elevenlabs_voice is not None:
-            self.voice_status = "ElevenLabs selected · waiting for the first line"
-
-    def _render_speech(self, text: str, path: Path, emotion: Emotion) -> float:
-        if self.elevenlabs_voice is not None:
-            try:
-                duration = _synthesize_elevenlabs(text, path, emotion, *self.elevenlabs_voice)
-                self.voice_status = "ElevenLabs voice"
-                return duration
-            except RuntimeError as error:
-                self.elevenlabs_voice = None
-                self.elevenlabs_error = str(error)
-                self.voice_status = f"Local voice fallback · {self.elevenlabs_error}"
-                print(f"{error} Using local speech for the rest of this session.", file=sys.stderr)
-        return _synthesize_speech(text, path)
+        self.voice_status = "Recorded ElevenLabs voice" if speech else "Dialogue shown as text"
 
     def speak(self, text: str, emotion: Emotion = Emotion.NEUTRAL) -> None:
         text = text.strip()
@@ -278,26 +145,11 @@ class ReachyOutput:
         if not self.speech:
             self._animate_speech(text, emotion, reading_time)
             return
-        if text in self.opening_clips:
-            self._speak_clip(text, emotion, *self.opening_clips[text])
-            return
-        with TemporaryDirectory(prefix="reachy-speech-") as directory:
-            folder = Path(directory)
-            path = folder / f"{folder.name}.wav"
-            try:
-                self._render_speech(text, path, emotion)
-            except RuntimeError as error:
-                if not self.sim:
-                    raise
-                self.speech = False
-                self.voice_status = f"Dialogue shown as text · {self.elevenlabs_error or 'Local speech unavailable.'}"
-                print(f"{error} Continuing with terminal dialogue.", file=sys.stderr)
-                self._animate_speech(text, emotion, reading_time)
-                return
-            self._speak_clip(text, emotion, path, _shorten_speech_pauses(path))
+        path, duration = self.voice.clip(text, emotion)
+        self._speak_clip(text, emotion, path, duration)
 
     def _speak_clip(self, text: str, emotion: Emotion, path: Path, duration: float) -> None:
-        with self._play_sound(path):
+        with self.duck_music(), self._play_sound(path):
             self._animate_speech(text, emotion, duration)
             if not self.sim:
                 # Allow the robot's asynchronous player to finish before the next sound.
@@ -385,30 +237,14 @@ class ReachyOutput:
             self.mini.set_target(head=rest_head, antennas=rest_antennas, body_yaw=rest_yaw)
 
     def card_scanned(self) -> None:
-        """Play a short two-note confirmation before responding to the card."""
-        pcm = _tone(1040, 0.055) + b"\0\0" * round(0.015 * SAMPLE_RATE) + _tone(1470, 0.085)
-        with self._play_tone_clip(pcm):
-            sleep(len(pcm) / (2 * SAMPLE_RATE) + 0.06)
+        self.play_effect("scan")
 
     def feedback(self, correct: bool) -> None:
-        if correct:
-            pcm = _tone(660, 0.10) + _tone(830, 0.10) + _tone(1046, 0.20)
-        else:
-            pcm = _tone(480, 0.14) + _tone(400, 0.20)
-        with self._play_tone_clip(pcm), self._gesture(0.5):
+        with self.effect_audio("correct" if correct else "retry"), self._gesture(0.5):
             rest = list(self.mini.get_present_antenna_joint_positions())
             accent = self._offset_antennas(rest, 0.25 if correct else -0.18)
             self.mini.goto_target(antennas=accent, duration=0.25, body_yaw=None)
             self.mini.goto_target(antennas=rest, duration=0.25, body_yaw=None)
-
-    @contextmanager
-    def _play_tone_clip(self, pcm: bytes) -> Iterator[None]:
-        with TemporaryDirectory(prefix="reachy-tone-") as directory:
-            folder = Path(directory)
-            path = folder / f"{folder.name}.wav"
-            _write_mono_wav(path, pcm)
-            with self._play_sound(path):
-                yield
 
     @contextmanager
     def _play_sound(self, path: Path) -> Iterator[None]:
@@ -422,35 +258,8 @@ class ReachyOutput:
                 raise
             return
 
-        if sys.platform == "win32":
-            import winsound
-
-            winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_ASYNC)
-            try:
-                yield
-            finally:
-                winsound.PlaySound(None, 0)
-            return
-
-        player = next(
-            (executable for name in ("afplay", "aplay", "paplay") if (executable := shutil.which(name))),
-            None,
-        )
-        if player is None:
-            print("No host audio player found. Install afplay, aplay, or paplay for simulator audio.", file=sys.stderr)
+        with play_host_sound(path):
             yield
-            return
-
-        with subprocess.Popen([player, str(path)], stderr=subprocess.PIPE, text=True) as playback:
-            try:
-                yield
-                _, error = playback.communicate(timeout=2)
-                if playback.returncode:
-                    print(f"Simulator audio playback failed: {error.strip()}", file=sys.stderr)
-            finally:
-                if playback.poll() is None:
-                    playback.kill()
-                    playback.communicate()
 
     @staticmethod
     def _offset_antennas(rest: list[float], offset: float) -> list[float]:
@@ -469,21 +278,13 @@ def open_reachy(
     port: int = 8000,
     sim: bool = False,
     speech: bool = True,
-    elevenlabs: bool = False,
-    opening: tuple[Speak, ...] = (),
 ) -> Iterator[ReachyOutput]:
     """Connect to an existing daemon and yield a ReachyOutput adapter."""
     if (local or sim) and host:
         raise ValueError("Choose a remote robot host or local mode.")
     if not (sim or local or host):
         raise ValueError("Provide the intended robot's address or select a local USB daemon.")
-    elevenlabs_voice = None
-    if elevenlabs and speech:
-        api_key = os.getenv("ELEVENLABS_API_KEY", "").strip()
-        voice_id = os.getenv("ELEVENLABS_VOICE_ID", "").strip()
-        if not api_key or not voice_id:
-            raise RuntimeError("--elevenlabs requires ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID.")
-        elevenlabs_voice = (api_key, voice_id)
+    voice = VoiceLibrary() if speech else None
     daemon_host = host or "127.0.0.1"
     if sim:
         _check_simulator(port)
@@ -506,23 +307,20 @@ def open_reachy(
     ) as mini:
         if not sim and mini.media.get_output_audio_samplerate() <= 0:
             raise RuntimeError("Reachy Mini audio is unavailable. Check the SDK media setup and robot daemon.")
-        output = ReachyOutput(mini, sim=sim, speech=speech, elevenlabs_voice=elevenlabs_voice,
+        output = ReachyOutput(mini, sim=sim, speech=speech, voice=voice,
                               instruction_moves=_load_instruction_moves())
         head, antennas, body_yaw = output._rest_pose()
         mini.goto_target(head=head, antennas=antennas, body_yaw=body_yaw, duration=1.6 if sim else 2.5)
-        local_opening = opening if speech and elevenlabs_voice is None else ()
-        with _prepare_opening(local_opening) as opening_clips:
-            output.opening_clips = opening_clips
+        if not sim:
+            mini.start_head_tracking(weight=FACE_TRACKING_WEIGHT)
+        try:
+            yield output
+        finally:
             if not sim:
-                mini.start_head_tracking(weight=FACE_TRACKING_WEIGHT)
-            try:
-                yield output
-            finally:
-                if not sim:
-                    try:
-                        mini.stop_head_tracking()
-                    except ConnectionError as error:
-                        print(f"Could not stop Reachy's head tracking. {error}", file=sys.stderr)
+                try:
+                    mini.stop_head_tracking()
+                except ConnectionError as error:
+                    print(f"Could not stop Reachy's head tracking. {error}", file=sys.stderr)
 
 
 def _daemon_status(host: str, port: int) -> dict:

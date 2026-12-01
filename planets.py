@@ -8,6 +8,9 @@ from bisect import bisect_right
 from dataclasses import dataclass
 from itertools import combinations
 
+from planet_readings import CARD_ROWS, round_readings
+
+
 TOPICS = ("atmosphere", "temperature", "density", "orbit")
 
 # The local catalog includes the four study properties, story and model for each world.
@@ -27,19 +30,7 @@ CATALOG = _load_catalog()
 
 
 def card_facts(name):
-    world = CATALOG[name]
-    days = world["earth_days"]
-    period = f"{days:,g} Earth days"
-    if world["kind"] == "Dwarf planet":
-        period = f"About {days / 365.25:.1f} Earth years" if days < 3652.5 else f"About {round(days / 365.25)} Earth years"
-    elif days >= 365:
-        period += f" (about {round(days / 365.25)} years)"
-    return {
-        "atmosphere": f"{world['atmosphere']} · {world['gases']}",
-        "temperature": world["temperature_description"] or f"{world['celsius']:,} °C",
-        "density": f"{world['density_qualifier']}{world['kg_m3']:,} kg/m³",
-        "orbit": period,
-    }
+    return dict(zip(TOPICS, CARD_ROWS[name], strict=True))
 
 
 @dataclass(frozen=True)
@@ -51,11 +42,18 @@ class PlanetPuzzle:
     names: dict[str, str]
     visiting: bool = False
 
+    @property
+    def readings(self):
+        order = tuple(sorted(self.names.values(), key=lambda name: CATALOG[name]["earth_days"]))
+        return round_readings(order, self.names[self.answer], self.visiting)
+
     def brief(self):
-        field = "arrival_story" if self.visiting else "story"
-        return CATALOG[self.names[self.answer]][field]
+        return self.readings[0].text
 
     def choice_clue(self, letter, disclose=False):
+        return self.choice_feedback(letter, disclose)[0]
+
+    def choice_feedback(self, letter, disclose=False):
         chosen = CATALOG[self.names[letter]]
         target = CATALOG[self.names[self.answer]]
         subject = f"{target['name']} on card {self.answer}" if disclose else "The world in my story"
@@ -63,32 +61,26 @@ class PlanetPuzzle:
         if self.candidates[letter]["temperature"] != self.target["temperature"] and all(
                 world["celsius"] is not None for world in (chosen, target)):
             warmer = target["celsius"] > chosen["celsius"]
-            return f"{chosen['name']} is {'cooler' if warmer else 'warmer'} than my world. {subject} has a {'higher' if warmer else 'lower'} temperature."
-        if self.candidates[letter]["orbit"] != self.target["orbit"]:
+            text = f"{chosen['name']} is {'cooler' if warmer else 'warmer'} than my world. {subject} has a {'higher' if warmer else 'lower'} temperature."
+            field = "celsius"
+        elif self.candidates[letter]["orbit"] != self.target["orbit"]:
             longer = target["earth_days"] > chosen["earth_days"]
-            return f"{chosen['name']} takes {'less' if longer else 'more'} time to circle the Sun. {subject} has a {'longer' if longer else 'shorter'} year."
-        denser = target["kg_m3"] > chosen["kg_m3"]
-        return f"A scoop of {chosen['name']} would weigh {'less' if denser else 'more'} than a scoop of my world. {subject} has a {'higher' if denser else 'lower'} average density."
+            text = f"{chosen['name']} takes {'less' if longer else 'more'} time to circle the Sun. {subject} has a {'longer' if longer else 'shorter'} year."
+            field = "earth_days"
+        else:
+            materials = card_facts(target["name"])["density"]
+            text = f"{subject} matches this density clue. {materials.rstrip('.')}."
+            return text, {name for name in self.names.values()
+                          if card_facts(name)["density"] == materials and (not disclose or name == target["name"])}
+        if disclose:
+            return text, {target["name"]}
+        direction = target[field] - chosen[field]
+        matches = {name for name in self.names.values() if CATALOG[name][field] is None
+                   or (CATALOG[name][field] - chosen[field]) * direction > 0}
+        return text, matches
 
     def hint(self, topic):
-        world = CATALOG[self.names[self.answer]]
-        if topic == "atmosphere":
-            return world["air_hint"]
-        if topic == "temperature":
-            if world["temperature_hint"]:
-                return world["temperature_hint"]
-            degrees = str(world["celsius"]).replace("-", "minus ")
-            if world["atmosphere"] == "Deep":
-                return f"Where the air pressure matches Earth’s at sea level, it’s about {degrees} degrees Celsius."
-            return f"The surface averages about {degrees} degrees Celsius."
-        if topic == "density":
-            qualifier = world["density_qualifier"].lower() or "about "
-            return (f"Picture a box a meter on each side. A typical boxful of this world’s material "
-                    f"weighs {qualifier}{world['kg_m3']:,} kilograms.")
-        if world["kind"] == "Dwarf planet":
-            period = card_facts(world["name"])["orbit"].removeprefix("About ")
-            return f"One trip around the Sun takes about {period} here."
-        return f"One trip around the Sun takes about {world['earth_days']:,g} Earth days here."
+        return next(reading.text for reading in self.readings[1] if reading.topic == topic)
 
 
 def _clues(planet):
@@ -124,8 +116,12 @@ def _draw(rng, trios, *, visiting=False):
     trio = rng.choice([trio for trio in trios if target in trio])
     names = dict(zip("ABC", rng.sample(trio, k=3)))
     answer = next(letter for letter, name in names.items() if name == target)
+    return planet_puzzle(names, answer, visiting=visiting)
+
+
+def planet_puzzle(names, answer, *, visiting=False):
     candidates = {letter: _clues(name) for letter, name in names.items()}
-    return PlanetPuzzle(candidates, candidates[answer].copy(), answer, "solar-system-story-v8", names, visiting)
+    return PlanetPuzzle(candidates, candidates[answer].copy(), answer, "solar-system-story-v10", names, visiting)
 
 
 def make_planets(seed=0):

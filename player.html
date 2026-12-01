@@ -59,6 +59,8 @@
           <button class="primary" id="start-button" type="button" hidden>Start flight</button>
           <button id="pause-button" type="button" hidden>Pause</button>
           <button id="restart" type="button" hidden>Start over</button>
+          <button id="effects" type="button" aria-label="Sound effects" aria-pressed="true" disabled>Sound effects</button>
+          <button id="music" type="button" aria-label="Background music" aria-pressed="true" disabled>Music</button>
         </div>
         <div class="camera" id="card-camera" hidden>
           <button id="camera-toggle" type="button" aria-controls="camera-feed" aria-expanded="false">Scan cards</button>
@@ -113,6 +115,8 @@
     const cameraContext = cameraCanvas.getContext('2d');
     const cameraFrameInterval = 1000 / 6;
     const pauseButton = document.querySelector('#pause-button');
+    const effectsButton = document.querySelector('#effects');
+    const musicButton = document.querySelector('#music');
     const phaseLabels = {
       ready: 'Ready to play',
       tutorial: 'Student round guide',
@@ -238,6 +242,8 @@
     }
 
     function updateControls() {
+      effectsButton.disabled = !connected || sending;
+      musicButton.disabled = !connected || sending || musicButton.dataset.available !== 'true';
       const canPlay = connected && phase === 'playing' && !sending;
       const startText = tutorial?.step === 3 ? 'Start round' : startLabels[phase];
       const paused = phase === 'pausing' || phase === 'paused';
@@ -311,9 +317,16 @@
       }
       if (request !== stateRequest) return;
       connected = true;
+      effectsButton.setAttribute('aria-pressed', String(state.effects_enabled));
+      setInterfaceText(effectsButton, state.effects_enabled ? 'Sound effects on' : 'Sound effects off');
+      musicButton.hidden = state.music_enabled == null;
+      musicButton.dataset.available = String(state.music_available);
+      musicButton.setAttribute('aria-pressed', String(state.music_available && state.music_enabled));
+      const musicLabel = state.music_enabled ? 'Music on' : 'Music off';
+      setInterfaceText(musicButton, state.music_available ? musicLabel : 'Music unavailable');
       if (state.phase === 'ready' && phase !== 'ready') document.querySelector('#crew-name').value = state.score.default_crew;
       phase = state.phase;
-      tutorial = state.tutorial;
+      tutorial = state.phase === 'tutorial' ? state.tutorial : null;
       document.querySelector('#crew-field').hidden = phase !== 'ready';
       const crewStatus = document.querySelector('#crew-status');
       setInterfaceText(document.getElementById('session-name'), 'Leaderboard session · ' + state.score.session);
@@ -353,6 +366,9 @@
 
     async function send(command) {
       if (sending) return false;
+      const startsRound = ['start', 'game 1', 'game 2'].includes(command.trim().toLowerCase());
+      const projector = startsRound ? openProjector() : null;
+      if (projector) projector.focus();
       sending = true;
       stateRequest += 1;
       focusOnTurn = true;
@@ -367,6 +383,10 @@
         const result = await response.json();
         if (!response.ok || !result.ok) throw new Error(result.error || 'Try sending that command again.');
         await readState();
+        if (startsRound && !projector) {
+          setInterfaceText(notice, 'Select Open projector to show the student window.');
+          notice.hidden = false;
+        }
         return true;
       } catch (error) {
         setInterfaceText(notice, error.message);
@@ -384,9 +404,30 @@
     pauseButton.addEventListener('click', () => {
       send(phase === 'pausing' || phase === 'paused' ? 'resume' : 'pause');
     });
+    effectsButton.addEventListener('click', () => {
+      send(effectsButton.getAttribute('aria-pressed') === 'true' ? 'effects off' : 'effects on');
+    });
+    musicButton.addEventListener('click', () => {
+      send(musicButton.getAttribute('aria-pressed') === 'true' ? 'music off' : 'music on');
+    });
+    let projectorWindow;
+    function openProjector() {
+      if (!projectorWindow || projectorWindow.closed) {
+        // Reattach after a controller reload without reloading the student display.
+        projectorWindow = window.open('', 'astrobot-projector', 'popup,width=1280,height=800');
+        if (projectorWindow) {
+          try {
+            if (projectorWindow.location.pathname !== '/projector') projectorWindow.location.replace('/projector');
+          } catch {
+            projectorWindow.location.href = '/projector';
+          }
+        }
+      }
+      return projectorWindow;
+    }
     document.querySelector('#open-projector').addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const projector = window.open('/projector', 'astrobot-projector', 'popup,width=1280,height=800');
+      const projector = openProjector();
       if (projector) { event.preventDefault(); projector.focus(); }
     });
     document.querySelector('#restart').addEventListener('click', () => send('restart'));

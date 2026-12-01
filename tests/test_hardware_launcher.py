@@ -65,7 +65,7 @@ class HardwareLauncherTests(unittest.TestCase):
                 with patch.object(astrobot_play, "open_reachy", return_value=nullcontext(output)) as connect, redirect_stdout(StringIO()):
                     astrobot_play.main(["--robot", *flags])
                 connect.assert_called_once_with(host=host, local=local, port=port, sim=False,
-                                                speech=True, elevenlabs=False, opening=astrobot_play.opening_dialogue())
+                                                speech=True)
                 server = server_type.return_value.__enter__.return_value
                 self.assertIs(server.session.output, output)
                 self.assertEqual(server.session.mode, "robot")
@@ -121,6 +121,22 @@ class HardwareLauncherTests(unittest.TestCase):
                 self.assertEqual(player.submit("A", from_card=True)[0], 200)
             finally:
                 player.close()
+
+    def test_effects_use_the_robot_audio_route_and_mute_preserves_gestures(self):
+        mini = Mock()
+        mini.get_present_antenna_joint_positions.return_value = [-0.1, 0.1]
+        output = ReachyOutput(mini, speech=False)
+        with patch("sound_effects.time.sleep"):
+            output.card_scanned()
+            output.feedback(False)
+            output.feedback(True)
+            output.effects_enabled = False
+            output.card_scanned()
+            output.feedback(True)
+        paths = [Path(item.args[0]) for item in mini.media.play_sound.call_args_list]
+        self.assertEqual([path.name for path in paths], ["scan.wav", "retry.wav", "correct.wav"])
+        self.assertTrue(all(path.is_file() for path in paths))
+        self.assertEqual(mini.goto_target.call_count, 6)
 
     def test_speech_continues_when_robot_motion_disconnects(self):
         mini = Mock()

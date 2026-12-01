@@ -1,0 +1,24 @@
+ASTROBOT for Mac
+
+Apple silicon (M-series), macOS 15 or later. Extract the whole ZIP in Finder.
+
+1. Start Reachy Mini Control and wake your robot with its camera and speaker enabled.
+   For Reachy Mini Lite, connect power and USB to the Mac. For Wireless, connect
+   the Mac to the robot's network and find the robot's address in Reachy Mini Control.
+2. Double-click Start ASTROBOT.command. On its first launch it installs the included
+   runtime in your Library. Setup and gameplay work offline. Allow local network
+   access if macOS asks. Keep Terminal open during the game.
+3. Press Return for USB, or enter the Wireless robot's address. Once the robot
+   connects, the controller opens in your browser. Choose Open projector, move the
+   student window onto the classroom display, and choose Start flight.
+
+Print ASTROBOT Five Cards.pdf at actual size. Students show A, B, C, Hint or
+Listen Again to the robot. Both rounds use the final fair-guess scoring.
+
+To stop the game, press Control-C in its Terminal window. Keep the extracted
+folder for subsequent launches. The scoreboard and trial logs are stored in
+~/Library/Application Support/ASTROBOT/trials.
+
+For a setup check before connecting the robot, run the launcher with --check
+from Terminal. If macOS asks you to review the downloaded launcher, follow
+the macOS Privacy & Security prompt for that file.

@@ -1,8 +1,32 @@
-# Mission ASTROBOT
+# Mission ASTROBOT · Final prototype
 
 ASTROBOT is a cooperative space-science game for teams of three or four. In round one, find the planet Astrobot is visiting. In round two, identify Astrobot’s home planet. Each flight deals six distinct worlds from a catalog of twelve.
 
+## Run the final build on a Mac
+
+Extract [ASTROBOT for Mac](release/ASTROBOT-Mac.zip) on an Apple silicon Mac with macOS 15 or later. Leave the extracted folder together. Wake the physical robot in Reachy Mini Control with media enabled, then double-click **Start ASTROBOT.command**. Press Return for Lite over USB or enter the Wireless robot’s address. The controller opens after the robot connects.
+
+The ZIP includes Python 3.12, the Reachy SDK, all 413 recorded lines, the planet models, and the printable cards. First launch installs the bundled dependencies offline in the user’s Library. The game opens the guided two-round flight with seed 5. A compatible guess earns a free distinguishing clue. The packaging script is [scripts/build_mac_release.py](scripts/build_mac_release.py).
+
 The [projector screenshots](ASTROBOT%20Child%20Screens.zip), [PC controller preview](artifacts/screenshots/facilitator.png), and [printable five-card deck](card-jpegs/ASTROBOT%20Five%20Cards.pdf) accompany this release.
+
+## Offline voice
+
+The robot, simulator, and spoken terminal game play the Eleven v4 WAV files in [assets/voice](assets/voice/). Each line is a complete take from Astrobot’s greeting voice, using the same “warm, calm, conversational” direction. A checkout that includes this folder can speak immediately without an API key or an internet connection. The Wireless robot still needs its local connection to the game computer.
+
+The [dialogue index](assets/voice/manifest.json) pairs each line with its recording. Both rounds have a story and a correct-answer celebration for every world. Each planet has four hints. Wrong-answer recordings cover guided clues and direct feedback for each reachable card order. Replays use the same story recording.
+
+To verify every game line and audio checksum offline, run `python generate_voice.py --check`. To change the voice or update dialogue, put `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` in the Git-ignored `astrobot-voice.toml` beside `astrobot.py` as quoted strings. Run `python generate_voice.py --plan` for a count, then `python generate_voice.py` to build the library. The builder reuses completed recordings in `.cache/voice/` if interrupted. Include the generated WAVs and manifest when sharing the game.
+
+## Game audio
+
+“Arcade Adventure” fades in when a flight starts and loops offline through the game computer’s speakers. It dips while Astrobot speaks, rises during discussion, and fades out on pause or at the end of a flight. In physical mode, Astrobot’s voice still comes from Reachy. The controller’s **Music** button or the launch option `--no-music` lets you mute the soundtrack independently of speech and effects.
+
+A correct planet gets a bright two-note pop. A wrong planet gets a quieter downward tap before Astrobot gives the clue. A short tick confirms a QR read, a sonar ping introduces each new hint, a radio sweep opens each round, and a final chime plays when the crew finds home. Listen to the [correct pop](assets/sfx/correct.wav), [retry cue](assets/sfx/retry.wav), or [homecoming chime](assets/sfx/complete.wav).
+
+The six ElevenLabs recordings play offline through Reachy's speaker in physical mode and through the game computer in simulator, terminal, and browser-only play. The PC controller's **Sound effects** button mutes upcoming cues independently of dialogue. Either launcher accepts `--no-sfx` to start muted. Run `python generate_sfx.py` to generate missing effects using the same local ElevenLabs configuration.
+
+The design pairs short, distinct sounds with visible game events. Frequent actions get the quietest cues, and each clue waits for its cue to finish before the voice begins. [Apple's Designing Sound session](https://developer.apple.com/videos/play/wwdc2017/803/) · [Xbox audio accessibility guidelines](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/105)
 
 ## Play both missions on a physical Reachy Mini
 
@@ -29,19 +53,19 @@ Open the [PC controller](http://127.0.0.1:8765/controller) and choose **Open pro
 
 On launch, Reachy lifts its head to face forward. While the physical game is open, its onboard camera detects a face in view and the robot turns its head toward it while gesturing. The game does not save camera frames. Seat the players in front of Reachy and keep the camera clear.
 
-Before each round, the player shows a three-step guide. A bar fills over seven seconds on each slide. The guide advances automatically, then Astrobot begins the story. **Back** and **Next** open a slide with a fresh timer. **Start round** begins the story early. Refreshing follows the same timer, and tutorial time is free.
+**Start flight** opens the student projector or brings its existing window forward. The first guide appears while Astrobot says hello. Round two shows its guide in the same window as soon as the first round’s answer feedback finishes. Astrobot reads each of the three instructions aloud. The slide advances when its recording ends. Pausing finishes the current line, and resuming repeats that slide. Text-only mode leaves each caption on screen until the operator selects **Next** or **Start round**. Guide time is excluded from scoring.
 
 Compare each world’s atmosphere, temperature, density, and orbit with what happens in the story. Students show the corresponding QR card. The operator can also select A, B, or C on the PC controller. The selected planet pops up in green for a match or dark blue with a clue for another try. **Hint** reveals one property at a time. **Listen Again** replays the current round’s opening. A correct choice earns points and advances the flight. Each round has its own four hints.
 
 The game reads the [SQLite catalog](assets/planets/catalog.sqlite3) and serves twelve original GLB models and matching stills locally. The [model builder](scripts/build_planet_models.py) generates the meshes, painted surfaces, and rings. Each card frames its world individually, so apparent sizes and spin speeds are illustrative. [Model gallery](artifacts/screenshots/planet-models.jpg) · [Viewer license](assets/viewer/LICENSE)
 
-The [catalog source](assets/planets/catalog.sql) contains the stories, hints, and facts. Giant-planet temperatures refer to the one-bar pressure level. Dwarf-planet cards distinguish measured values, estimates, and limits. For Haumea and Makemake the temperature clue describes which ices survive there. [JPL physical parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) · [NASA temperatures](https://science.nasa.gov/resource/solar-system-temperatures/) · [Ceres surface temperature](https://www.aanda.org/articles/aa/pdf/2020/01/aa36607-19.pdf) · [Eris](https://science.nasa.gov/dwarf-planets/eris/) · [Haumea occultation measurements](https://www.nature.com/articles/nature24051) · [Webb observations of Makemake](https://arxiv.org/abs/2509.06772)
+The [student card and clue text](planet_readings.py) supplies the stories, hints, and card facts. Students compare descriptions such as “Scorching days, icy nights” on Mercury and “Scorching, even at night” on Venus. All four giant planets share “Frigid upper clouds,” so students need another detail to tell them apart. The [catalog source](assets/planets/catalog.sql) supplies the measurements used to deal each round. [JPL physical parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) · [NASA temperatures](https://science.nasa.gov/resource/solar-system-temperatures/) · [Ceres surface temperature](https://www.aanda.org/articles/aa/pdf/2020/01/aa36607-19.pdf) · [Eris](https://science.nasa.gov/dwarf-planets/eris/) · [Haumea occultation measurements](https://www.nature.com/articles/nature24051) · [Webb observations of Makemake](https://arxiv.org/abs/2509.06772)
 
-The welcome screen shows Saturn and its rings. The planets turn automatically. Each opening story describes an experience on the planet. Exact measurements appear on the cards and in hints. The player respects the device’s reduced-motion setting.
+The welcome screen shows Saturn and its rings. Each story starts with a sentence that fits all three cards. Its next observation and the first two hints each fit at least two choices in that deal. Students can combine evidence to solve the round early. The third hint singles out one world. The cards describe density through familiar materials, and year lengths use Earth days or years. The **Did you know?** prompt explains how rock, metal, gas and ice affect density. The player respects the device’s reduced-motion setting.
 
 ### Teams, points, and the session leaderboard
 
-Enter a team nickname before starting, or leave it blank for a numbered crew. Each mission starts with **60 completion points**, plus up to **20 discovery points** and **20 pace points**. Each wrong planet choice reduces that round’s award by one point, down to zero. Students see the points they earned when they identify the planet. The discovery bonus is rounded from `20 / (1 + hints / 2)`. The pace bonus is rounded from `20 / (1 + decision seconds / 90)`. Only time while players can act counts. Replays are free, and the decision timer pauses while Astrobot speaks or the facilitator pauses the game. The robot and keyboard launchers use the same scoring rules.
+Enter a team nickname before starting, or leave it blank for a numbered crew. Each mission starts with **60 completion points**, plus up to **20 discovery points** and **20 pace points**. If a crew chooses another world that fits every clue heard so far, Astrobot acknowledges the choice and gives a free clue that distinguishes the two worlds. Only a choice the evidence already rules out costs one point. A round’s award can reach zero. Students see the points they earned when they identify the planet. The discovery bonus is rounded from `20 / (1 + hints / 2)`. The pace bonus is rounded from `20 / (1 + decision seconds / 90)`. Only time while players can act counts. Replays are free, and the decision timer pauses while Astrobot speaks or the facilitator pauses the game. The robot and keyboard launchers use the same scoring rules.
 
 At the finish, select **Next team**. The session board retains each flight, including points already earned on interrupted runs. Completed flights rank first, ties share their place, and the planet-only shortcut has its own standings. A full flight can earn **200 points**. A planet-only flight can earn **100**.
 
@@ -57,7 +81,7 @@ Print the [one-page Letter PDF](card-jpegs/ASTROBOT%20Five%20Cards.pdf) at actua
 .venv/bin/python astrobot.py --robot --local --camera robot --seed 11 --condition guided --team-id REHEARSAL
 ```
 
-In the terminal, enter a letter, `help`, or `replay`. Normal robot dialogue supports local speech and optional ElevenLabs speech.
+In the terminal, enter a letter, `help`, or `replay`.
 
 ## Play both missions on Windows
 
@@ -108,25 +132,6 @@ python astrobot.py --sim --camera webcam --log trial-01.jsonl
 For webcam input in the browser, open `/controller`, select **Scan cards**, and grant camera access.
 
 The simulator workflow uses a separate loopback port and verifies the daemon is a simulator before sending motion. [Reachy Mini simulator setup](https://huggingface.co/docs/reachy_mini/en/SDK/quickstart)
-
-### Try an ElevenLabs voice
-
-In ElevenLabs, preview your selected voice with the line “Can you find the planet I’m on?” In **My Voices**, open the voice’s three-dot menu and choose **Copy voice ID**. Create a Text to Speech API key, then enter it in the terminal that runs the game. In macOS zsh, the prompt below hides the key as you paste it.
-
-```zsh
-export ELEVENLABS_VOICE_ID='replace-with-your-voice-id'
-read -rs 'ELEVENLABS_API_KEY?ElevenLabs API key: '
-printf '\n'
-export ELEVENLABS_API_KEY
-```
-
-With the simulator running, start a new game process using the selected voice.
-
-```sh
-python astrobot_play.py --elevenlabs
-```
-
-Use `python astrobot.py --sim --elevenlabs` for terminal play, or add `--elevenlabs` to your existing robot command. Include `--sim-port` for the browser console or `--port` for `astrobot.py` if the simulator uses a custom port. The Python process sends Reachy’s dialogue to ElevenLabs and plays the result through the existing audio output. Hints use a slower speech rate. If the service fails, the game switches to local speech for the rest of that session. [ElevenLabs Text to Speech API](https://elevenlabs.io/docs/api-reference/text-to-speech/convert/)
 
 ## Game structure
 
