@@ -10,10 +10,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from game import Emotion, Speak, Reaction, Stage
-from planets import TOPICS, make_planet_rounds
+from planets import TOPICS, first_set, make_planet_rounds, set_rounds
 
 
-MATCHING_GUESS = "Your world fits the clues so far. Listen for one more detail."
+MATCHING_GUESS = "That card still fits. Let’s hear the next clue."
 
 
 class TrialLog:
@@ -49,16 +49,17 @@ def opening_dialogue(seed=0):
 class StudySession:
     """Adapter shared by terminal, browser, robot output, and scripted tests."""
 
-    def __init__(self, *, condition="guided", seed=0, record=None, clock=time.monotonic):
+    def __init__(self, *, condition="guided", seed=0, set_index=None, record=None, clock=time.monotonic):
         if condition not in ("guided", "direct"):
             raise ValueError("condition must be guided or direct")
         self.condition, self.seed, self.clock = condition, seed, clock
         self.record = record or (lambda event: None)
-        self.rounds = make_planet_rounds(seed)
+        self.set_index = first_set(seed) if set_index is None else set_index
+        self.rounds = set_rounds(self.set_index)
         self.mission = 1
         self.stage = Stage.WELCOME
         self.started_at = None
-        self.inspected = set()
+        self.inspected = []
         self.ended = False
 
     @property
@@ -102,18 +103,17 @@ class StudySession:
         self.inspected.clear()
         opening, hints = self.planet.readings
         self.possible_worlds = set(self.planet.names.values()) & opening.worlds
-        self.planet_hint_order = [hint.topic for hint in hints]
         self.planet_started_at = self.clock()
         self.planet_first_error = None
         self.planet_attempts = self.planet_exposures = self.planet_replays = 0
         self.planet_disclosed = False
         self._log(f"mission_{mission}_started", mission, puzzle=self.planet.version,
                   candidates=self.planet.candidates, target=self.planet.target,
-                  names=self.planet.names, followup_expected=False)
+                  names=self.planet.names, flight_set=self.set_index + 1, followup_expected=False)
         return [Speak(self.opening_story(), lead_effect="round")]
 
     def _reveal_hint(self, hint):
-        self.inspected.add(hint.topic)
+        self.inspected.append(hint.topic)
         self.possible_worlds.intersection_update(hint.worlds)
         return Speak(hint.text, lead_effect="hint")
 
@@ -121,7 +121,7 @@ class StudySession:
         if command == "help" or (command == "inspect" and len(answers) == 1 and answers[0] in TOPICS):
             if len(self.inspected) == len(TOPICS):
                 return [Speak("Those are all four hints. Which planet fits my story?")]
-            hint = next(h for h in self.planet.readings[1] if h.topic not in self.inspected)
+            hint = self.planet.readings[1][len(self.inspected)]
             self._log("help_requested", self.mission, topic=hint.topic)
             return [self._reveal_hint(hint)]
         if command == "replay":
@@ -133,7 +133,7 @@ class StudySession:
         letter = answers[0]
         world = self.planet.names[letter]
         if letter != self.planet.answer and world in self.possible_worlds:
-            hint = next(h for h in self.planet.readings[1] if world not in h.worlds and h.topic not in self.inspected)
+            hint = self.planet.readings[1][len(self.inspected)]
             self._log("compatible_guess", self.mission, letter=letter, world=world, free_hint=hint.topic)
             return [Speak(MATCHING_GUESS), self._reveal_hint(hint)]
         self.planet_attempts += 1
@@ -146,8 +146,12 @@ class StudySession:
             self.planet_exposures += 1
             self.planet_disclosed = self.condition == "direct"
             self._log("feedback", self.mission, disclosed=self.planet_disclosed)
-            text, matches = self.planet.choice_feedback(letter, disclose=self.planet_disclosed)
-            self.possible_worlds.intersection_update(matches)
+            if self.planet_disclosed:
+                name = self.planet.names[self.planet.answer]
+                text = f"My world is {name} on card {self.planet.answer}."
+                self.possible_worlds = {name}
+            else:
+                text = f"Check {world} against the clues you’ve heard. Try another card."
             return [Reaction(False), Speak(text)]
         recovery = None if self.planet_first_error is None else round(self.clock() - self.planet_first_error, 3)
         outcome = ("first_attempt_correct" if self.planet_first_error is None else

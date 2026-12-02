@@ -11,11 +11,11 @@
   "lines": [
     {
       "emotion": "neutral",
-      "text": "Hi, crew! I’m Astrobot. I can talk, but my radio receiver is broken, so I can’t hear you. Later, when I ask for your help, hold up a card so I can see its QR code.",
+      "text": "Crew, you have five minutes to get me out before my supplies run out! My radio is broken, but I can see your cards. Look for worlds that fit each clue. Show A, B, or C to guess. Show Hint for help or Listen Again to hear my story.",
       "category": "radio",
-      "file": "radio-a2107afdc807576cd6c1c402.wav",
-      "pcm_sha256": "a2107afdc807576cd6c1c40276013f76bb48be50d75078b47f76b559cba7551a",
-      "request_hash": "b4261c5a202fdda1eef6d431"
+      "file": "radio-70ad526628e1582ec99af7b6.wav",
+      "pcm_sha256": "70ad526628e1582ec99af7b6c738e47063bab9eb7e7855c6a086c6c8f4d0bb0e",
+      "request_hash": "5160d31c4dccc71765964f07"
     },
     {
       "emotion": "neutral",
@@ -27,67 +27,51 @@
     },
     {
       "emotion": "neutral",
-      "text": "Your world fits the clues so far. Listen for one more detail.",
+      "text": "A nearby medical ship intercepted our signals. Its crew evacuated me safely. Thanks for calling for help!",
+      "category": "rescue",
+      "file": "rescue-cc7a6dfdb1a191ad03e696e1.wav",
+      "pcm_sha256": "cc7a6dfdb1a191ad03e696e17078979b09b5d7af39ab15cf34f66024fbd24457",
+      "request_hash": "913431db5a8c96a1714197a9"
+    },
+    {
+      "emotion": "neutral",
+      "text": "That card still fits. Let’s hear the next clue.",
       "category": "prompt",
-      "file": "prompt-3084ec2c178ea13bdf1d4bbd.wav",
-      "pcm_sha256": "3084ec2c178ea13bdf1d4bbda49784e6a8703c6984bd147b445c7187c5af7f18",
-      "request_hash": "4c28f9334f0db17c723ba83e"
+      "file": "prompt-25790c0db8944b905c3b7860.wav",
+      "pcm_sha256": "25790c0db8944b905c3b7860915572323690d3aa9145cd51f68e0593c0adf822",
+      "request_hash": "a2b950059a0c174e829d15f5"
     },
     {
       "emotion": "neutral",
-      "text": "Hi, crew! I’m Astrobot. My radio receiver is broken, so later, when I ask for help, show me the QR code on your card. First, listen for clues about the world I’m visiting.",
+      "text": "Crew, you have five minutes to get me out before my supplies run out! My radio is broken, but I can see your cards.",
       "category": "guide",
-      "file": "guide-069c502b940c0cbe44795884.wav",
-      "pcm_sha256": "069c502b940c0cbe447958840541d005aa99a9fa68532f57f304c49229d57875",
-      "request_hash": "336fd2c1e65319d016b9dca6"
+      "file": "guide-96034f32fd6263b956e55768.wav",
+      "pcm_sha256": "96034f32fd6263b956e557688a52bf6804067188d087bd1a10c8a02f309e5c1d",
+      "request_hash": "68edaa292145e406054f7d4b"
     },
     {
       "emotion": "neutral",
-      "text": "You’ll see three world cards. If I tell you ice formed on my spacecraft, for example, which temperatures could explain it? Keep every world that fits.",
+      "text": "Look for worlds that fit each clue.",
       "category": "guide",
-      "file": "guide-0617018663e2dedc31f555af.wav",
-      "pcm_sha256": "0617018663e2dedc31f555af6e541252496ca99a83c3fa8bd85ff5800652cf1b",
-      "request_hash": "39e2ab2de4ee34df52128f5e"
+      "file": "guide-37209bb7c89e459ce3d852ad.wav",
+      "pcm_sha256": "37209bb7c89e459ce3d852ada724a75ef1b0d27783c2ceb0226b151777fb8106",
+      "request_hash": "f6bc1857d8a7e4d5c62dc87c"
     },
     {
       "emotion": "neutral",
-      "text": "Talk it over with your crew. When my story ends, show me A, B, or C. If you want another detail, use Hint. To hear the story again, use Listen Again.",
+      "text": "Show A, B, or C to guess. Show Hint for help or Listen Again to hear my story.",
       "category": "guide",
-      "file": "guide-034958944a446cc941781259.wav",
-      "pcm_sha256": "034958944a446cc9417812599b67a1d84580b983f1cb6c9fc240fefa2589583a",
-      "request_hash": "de3b4156dbf5897e42be1bf6"
+      "file": "guide-af35f64c6b42604ee13e09e0.wav",
+      "pcm_sha256": "af35f64c6b42604ee13e09e0e5a41b18d8f4ec2eff195b50084800b7dc049d81",
+      "request_hash": "016247519801ab2864f32c67"
     },
     {
       "emotion": "neutral",
-      "text": "Your next mission is to find my home world. You’ll get three new cards and a story about a place I know by heart.",
-      "category": "guide",
-      "file": "guide-b034525ae704821c0282ef36.wav",
-      "pcm_sha256": "b034525ae704821c0282ef36533689c7ce1b397d750c451283f48856ec00007a",
-      "request_hash": "909ba87ae316145184802117"
-    },
-    {
-      "emotion": "neutral",
-      "text": "This time, try matching two details from my story to the same card. A world might have the right temperature, but does it also have the right kind of air?",
-      "category": "guide",
-      "file": "guide-09f6d4b4104547ba65fb54bf.wav",
-      "pcm_sha256": "09f6d4b4104547ba65fb54bfa547c08f8ae8ebadeb48b95bc5de96ddf0177c4a",
-      "request_hash": "f5e1d0f608d73e1f309f6ece"
-    },
-    {
-      "emotion": "neutral",
-      "text": "When I finish, choose together and show me the letter for my home world. You can still ask for a hint or play my story again before you decide.",
-      "category": "guide",
-      "file": "guide-c9923e66ee605026354928a7.wav",
-      "pcm_sha256": "c9923e66ee605026354928a78fdf61ade8e69d5637373316fb45d91380f6fa51",
-      "request_hash": "bba1a29b4eebb691c0b5ac84"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Here’s a moment from my trip. My scan shows layers of rock around a metal core.",
+      "text": "Crew, my map went dark just as I reached this world. Where am I?",
       "category": "story",
-      "file": "story-269f13052ade8e21fbf193fd.wav",
-      "pcm_sha256": "269f13052ade8e21fbf193fd2b32098206c020e816fc87e52e2e4b4470153b2e",
-      "request_hash": "0cc911b082f093b3616490cd"
+      "file": "story-acbcffa0dbf72b18fc3eb76a.wav",
+      "pcm_sha256": "acbcffa0dbf72b18fc3eb76a57e0b2fc51e2bf9f11b842fcdd861f650926935d",
+      "request_hash": "43bd7291cf11ba1bb64bf988"
     },
     {
       "emotion": "neutral",
@@ -99,35 +83,35 @@
     },
     {
       "emotion": "neutral",
-      "text": "I packed landing engines because a parachute alone can’t slow my spacecraft enough in air this thin.",
+      "text": "My scanner found ice on or under the ground.",
       "category": "hint",
-      "file": "hint-ffe2307417b823eac41e4c2c.wav",
-      "pcm_sha256": "ffe2307417b823eac41e4c2c39713e54bdf84114b0b8cee14bf73ea76350933e",
-      "request_hash": "7eceddcd0abb8a03de2463ef"
+      "file": "hint-c358f1bd1a9fde2ab462ad72.wav",
+      "pcm_sha256": "c358f1bd1a9fde2ab462ad7236495461a8b6b647970776023f18ca841033e382",
+      "request_hash": "48f6b6d4e42a290e7cb43696"
     },
     {
       "emotion": "neutral",
-      "text": "Five Earth years gave me enough time to follow this world all the way around the Sun.",
+      "text": "On Earth, I’d have a birthday before this world finished one lap around the Sun.",
       "category": "hint",
-      "file": "hint-b9791eb2dff77f47fa372a3b.wav",
-      "pcm_sha256": "b9791eb2dff77f47fa372a3b3bd3f306440585be18b6574162e417becd7efdad",
-      "request_hash": "7f908ede58d46894ad89e74f"
+      "file": "hint-a0756cf739d8f71a267298b8.wav",
+      "pcm_sha256": "a0756cf739d8f71a267298b88cf5b008425d60ea1cec48a8faa377a710e09d9b",
+      "request_hash": "2f026ce0aeb2b69dace60138"
     },
     {
       "emotion": "neutral",
-      "text": "My scan shows a huge iron core beneath the rocky surface.",
+      "text": "From my ship, this world looks like a spinning egg.",
       "category": "hint",
-      "file": "hint-299341690a2eda2f8bc1288a.wav",
-      "pcm_sha256": "299341690a2eda2f8bc1288a671f5eb7ae6a590c0701dc61920517e6193b373c",
-      "request_hash": "1a2b66dc42f122451db21b61"
+      "file": "hint-c0084e07f686ded7074fad0f.wav",
+      "pcm_sha256": "c0084e07f686ded7074fad0f57a12e02b667300fd348ce89471b9371ea3f6089",
+      "request_hash": "f98a19b2518295fa0ff4c15b"
     },
     {
       "emotion": "neutral",
-      "text": "The same landing pad can bake in the sunshine and turn icy after dark.",
+      "text": "One lap around the Sun here takes about 285 Earth years.",
       "category": "hint",
-      "file": "hint-ea6498d46657ef6ab3d88b9a.wav",
-      "pcm_sha256": "ea6498d46657ef6ab3d88b9aef022f7994a2454447fa31892da844a217edad73",
-      "request_hash": "e52528d1e8f20f35be16b4ad"
+      "file": "hint-67709d426dc29b227c05b312.wav",
+      "pcm_sha256": "67709d426dc29b227c05b312dbcb3aca54ec193767ab54b305e653414d9ab27f",
+      "request_hash": "a4569fd4e94d5aadd72ee8ac"
     },
     {
       "emotion": "neutral",
@@ -139,811 +123,19 @@
     },
     {
       "emotion": "neutral",
-      "text": "Mars is cooler than my world. The world in my story has a higher temperature.",
+      "text": "Check Ceres against the clues you’ve heard. Try another card.",
       "category": "wrong-guided",
-      "file": "wrong-guided-deba0bd4ed4583d564de5e13.wav",
-      "pcm_sha256": "deba0bd4ed4583d564de5e138ae46230ab4538c1a98b16af50ca34fe411bf46f",
-      "request_hash": "9714312022f497df9b9dfd39"
+      "file": "wrong-guided-5a6079716b3fb834d233da46.wav",
+      "pcm_sha256": "5a6079716b3fb834d233da4698400e4d720f50ebccd5d42c35e6a5cf3d00d85c",
+      "request_hash": "c59e39b89c5b18eda4fe91a4"
     },
     {
       "emotion": "neutral",
-      "text": "Jupiter is cooler than my world. The world in my story has a higher temperature.",
+      "text": "Check Mercury against the clues you’ve heard. Try another card.",
       "category": "wrong-guided",
-      "file": "wrong-guided-f7982c4a2640f4dd52ac4e43.wav",
-      "pcm_sha256": "f7982c4a2640f4dd52ac4e43393d3a3e40cafa443e461eaca19f465e7c4da110",
-      "request_hash": "d3eccdb04475c9da0828929b"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "You found me on Mercury, crew!",
-      "category": "correct",
-      "file": "correct-517060d062ae094201466d60.wav",
-      "pcm_sha256": "517060d062ae094201466d606191b5194675aa448767d9462dde423873db7626",
-      "request_hash": "f081156c662ee8fc93efddbf"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars is cooler than my world. Mercury on card A has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-6aa75e42c5b21e367a30ef9d.wav",
-      "pcm_sha256": "6aa75e42c5b21e367a30ef9d708bf2ce9954e8fcfb491b396677b4ba5cd8b477",
-      "request_hash": "5a9bfc1bdd1d59af2df1673c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter is cooler than my world. Mercury on card A has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-0120c0f766859c3d3d6d59ce.wav",
-      "pcm_sha256": "0120c0f766859c3d3d6d59ce1d2fe24f5ef232eb9088e7ff44bc910d31a33716",
-      "request_hash": "d58950be32a49cb143cd92fa"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Let me tell you what it’s like back home. My scan shows layers of rock around a metal core.",
-      "category": "story",
-      "file": "story-780661d0545bf3a2ab547a7d.wav",
-      "pcm_sha256": "780661d0545bf3a2ab547a7db9e075e4100d80d09dbdbdc3e3e7897f2b56fa63",
-      "request_hash": "15ab51f2ce02ff6a45fbc82e"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "Congratulations, crew! You found my home planet, Mercury!",
-      "category": "correct",
-      "file": "correct-b930e92be8f4a152dd0cfcd8.wav",
-      "pcm_sha256": "b930e92be8f4a152dd0cfcd81d2dac303a02fa3e20fa7c33aa04ead8c311f587",
-      "request_hash": "3b03151d5840ee2be7714774"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Here’s a moment from my trip. My flight log shows that this world takes less than five Earth years to go around the Sun.",
-      "category": "story",
-      "file": "story-779c8b5a0bc04c7ea9c7e420.wav",
-      "pcm_sha256": "779c8b5a0bc04c7ea9c7e4202cebd809b0bf5e2d848e8e64f8e9e3b433a022cd",
-      "request_hash": "21c76b045dd1399bb0851a4d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Beneath my lander, this world is made mostly of rock and metal.",
-      "category": "hint",
-      "file": "hint-55594d107bf7119040d57459.wav",
-      "pcm_sha256": "55594d107bf7119040d57459c50db6c62943c9821bedff2b20ecfa7fcdb31c3b",
-      "request_hash": "0ec477bfb346c82c8d18c4f9"
-    },
-    {
-      "emotion": "neutral",
-      "text": "The usual cold here would freeze the water in my sample box. I packed a heater to keep it liquid.",
-      "category": "hint",
-      "file": "hint-a61e2aeba1f0d7bdee9b92f8.wav",
-      "pcm_sha256": "a61e2aeba1f0d7bdee9b92f875d07fab47f070e148533ceb592c4c4b12ad6c78",
-      "request_hash": "3991c292bf17b36a08f9ee1f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "A gust sent dust skittering past my wheels, but the air was so thin my landing parachute needed help from rockets.",
-      "category": "hint",
-      "file": "hint-9c1f02ea3a31205c66c5e6b9.wav",
-      "pcm_sha256": "9c1f02ea3a31205c66c5e6b9b83fb51b215381bea9c3520e947ab7f53f7b45d1",
-      "request_hash": "3d4ddae5afb45b4a0e487391"
-    },
-    {
-      "emotion": "neutral",
-      "text": "A baby born on Earth could be learning to walk by the time this world finished one orbit, almost two Earth years later.",
-      "category": "hint",
-      "file": "hint-d183dedb6c0d1e8e84f0ecda.wav",
-      "pcm_sha256": "d183dedb6c0d1e8e84f0ecda2133c1de00b8bde58c2784e4dd5ce6184adbe29b",
-      "request_hash": "58172d3b60c3d98cbe58a080"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. The world in my story has a lower temperature.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-71ce9961652da6b2a0120346.wav",
-      "pcm_sha256": "71ce9961652da6b2a0120346539749d1460ee57159e1bdf4ca7f0a97ffa168b6",
-      "request_hash": "53843f7b3390931b6fee6004"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes more time to circle the Sun. The world in my story has a shorter year.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-9625e00b383ac4f6ce7c47fe.wav",
-      "pcm_sha256": "9625e00b383ac4f6ce7c47fe1f4f5df538919d2fc953bc0166a7ca89af96daf3",
-      "request_hash": "5a5d0cea4d18ac7414392415"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "You found me on Mars, crew!",
-      "category": "correct",
-      "file": "correct-2384b1c279c97bf371a391d4.wav",
-      "pcm_sha256": "2384b1c279c97bf371a391d4ce333a4a784b3f2ed3a15354a6a38e52aaea18fd",
-      "request_hash": "d6ee0f9c0fa9373f229de073"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Mars on card B has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-d94b29331410984075344a81.wav",
-      "pcm_sha256": "d94b29331410984075344a8104a449c18ce2e5c0ef624fe7f1fcc6239c1f8414",
-      "request_hash": "51aef77926fd7e5d872bb52e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes more time to circle the Sun. Mars on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-dfd2e306373f89d5ae4c6379.wav",
-      "pcm_sha256": "dfd2e306373f89d5ae4c637964e46903d580f5c29bcdb208506de31756367227",
-      "request_hash": "96dd42b950c035d65e56e8fc"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Let me tell you what it’s like back home. My flight log shows that this world takes less than five Earth years to go around the Sun.",
-      "category": "story",
-      "file": "story-f32eaabf93ffdb94dc350154.wav",
-      "pcm_sha256": "f32eaabf93ffdb94dc350154adfd90f52a7c7eddad136791608b9c6f91508f53",
-      "request_hash": "a64ed25b3351a3db52aecb72"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "Congratulations, crew! You found my home planet, Mars!",
-      "category": "correct",
-      "file": "correct-e9d00cc52133c38c85687201.wav",
-      "pcm_sha256": "e9d00cc52133c38c85687201cb3f5ff38002c5317e8435ae2731880785dd7210",
-      "request_hash": "2defb075c01f5495ef391c5e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Here’s a moment from my trip. Ice crept across my sealed water bottle while the wind swung it from its strap.",
-      "category": "story",
-      "file": "story-b8cd8c34d6b1df0db72f2b77.wav",
-      "pcm_sha256": "b8cd8c34d6b1df0db72f2b776ac2da7a7fe500292059c60dbcb6f59fb3e62128",
-      "request_hash": "f846008ed5799ad43a4831d1"
-    },
-    {
-      "emotion": "neutral",
-      "text": "I could spend an entire Earth year here and still be partway through my first trip around the Sun.",
-      "category": "hint",
-      "file": "hint-480902b6bbf0a3ae5a9333ad.wav",
-      "pcm_sha256": "480902b6bbf0a3ae5a9333ad332fb336fdecf2eea472ef20c5550f60b6d18548",
-      "request_hash": "a148ebe74ff37ae527d69816"
-    },
-    {
-      "emotion": "neutral",
-      "text": "I tried to fit one spinning storm into my camera frame. The storm alone was wide enough to fit Earth inside.",
-      "category": "hint",
-      "file": "hint-10160e7f36e03428cf0501a9.wav",
-      "pcm_sha256": "10160e7f36e03428cf0501a9ac52f6161f4b5cc54bffbebf6cbf2fbdb87b1ba6",
-      "request_hash": "342f33890db7432112aa1500"
-    },
-    {
-      "emotion": "neutral",
-      "text": "This enormous world is mostly hydrogen and helium, the two lightest elements.",
-      "category": "hint",
-      "file": "hint-4a76d2b8a04a80284838fdc7.wav",
-      "pcm_sha256": "4a76d2b8a04a80284838fdc7e2507c790203c9b434001d8beb3ad9fd09bb5370",
-      "request_hash": "e3ad0e31536e220c06e47073"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. The world in my story has a longer year.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-3eb72ee09f1d87ccfce0f6f6.wav",
-      "pcm_sha256": "3eb72ee09f1d87ccfce0f6f68a8ee69a5012e466672f91b659486af9405238c3",
-      "request_hash": "4f9afea0af742c84d8093ebf"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "You found me on Jupiter, crew!",
-      "category": "correct",
-      "file": "correct-68b0cca80ec61ddd35e575be.wav",
-      "pcm_sha256": "68b0cca80ec61ddd35e575be10b7d74c554cc10ace65072a8808394afcef43b4",
-      "request_hash": "da91ef29a24e73af4913bdb0"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Jupiter on card C has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-55861554e128427a2ae34033.wav",
-      "pcm_sha256": "55861554e128427a2ae34033c23fce1768a8aada1d8c696ec615b44ad6b20f4f",
-      "request_hash": "7190feef57f28c251433ae51"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Jupiter on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-2d9e3f31a919bdc20b1743fe.wav",
-      "pcm_sha256": "2d9e3f31a919bdc20b1743fee7afacdd191ba6fa3aba41282a76f876ea4b1a66",
-      "request_hash": "304b9b0271c538e04fe23544"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Let me tell you what it’s like back home. Ice crept across my sealed water bottle while the wind swung it from its strap.",
-      "category": "story",
-      "file": "story-93f99f7b69c4011800ef2ab3.wav",
-      "pcm_sha256": "93f99f7b69c4011800ef2ab3b9180629af7f05685343c24c6cf60d7e6da75a3a",
-      "request_hash": "1d6812edfc17b139f8a2c6f2"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "Congratulations, crew! You found my home planet, Jupiter!",
-      "category": "correct",
-      "file": "correct-286980ea5942a53658c6d002.wav",
-      "pcm_sha256": "286980ea5942a53658c6d0024edf5debd41fb932b4fc36fbf6c8697a0bfc5cbe",
-      "request_hash": "e1608ba4c43f84bcabf076d1"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Jupiter on card B has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-c715ccbe44fb3b18bea5b1e2.wav",
-      "pcm_sha256": "c715ccbe44fb3b18bea5b1e2681ed2b8bd2278e99697b6c47b6eca3af9f4a4b1",
-      "request_hash": "57f9c7eaa60274224fea6943"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Jupiter on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-2c83e8f3498f65a47f424ada.wav",
-      "pcm_sha256": "2c83e8f3498f65a47f424ada506c327a85efcfb97590a522d74863947de8807b",
-      "request_hash": "679f6d9f6d1e0b0df6e9d97d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Mars on card C has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-ea2fff0f74d2d50487b8be66.wav",
-      "pcm_sha256": "ea2fff0f74d2d50487b8be66d26d040e4b835d9946074e5aa1de630cb9b2fc94",
-      "request_hash": "dc20c205bc2c9d1949200f78"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes more time to circle the Sun. Mars on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-31d6c952bc4904ba06db46c1.wav",
-      "pcm_sha256": "31d6c952bc4904ba06db46c18face958b7bafc004c4d9fc8f4ed6a2b88b2708d",
-      "request_hash": "8c3416dc5b7a6f0c42b608fe"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Mars on card A has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-87738b70fa9a66e1073e6921.wav",
-      "pcm_sha256": "87738b70fa9a66e1073e69210b667774f53fc5bf81874d8b5ebc7306f9ef1f43",
-      "request_hash": "e8afe51f1db15465cffd6b69"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes more time to circle the Sun. Mars on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-1329194d1ee1d9e8d912de2e.wav",
-      "pcm_sha256": "1329194d1ee1d9e8d912de2ea46beaf5bcdabcbad5d2d7d5781138d2b3014d07",
-      "request_hash": "5f1dd8f47eb8ae8e61d1153f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars is cooler than my world. Mercury on card B has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-72ea7d4645d0a25825c4f6ff.wav",
-      "pcm_sha256": "72ea7d4645d0a25825c4f6ffd48aa7ce69533afa5d50d7f361aaab797942e857",
-      "request_hash": "bba4ce5a029fc73798cf6a36"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter is cooler than my world. Mercury on card B has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-dced02c1d76032f9b1e04934.wav",
-      "pcm_sha256": "dced02c1d76032f9b1e0493472058164581971507c831e62e8ab99bb38c163cc",
-      "request_hash": "18f0043fae9fcf03eab987cd"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars is cooler than my world. Mercury on card C has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-c829f628eda343f46a8be4f1.wav",
-      "pcm_sha256": "c829f628eda343f46a8be4f11982d651d7f7e04f906d1b8aacc38af3d75cba76",
-      "request_hash": "fa17aae2b3e5bf7511a4b1b9"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter is cooler than my world. Mercury on card C has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-47b8943f9b916441233e6e5a.wav",
-      "pcm_sha256": "47b8943f9b916441233e6e5a7e8046baa7e446cbf969e27d9ea977dfcd04addc",
-      "request_hash": "0089bcacc2b3c8c08be8725a"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Jupiter on card A has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-cb66ba1ca7838bab98d6c2a1.wav",
-      "pcm_sha256": "cb66ba1ca7838bab98d6c2a1ad85f63d4ca38b8422d5c1b35609f45315eb0254",
-      "request_hash": "0bcea16ebe34b8e1a98c9e11"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Jupiter on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-63c8e2c8a5ed62a55b02450e.wav",
-      "pcm_sha256": "63c8e2c8a5ed62a55b02450e798628004c4502103332de5535e1289bd930386f",
-      "request_hash": "d2ec5811ac9ba840877f7cf6"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn is cooler than my world. The world in my story has a higher temperature.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-d8dca4d8e690cd1eb387cfac.wav",
-      "pcm_sha256": "d8dca4d8e690cd1eb387cfac8ee538f389313d45c851e42fb2936fe23fe60351",
-      "request_hash": "bb35902b7e9ca4c9358c5ee1"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn is cooler than my world. Mercury on card A has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-99d6836ca0515cf2eaf38daa.wav",
-      "pcm_sha256": "99d6836ca0515cf2eaf38daaa7cb885ed7eca4bc9cdf2dfed5300ddaef4485d4",
-      "request_hash": "6c82446cc4d9138d54a847a5"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes more time to circle the Sun. The world in my story has a shorter year.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-2a69170e18b9aa8bc5c90c48.wav",
-      "pcm_sha256": "2a69170e18b9aa8bc5c90c485720f9b691086c9f235bdac930f4917e578bf6fb",
-      "request_hash": "f89cc49b03d307af64e9edfa"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes more time to circle the Sun. Mars on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-c7421ed971901dad2ef6df1f.wav",
-      "pcm_sha256": "c7421ed971901dad2ef6df1f4d07e135a91ca87b0794670cefb628cc2bbdbebf",
-      "request_hash": "b405b45cca5b23598aa023dc"
-    },
-    {
-      "emotion": "neutral",
-      "text": "My instruments show that this planet is mostly hydrogen and helium. Its average density is lower than water’s.",
-      "category": "hint",
-      "file": "hint-dc50514e7227b278c55e6df3.wav",
-      "pcm_sha256": "dc50514e7227b278c55e6df3f151851b0c3b4baca021d7e872af49329f3787a5",
-      "request_hash": "78826c7d5189459a72bcafe5"
-    },
-    {
-      "emotion": "neutral",
-      "text": "I could descend through layer after layer of clouds here without finding a solid place to park.",
-      "category": "hint",
-      "file": "hint-d2cf0dd7a6881e95bf1b33ce.wav",
-      "pcm_sha256": "d2cf0dd7a6881e95bf1b33ce87bb3b2ac1aa31274491c0a8cfd671191dcd5b5a",
-      "request_hash": "1e105fb4aa79a7fcf0abca2e"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "You found me on Saturn, crew!",
-      "category": "correct",
-      "file": "correct-0d2d8b5e2790965a11c27ac6.wav",
-      "pcm_sha256": "0d2d8b5e2790965a11c27ac6b8e191084bc1efb84ac29e6586718858a2e2a112",
-      "request_hash": "64cfc392e2978118b057faf0"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Saturn on card C has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-b3f941b7c88127bbe482ec1e.wav",
-      "pcm_sha256": "b3f941b7c88127bbe482ec1e88c524a4a804981ea7236e93ad5f88f954f034e1",
-      "request_hash": "41e17df0c079a60734abb69b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Saturn on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-04b98728a79198b52aa4d6a3.wav",
-      "pcm_sha256": "04b98728a79198b52aa4d6a3483f434804489a3678405e49b8e93ce6ac63817f",
-      "request_hash": "da5f42009f752eaf8176c441"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "Congratulations, crew! You found my home planet, Saturn!",
-      "category": "correct",
-      "file": "correct-85cf682fa9ff5b7957a3b890.wav",
-      "pcm_sha256": "85cf682fa9ff5b7957a3b890941f0ae07d0640112491c3474bb77230daa81bf1",
-      "request_hash": "9fc1a9d34482ced5b8e3249e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Saturn on card B has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-3ee4621358599f1d16385b68.wav",
-      "pcm_sha256": "3ee4621358599f1d16385b68df4df61611215720178225947bbcfae75857c568",
-      "request_hash": "9c6cad4f792b5004266f1345"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Saturn on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-17848ed0d95c0c5d7fe6a8ef.wav",
-      "pcm_sha256": "17848ed0d95c0c5d7fe6a8ef63a0f704bfd70edee650daeee945320791074f30",
-      "request_hash": "4fbf30bee36cb08d7ebc066d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes more time to circle the Sun. Mars on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-b31aa895e605174ef5367a97.wav",
-      "pcm_sha256": "b31aa895e605174ef5367a9717ddd444fc1b76c4cf3b114a68c4b59bd225474c",
-      "request_hash": "7944bb17912632865850a03c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes more time to circle the Sun. Mars on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-360a643c3e604fbccec08fe4.wav",
-      "pcm_sha256": "360a643c3e604fbccec08fe4c0b9a675f293231ee8b997bb630456d827d0a30a",
-      "request_hash": "ff1b1005ac6dbb9c990863a6"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn is cooler than my world. Mercury on card B has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-c92be97b274dfe735dcb484a.wav",
-      "pcm_sha256": "c92be97b274dfe735dcb484a662a62e3371b534ec9290914a109aa5f9c5406de",
-      "request_hash": "ed8f3970cc66f454e31e412e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn is cooler than my world. Mercury on card C has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-cbebff45a24f047a0b3e7625.wav",
-      "pcm_sha256": "cbebff45a24f047a0b3e762540d4e2e3f97c43bc427d62f5b53b4006fbfb352b",
-      "request_hash": "2153d8fd6921981f9518f422"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Saturn on card A has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-868d653fffbc96da60ada154.wav",
-      "pcm_sha256": "868d653fffbc96da60ada154e4c13b4495bc23c7efbefa9fb594215eb3bd0659",
-      "request_hash": "0954201d95b391c8d12b326d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Saturn on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-8cf64ee00b894e342b8631f3.wav",
-      "pcm_sha256": "8cf64ee00b894e342b8631f3b0b8ad1c1255daf4727719b23ad317d46dfa8de9",
-      "request_hash": "1f3e63395ff074fc34b6dc24"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus is cooler than my world. The world in my story has a higher temperature.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-9cd70a6454a5144dae466f26.wav",
-      "pcm_sha256": "9cd70a6454a5144dae466f26a2c267f378633be74fb0d4411da7f716b10bcc30",
-      "request_hash": "ad08f359dfe6ad3c3d365e3d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus is cooler than my world. Mercury on card A has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-0824e5bb5c15bf3f4b3a44c6.wav",
-      "pcm_sha256": "0824e5bb5c15bf3f4b3a44c66a4ca28d2240a3682202bfe99a943de2e420a5d2",
-      "request_hash": "f2f8d7afebc091cf584b8007"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes more time to circle the Sun. The world in my story has a shorter year.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-8576e55f96f411e6eff497cd.wav",
-      "pcm_sha256": "8576e55f96f411e6eff497cddcfab1b5164ee789f788d0aad81afb5e3c84e1da",
-      "request_hash": "0a3bfd4b932075197962a0e8"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes more time to circle the Sun. Mars on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-05bb5eb46628133d6ca3062e.wav",
-      "pcm_sha256": "05bb5eb46628133d6ca3062edf0f27f68676400fde719f1e6f45e0b1f7af6c13",
-      "request_hash": "202925ca684c3cfe72a3dd1f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "I reached Earth’s sea-level air pressure while I was still descending, and the pressure kept climbing.",
-      "category": "hint",
-      "file": "hint-808fc4da17014a17eaccbcad.wav",
-      "pcm_sha256": "808fc4da17014a17eaccbcad07841b3a43ee141a36585b1702c145a5ae58c3e0",
-      "request_hash": "22e0acddbbcc14a5dabd0bd4"
-    },
-    {
-      "emotion": "neutral",
-      "text": "My scan reaches through an ice-rich interior to a rocky core.",
-      "category": "hint",
-      "file": "hint-0af6aec72947e61d16ed8649.wav",
-      "pcm_sha256": "0af6aec72947e61d16ed8649a95323a94419148c356264c82c34a9918b802300",
-      "request_hash": "0c6f772b38177698c9a858c2"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "You found me on Uranus, crew!",
-      "category": "correct",
-      "file": "correct-c86ee93f508abed01e2cabe0.wav",
-      "pcm_sha256": "c86ee93f508abed01e2cabe0b3b0c1892a226b561caa922e27ed0db9a977782a",
-      "request_hash": "115e3935cec3d7b362dfd880"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Uranus on card C has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-d2366f78d4dec3119cf3f208.wav",
-      "pcm_sha256": "d2366f78d4dec3119cf3f208d840269f0c1b68078d6be27996412bd46d73ed48",
-      "request_hash": "2f89cbfc39f7306b16d0a710"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Uranus on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-8e85d4fb290a897c64d18a9c.wav",
-      "pcm_sha256": "8e85d4fb290a897c64d18a9ce431191b24d01ebc25ef2c519894ba8f3b5bf43d",
-      "request_hash": "5c7651dcfac71e792b0a8668"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "Congratulations, crew! You found my home planet, Uranus!",
-      "category": "correct",
-      "file": "correct-052822088a58eac438515ae3.wav",
-      "pcm_sha256": "052822088a58eac438515ae3bc1904b88325da906a7c541afdc79081eebe2d76",
-      "request_hash": "4815edeb943c62af57e6e21b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Uranus on card B has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-1a3f3bfc41a07d9702155a05.wav",
-      "pcm_sha256": "1a3f3bfc41a07d9702155a05de7acfb44b0ad2a5af7f31f5518907d5df56803c",
-      "request_hash": "6585bbec029894553910943b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Uranus on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-da05960123918edb5010acd2.wav",
-      "pcm_sha256": "da05960123918edb5010acd29eea1b1d625491704a62711b1f53445a8559a329",
-      "request_hash": "9384f762f5c20174b576d644"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes more time to circle the Sun. Mars on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-fa495dab41836cd123286a02.wav",
-      "pcm_sha256": "fa495dab41836cd123286a02542c307c5a7a32d227b2629fba4102265536d7d0",
-      "request_hash": "070cc9c91b37cdd674527eed"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes more time to circle the Sun. Mars on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-cf586fc1a814acfe1993be6c.wav",
-      "pcm_sha256": "cf586fc1a814acfe1993be6c284553625f53bc05fa2afdf8f3a9d093acf27b1d",
-      "request_hash": "01e702e773b52ed64a6f21c4"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus is cooler than my world. Mercury on card B has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-6e78f477a0e78f7dbf0e0e73.wav",
-      "pcm_sha256": "6e78f477a0e78f7dbf0e0e73d34ea47b779949676ca3625e028d137444485a38",
-      "request_hash": "f69c580bd27b77e9ae01f235"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus is cooler than my world. Mercury on card C has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-9eb93cd9f44314924fd8a8fb.wav",
-      "pcm_sha256": "9eb93cd9f44314924fd8a8fb5323e7aae253998acb4f1e60411d97cc7fdb4d22",
-      "request_hash": "cb288c822d94a956cf3b86e2"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Uranus on card A has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-3f83b08e74ce42274e38ccbd.wav",
-      "pcm_sha256": "3f83b08e74ce42274e38ccbdb39790a77d735d4975719b0019bd88f08e866217",
-      "request_hash": "30448be04dc23b26a9fa623c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Uranus on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-1c7d46722a61938e8ffae0e2.wav",
-      "pcm_sha256": "1c7d46722a61938e8ffae0e259c999e7e0eb94b94a7274a6a8e4930966ad15fa",
-      "request_hash": "426ed83f509ce331c1383c70"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune is cooler than my world. The world in my story has a higher temperature.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-50415679b348c5fb67172e44.wav",
-      "pcm_sha256": "50415679b348c5fb67172e449341b78ede2c4b092353c5f495e90d2c70e5480a",
-      "request_hash": "2cf5712bbd3e56602a9fcf31"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune is cooler than my world. Mercury on card A has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-702ad1abe2959bd9c2c01751.wav",
-      "pcm_sha256": "702ad1abe2959bd9c2c017514a24465be190609b0ddc77e84ced7fd41697d72f",
-      "request_hash": "567f97c7a1e0c3ab1fb35773"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune takes more time to circle the Sun. The world in my story has a shorter year.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-9e042eae4599b87fff97450b.wav",
-      "pcm_sha256": "9e042eae4599b87fff97450b02c91bf91e37030957918b8baffc1f9cbd09af25",
-      "request_hash": "78e9bc44310e190cd602600d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune takes more time to circle the Sun. Mars on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-5cd53c782791c5d35c93d227.wav",
-      "pcm_sha256": "5cd53c782791c5d35c93d227ea3f1fda7edbe79e66d3e0319f0357317193ec1f",
-      "request_hash": "788fab44f64140a83168dceb"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Picture a jet airliner racing a cloud across my sky. A gust here can carry the cloud past the jet.",
-      "category": "hint",
-      "file": "hint-eccea4092c3d9c03639d0fe8.wav",
-      "pcm_sha256": "eccea4092c3d9c03639d0fe890cc721557355ee8175f9809f5e2c708f3541683",
-      "request_hash": "a25f55553e3d79d03703b09a"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "You found me on Neptune, crew!",
-      "category": "correct",
-      "file": "correct-f2030b146fa11a967ec48c17.wav",
-      "pcm_sha256": "f2030b146fa11a967ec48c176b9feaa82fbce56e0f7bd9d27c968fbc88ad6731",
-      "request_hash": "a14f73135386ac2186db03b0"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Neptune on card C has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-63a725eca928622ca081a50d.wav",
-      "pcm_sha256": "63a725eca928622ca081a50d5d9ebd1ca137f9a2f6e187450a570490b34c5841",
-      "request_hash": "3c9cfa6fed23de8068e013fb"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Neptune on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-cb945f3b8311a7d2f6b353fa.wav",
-      "pcm_sha256": "cb945f3b8311a7d2f6b353fa32ba2ab1b69a1762aac8c2011dee4a644cf2a5df",
-      "request_hash": "1e0fd846f5971d4af130423f"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "Congratulations, crew! You found my home planet, Neptune!",
-      "category": "correct",
-      "file": "correct-455161f1be1fdbcad9a2004a.wav",
-      "pcm_sha256": "455161f1be1fdbcad9a2004a3b4a4a29f6f41fb084953f258debcc0f14e57373",
-      "request_hash": "de7de60a2f8976556d207c8a"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Neptune on card B has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-e02655e97d301e789dc13e48.wav",
-      "pcm_sha256": "e02655e97d301e789dc13e48e1c99c376ed04a5d3dd285e9ef91beb590c19ecc",
-      "request_hash": "1f7d812f4c880001c05886a5"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Neptune on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-8164807e4ee92e5fdd93fc9e.wav",
-      "pcm_sha256": "8164807e4ee92e5fdd93fc9ea01d2f3ea60695733fcd3f2427c1a2e8ce4c89bd",
-      "request_hash": "8dfaa2e73ba4544c62c19311"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune takes more time to circle the Sun. Mars on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-c26a8088e19bb6bbb037e653.wav",
-      "pcm_sha256": "c26a8088e19bb6bbb037e6539a974c0833f75744c6360fa8ea5e5de534a6fe2c",
-      "request_hash": "12f99ad9be629e5420972485"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune takes more time to circle the Sun. Mars on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-6aeb4f82c8a6bf16bbca07a7.wav",
-      "pcm_sha256": "6aeb4f82c8a6bf16bbca07a7a33496afa5759826f0e452fc213f84f9673a007e",
-      "request_hash": "228ea9a2c09fe28730140330"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune is cooler than my world. Mercury on card B has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-0917394d9b2ef4b6ca2da9c4.wav",
-      "pcm_sha256": "0917394d9b2ef4b6ca2da9c4a20ec78a01c6c914efd63c76405b219c7dd5aeef",
-      "request_hash": "06c3a1d2a238f375d50be4c4"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune is cooler than my world. Mercury on card C has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-1f554701b87e72700233679f.wav",
-      "pcm_sha256": "1f554701b87e72700233679f3975abc77ba8845e8495edbcd58c72f6414c109d",
-      "request_hash": "8efa9044b6a1741c82124360"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Neptune on card A has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-9e3cf837093fedda1bdf74c0.wav",
-      "pcm_sha256": "9e3cf837093fedda1bdf74c0296c87370b538803678915bbd8ca48402161b2d7",
-      "request_hash": "18802c9931129e4a442019a9"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Neptune on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-f489a574b5b50b3d30c1831c.wav",
-      "pcm_sha256": "f489a574b5b50b3d30c1831c331db6826346ed40794c268976ba160ae55f0732",
-      "request_hash": "6673a71a0eaf71b9b8340738"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. The world in my story has a shorter year.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-7d9d0094a0528a542b223fd0.wav",
-      "pcm_sha256": "7d9d0094a0528a542b223fd08631d192afb9a9bbdb008e532f6534070c97c323",
-      "request_hash": "0228a301553341f8f54ffba2"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Mercury on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-07c29fa46b8acd4bb121d43a.wav",
-      "pcm_sha256": "07c29fa46b8acd4bb121d43abd930abad7caf4f4e942d55b6f565606a53cbf01",
-      "request_hash": "9855e66e24f0be2cf596037c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Mars on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-0cd60433d96cffe2031145b2.wav",
-      "pcm_sha256": "0cd60433d96cffe2031145b216e7eb8c31c307c458960e74c388139b86f8d761",
-      "request_hash": "9ebf2a669c7faa4ceb27076c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Here’s a moment from my trip. I packed water for the trip, but at the usual temperature here I’d be unpacking ice.",
-      "category": "story",
-      "file": "story-8dfcebc2c0a1efe057719ff4.wav",
-      "pcm_sha256": "8dfcebc2c0a1efe057719ff49170739230b6ad6ac0da74c88fcc22b0e59f1788",
-      "request_hash": "b1d23d97cc582ac232b0bcd5"
-    },
-    {
-      "emotion": "neutral",
-      "text": "From my ship I saw a stretched-out world. Its rocky body is covered in ice and spins very fast.",
-      "category": "hint",
-      "file": "hint-9c1d0197fc21bfd90172459d.wav",
-      "pcm_sha256": "9c1d0197fc21bfd90172459d6b0db8e5a4c0d0d36dfa0bf247ab51623222d4d1",
-      "request_hash": "8a56d9d0c281444e679dcb26"
-    },
-    {
-      "emotion": "neutral",
-      "text": "One lap around the Sun takes about two hundred and eighty-five Earth years here.",
-      "category": "hint",
-      "file": "hint-3d311b209d4016782ff9cd64.wav",
-      "pcm_sha256": "3d311b209d4016782ff9cd640749b4ba246ac6dd5c7283c4d77fea0e0f4c3367",
-      "request_hash": "1826d3192862d6131bdedcd2"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury takes less time to circle the Sun. The world in my story has a longer year.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-e7e54ea889c0644007219ed9.wav",
-      "pcm_sha256": "e7e54ea889c0644007219ed9e9fcef6b64d69d0ff432d6604990348d38c54f8f",
-      "request_hash": "d8f4ad127ba5b5bcaaee01ca"
+      "file": "wrong-guided-3efa38791472fd6fe88e5909.wav",
+      "pcm_sha256": "3efa38791472fd6fe88e5909e3d8cc1b52a031a56ae93c1016f0c96f06ba772c",
+      "request_hash": "b9817490ace498bc2be5b93e"
     },
     {
       "emotion": "celebrating",
@@ -955,163 +147,59 @@
     },
     {
       "emotion": "neutral",
-      "text": "Mercury takes less time to circle the Sun. Haumea on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-1b607d73337a9952d63e0599.wav",
-      "pcm_sha256": "1b607d73337a9952d63e05993fc4a502d720bc8788d49f9d438f2bbad837c0bf",
-      "request_hash": "176b2df24f8c3da260966465"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Haumea on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-e39da447ba9ed5dc2b526819.wav",
-      "pcm_sha256": "e39da447ba9ed5dc2b5268193f14b4de888042473431712a1923a3c7ba103267",
-      "request_hash": "2f892f295eb2ad8956e6d1c1"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Let me tell you what it’s like back home. I packed water for the trip, but at the usual temperature here I’d be unpacking ice.",
+      "text": "Time to fly home, crew! Which of these three worlds is mine?",
       "category": "story",
-      "file": "story-7f2b6c49b931f86769444cf8.wav",
-      "pcm_sha256": "7f2b6c49b931f86769444cf804b08b61378209a605ce730d94b612c44a2b0499",
-      "request_hash": "faef6ebacf383c5e46d7316c"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "Congratulations, crew! You found my home planet, Haumea!",
-      "category": "correct",
-      "file": "correct-9c863aae815c0c4ad5abc815.wav",
-      "pcm_sha256": "9c863aae815c0c4ad5abc81554c421516c923b6962d38befdefcd79d73786711",
-      "request_hash": "07adcc1ce7f4ff1745d03c61"
+      "file": "story-ee9f21f96b756a08b0fdf0e8.wav",
+      "pcm_sha256": "ee9f21f96b756a08b0fdf0e8663206c7aed4f3daaf24b2b0d550971902937a4e",
+      "request_hash": "56b91168f98641676a101c27"
     },
     {
       "emotion": "neutral",
-      "text": "Mercury takes less time to circle the Sun. Haumea on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-dc11fddd62ff1e267327d67a.wav",
-      "pcm_sha256": "dc11fddd62ff1e267327d67af68679cec30840af473cc3e94f95439d1b6e6ac2",
-      "request_hash": "d468b8298ae7d2a98c031f85"
+      "text": "It gets cold enough here to freeze water.",
+      "category": "hint",
+      "file": "hint-1d9fd9943f88dcb0f4e30e4d.wav",
+      "pcm_sha256": "1d9fd9943f88dcb0f4e30e4d6430b5d8c30b24aae25021d19ecbdd3111fc2485",
+      "request_hash": "6af8b4d36fcdd89f32adfe6d"
     },
     {
       "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Haumea on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-a5b878d73ccda7d521df3618.wav",
-      "pcm_sha256": "a5b878d73ccda7d521df3618b385cbb5833ff7565f66a60c178839a407ac993a",
-      "request_hash": "dc23d365d20f489c4317011e"
+      "text": "Ten Earth years went by, and my world was still on the same lap.",
+      "category": "hint",
+      "file": "hint-f3f983947f20a7278a171fa9.wav",
+      "pcm_sha256": "f3f983947f20a7278a171fa9ed00288464235275aab55969319b3104d665067b",
+      "request_hash": "72a1905168977d7b960cb68c"
     },
     {
       "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Mars on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-326da7638d8dbd14a7994878.wav",
-      "pcm_sha256": "326da7638d8dbd14a79948781f9f6278ae51bc23b0a1cdcb8dece9ea9f25abac",
-      "request_hash": "3dc8a4169de57d0f36f07ccb"
+      "text": "I found frost made of methane on the ground.",
+      "category": "hint",
+      "file": "hint-287e3f1930e1547f1025ad86.wav",
+      "pcm_sha256": "287e3f1930e1547f1025ad860b2fa09622d7bae8f3f6a9ef6b309abed189806b",
+      "request_hash": "ed086de77c34e02082cc921a"
     },
     {
       "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Mars on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-384a0700c4a99c2c99576fca.wav",
-      "pcm_sha256": "384a0700c4a99c2c99576fca9ada955ad6e731ef58dac5420adf101b17696e7d",
-      "request_hash": "93a83d45f78d005446a29367"
+      "text": "One lap around the Sun here takes about 310 Earth years.",
+      "category": "hint",
+      "file": "hint-2fc3805793f0507a495c74ab.wav",
+      "pcm_sha256": "2fc3805793f0507a495c74aba4db3075685b36e0bdb1930ae53d25947d05d8c9",
+      "request_hash": "681b0f2b0f4e09487580af35"
     },
     {
       "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Mercury on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-0dc908bec9693913704a76a5.wav",
-      "pcm_sha256": "0dc908bec9693913704a76a52ed1bbc667eb59933ad31e377a76a229ea28694f",
-      "request_hash": "a1fc8ee8c47505a1869290a1"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Mercury on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-75b2b17d31ba719510ff4d5f.wav",
-      "pcm_sha256": "75b2b17d31ba719510ff4d5f8f4f55d618b9ae39b6377cc6298d30c3e7096c78",
-      "request_hash": "87aa18b2d0e4b05b79c9f1d2"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury takes less time to circle the Sun. Haumea on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-514196b834d7d9aca5a6bcfb.wav",
-      "pcm_sha256": "514196b834d7d9aca5a6bcfb6e464fd413153c01f2935874d30ca152e30d98dc",
-      "request_hash": "37ed1446ea9b4ded01b0936a"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Haumea on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-84e15665e1beead34abdd093.wav",
-      "pcm_sha256": "84e15665e1beead34abdd093e1d6f8cde21fa5b341fd8f360d4ee8b132eeadbf",
-      "request_hash": "3b624e9758c26f093ca53a79"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. The world in my story has a shorter year.",
+      "text": "Check Venus against the clues you’ve heard. Try another card.",
       "category": "wrong-guided",
-      "file": "wrong-guided-b9e035d17f22a9233414440b.wav",
-      "pcm_sha256": "b9e035d17f22a9233414440b7658f3fd88d295ac07b23a9ab3a64cebcf0a24ae",
-      "request_hash": "4bb01ebe906eacc5e9651822"
+      "file": "wrong-guided-7dee796c4ff3d6bc21612fa7.wav",
+      "pcm_sha256": "7dee796c4ff3d6bc21612fa77e9b7d4204c26460cd836aac34fc0811297f9f31",
+      "request_hash": "5a9815d7cb6077d74f196f2c"
     },
     {
       "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Mercury on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-e97cf1464e73ca2c3798a17d.wav",
-      "pcm_sha256": "e97cf1464e73ca2c3798a17df13a3126cf32ec10b7d02e2c15eb6c2818076bc8",
-      "request_hash": "fbbe27d1bd62a88ec9f942c4"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Mars on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-ade857e2b3d8b954b8b1431f.wav",
-      "pcm_sha256": "ade857e2b3d8b954b8b1431f0334d38d42723a014b9405054e9c6113e4b58785",
-      "request_hash": "7fc9b1b88226fa537b4d5588"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Astronomers picked up the signal of methane gas above this frosty world. They’re still working out how far it spreads.",
-      "category": "hint",
-      "file": "hint-fd03a2900f20dbbeb0268de3.wav",
-      "pcm_sha256": "fd03a2900f20dbbeb0268de3e5e274957f96568a1ef02b3b31feae5974c92f77",
-      "request_hash": "742317db818b5f15c5e293a7"
-    },
-    {
-      "emotion": "neutral",
-      "text": "My readings point to a mix of rock and ice.",
-      "category": "hint",
-      "file": "hint-3793f2aba2e7dc3d98c37e18.wav",
-      "pcm_sha256": "3793f2aba2e7dc3d98c37e188083b7d20a71bb7e6ea087a14914e825eb548b51",
-      "request_hash": "31884ffe44aae04e9bf4ba2f"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "You found me on Makemake, crew!",
-      "category": "correct",
-      "file": "correct-659cb612fd5165156017c70d.wav",
-      "pcm_sha256": "659cb612fd5165156017c70d3c5d840200ab57442558b2c24eab2887fc7badcb",
-      "request_hash": "a146b94e183a8f82da00de7e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury takes less time to circle the Sun. Makemake on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-34bb32bce24cbdb7fc256de8.wav",
-      "pcm_sha256": "34bb32bce24cbdb7fc256de8528fe510d1b016e6d0e5a8b41aae66e9027461c9",
-      "request_hash": "4d6f90baec316981bc38c7eb"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Makemake on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-7481f7cccf3565cb36c1d673.wav",
-      "pcm_sha256": "7481f7cccf3565cb36c1d6733488d80702bea8f8195c91831081287f93c22c39",
-      "request_hash": "fd1221c6e542f46cbb22aaf8"
+      "text": "Check Jupiter against the clues you’ve heard. Try another card.",
+      "category": "wrong-guided",
+      "file": "wrong-guided-a69d6d07f0c9803d4f995f5f.wav",
+      "pcm_sha256": "a69d6d07f0c9803d4f995f5fc8451558867e087ad032dc46c0ccdd1ade58ead5",
+      "request_hash": "f7f318c879deca24c5df6924"
     },
     {
       "emotion": "celebrating",
@@ -1123,1595 +211,59 @@
     },
     {
       "emotion": "neutral",
-      "text": "Mercury takes less time to circle the Sun. Makemake on card B has a longer year.",
+      "text": "My world is Haumea on card A.",
       "category": "wrong-direct",
-      "file": "wrong-direct-dd5bd6521d9f817f904ac8e7.wav",
-      "pcm_sha256": "dd5bd6521d9f817f904ac8e74a6a4b5ce98d6f29f2fbcd21d55c6a3e50679816",
-      "request_hash": "3351d22b8d95cbba6c1db2b8"
+      "file": "wrong-direct-7fc578efbb82e74b1a26375c.wav",
+      "pcm_sha256": "7fc578efbb82e74b1a26375c627326d3de898929632b5c5622b62331c25ca690",
+      "request_hash": "4b7e64b2ef70a4e559b02d6c"
     },
     {
       "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Makemake on card B has a longer year.",
+      "text": "My world is Makemake on card A.",
       "category": "wrong-direct",
-      "file": "wrong-direct-dc572b40c3028ca8cf91fffc.wav",
-      "pcm_sha256": "dc572b40c3028ca8cf91fffcb03ea88e41630afe21d78b9a25f2d3a1208b3afe",
-      "request_hash": "c193a7be4d24223bf933fb49"
+      "file": "wrong-direct-e03ff2aafba9d19947e2a18e.wav",
+      "pcm_sha256": "e03ff2aafba9d19947e2a18e65d8e6d92c887c14e9411d6d1d43b513e0632d7c",
+      "request_hash": "d12cb2a8e8676f1627622542"
     },
     {
       "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Mars on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-955a42b6000dd1e3e9cd015a.wav",
-      "pcm_sha256": "955a42b6000dd1e3e9cd015a1ef258ab0d3a25fead55c191cebbfdc8b35ba13b",
-      "request_hash": "1b7fd80437040e14312b6d26"
+      "text": "The ground gets scorching hot in the sunshine.",
+      "category": "hint",
+      "file": "hint-436cd445e71dca3ed1896000.wav",
+      "pcm_sha256": "436cd445e71dca3ed1896000cbd6578002c1af859b0f597700ae91b9ae7cceda",
+      "request_hash": "950d7fe96253c9f2b2e517c4"
     },
     {
       "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Mars on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-3738d1fb2b81f5dba913cb3d.wav",
-      "pcm_sha256": "3738d1fb2b81f5dba913cb3d0326a564e20f982d729aa5b70e60d54a23a863e7",
-      "request_hash": "2b55223c25ca132946c40a20"
+      "text": "My world finishes a lap around the Sun in under five Earth years.",
+      "category": "hint",
+      "file": "hint-cfabc95a404b9891976c780e.wav",
+      "pcm_sha256": "cfabc95a404b9891976c780e56dece2d66d7fc1039019cee19b73149006d33c7",
+      "request_hash": "0e9a220107c738415b75dbf9"
     },
     {
       "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Mercury on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-686b7a22012f3be5789c1997.wav",
-      "pcm_sha256": "686b7a22012f3be5789c1997a5e147889d07ea5b2b12628a3ac630cd52af8009",
-      "request_hash": "3be6c8b2a0a85f09d7345164"
+      "text": "I waited until midnight, but the ground was still scorching hot.",
+      "category": "hint",
+      "file": "hint-b7522b33a4e3c5cadc6d52f5.wav",
+      "pcm_sha256": "b7522b33a4e3c5cadc6d52f5bc03db09cc71674d6022e135ffd465860e4c04a2",
+      "request_hash": "b72032bf0ac23ce7feb349e4"
     },
     {
       "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Mercury on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-28cd71dd5aee7b2009985667.wav",
-      "pcm_sha256": "28cd71dd5aee7b2009985667792aada1944c856c3b39cca5041b2effc54248b8",
-      "request_hash": "fb03b4e174e7a0290f015e2a"
+      "text": "One lap around the Sun here takes about 225 Earth days.",
+      "category": "hint",
+      "file": "hint-1d26fd71aa90d1507090ad59.wav",
+      "pcm_sha256": "1d26fd71aa90d1507090ad598ee20b5b34e7c010e1dea42bc678667dd394007f",
+      "request_hash": "53f54dd4f2c0fd41401c64eb"
     },
     {
       "emotion": "neutral",
-      "text": "Mercury takes less time to circle the Sun. Makemake on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-79a9a596e48635bbeb8265d9.wav",
-      "pcm_sha256": "79a9a596e48635bbeb8265d98a885226126234cb505b5a5db1cc1cf8b338f520",
-      "request_hash": "4d48b7583e2cda80c30ce2f2"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Makemake on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-1254bf989dedc71c5b1eeb1a.wav",
-      "pcm_sha256": "1254bf989dedc71c5b1eeb1a8c7fa328ec3616a62c0c7d22b24ef8e0e15302af",
-      "request_hash": "32c4d03d65e2116f269be13f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. The world in my story has a shorter year.",
+      "text": "Check Eris against the clues you’ve heard. Try another card.",
       "category": "wrong-guided",
-      "file": "wrong-guided-2a4c8ad790a9ebc3dfa4042b.wav",
-      "pcm_sha256": "2a4c8ad790a9ebc3dfa4042b12e742cf45487df8993411b744d70f33fd0eaf40",
-      "request_hash": "c27f6b9c961cfe39d9887836"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Mercury on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-7f4cd21c54eba3e65daafd59.wav",
-      "pcm_sha256": "7f4cd21c54eba3e65daafd5974cdac997ddaf0fec90f357f52267fd2d41e4af5",
-      "request_hash": "5bef62f102feb88acb9a3c81"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Mars on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-863597ea4f61c0d77bce058f.wav",
-      "pcm_sha256": "863597ea4f61c0d77bce058fd5a87c6bbfdd81c4ab4f09817ef70ddb1220038a",
-      "request_hash": "e6c1a4ae42ee9f5bee1ff1eb"
-    },
-    {
-      "emotion": "neutral",
-      "text": "As this world travels farther from the Sun, it can get so cold that parts of its thin atmosphere may freeze onto the ground.",
-      "category": "hint",
-      "file": "hint-47e3c48ebf20235b6b5adf98.wav",
-      "pcm_sha256": "47e3c48ebf20235b6b5adf989aa28b833e8d204ff9c807011e3eb8e9e4f1e631",
-      "request_hash": "e94b0b3df68cfe26da873e2d"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "You found me on Eris, crew!",
-      "category": "correct",
-      "file": "correct-02fb76a8659550e9f8c06e23.wav",
-      "pcm_sha256": "02fb76a8659550e9f8c06e23e9a1ffb762c7e57834951c996905ac5e4133d4c8",
-      "request_hash": "71e2034635c0b31eaa504f0e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury takes less time to circle the Sun. Eris on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-f42b63c237f05191015b70af.wav",
-      "pcm_sha256": "f42b63c237f05191015b70af91a43584455fd6888de6130f3cccdc8b44f13074",
-      "request_hash": "0b9de59deb73189460e765d0"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Eris on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-7ba86c767cb2d50f2a6bdafb.wav",
-      "pcm_sha256": "7ba86c767cb2d50f2a6bdafb8e1f64b7a4e0b2b7225f7544992ca4494a8983f5",
-      "request_hash": "607c4c9eab7e63c9f653ea07"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "Congratulations, crew! You found my home planet, Eris!",
-      "category": "correct",
-      "file": "correct-8c92b8a86bd3feeafe7c303b.wav",
-      "pcm_sha256": "8c92b8a86bd3feeafe7c303b71b8bfd497c53f1d05c66f3de8e92a6937c46b44",
-      "request_hash": "898daeaf0a11f66d7c9a257d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury takes less time to circle the Sun. Eris on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-f1468184b942f085362cadb3.wav",
-      "pcm_sha256": "f1468184b942f085362cadb3e2a5cbee641d106949e54e787a7cd2f393be92b6",
-      "request_hash": "a01a1a990abad71bcc99d0d0"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Eris on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-b670cedc8926c9fc7fc44538.wav",
-      "pcm_sha256": "b670cedc8926c9fc7fc44538d246140241f54542cdd1b5ca5b9dd085046b2a1c",
-      "request_hash": "3470d1825825cf5dac553dfc"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Mars on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-b71c1e16898b10ba5a3b4312.wav",
-      "pcm_sha256": "b71c1e16898b10ba5a3b431205ca5ef5dee630f06f4b2b08429217ad74982e3d",
-      "request_hash": "6307b8b58db9be050210211f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Mars on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-ebe6615c7dd41834be23ecb8.wav",
-      "pcm_sha256": "ebe6615c7dd41834be23ecb8acd8b8fd65632b13b0fdbcad33b999fcf3c64ee0",
-      "request_hash": "0731e5cdd72df7711d5798e3"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Mercury on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-d97b243e9d563ab063908486.wav",
-      "pcm_sha256": "d97b243e9d563ab06390848688103a9a1ace7bcfcc830b5a6739a85a58567c5d",
-      "request_hash": "655d56a20eab2aa26a2cea3d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Mercury on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-9ca8bbe048dd38f2018ce1d8.wav",
-      "pcm_sha256": "9ca8bbe048dd38f2018ce1d8a4f294a94666625b04ac00f349121974e3794cee",
-      "request_hash": "3d7336aa5d1766ba8e154ea6"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury takes less time to circle the Sun. Eris on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-d2286b568c07f56976334b4a.wav",
-      "pcm_sha256": "d2286b568c07f56976334b4af1c709eefa990e50f416b1866fbd8a3e937ffe6f",
-      "request_hash": "2d75184e7490d48fcd67340c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Eris on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-28b4ab7c65deffc10b1d6ccd.wav",
-      "pcm_sha256": "28b4ab7c65deffc10b1d6ccd1c128b991729f2355a704a6134e0d4efab818198",
-      "request_hash": "894110cedf676b77cb025cda"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Here’s a moment from my trip. My landing plan had a parachute, until I saw how little air there was to catch it.",
-      "category": "story",
-      "file": "story-db75a70ffaa2cf99fb9b0162.wav",
-      "pcm_sha256": "db75a70ffaa2cf99fb9b0162422aa72bba711bae3cf4922f6a7391c83b8c0d91",
-      "request_hash": "323d44f1423fac43d1f78d64"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres is cooler than my world. The world in my story has a higher temperature.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-8cfac206bb99bbac2d48a693.wav",
-      "pcm_sha256": "8cfac206bb99bbac2d48a693cfb5186b6d7482ec9c62dc85cb87eb631befc77e",
-      "request_hash": "766cab02cf5a9bf1e0772974"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres is cooler than my world. Mercury on card A has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-b169e03c53852e30e1f91f2a.wav",
-      "pcm_sha256": "b169e03c53852e30e1f91f2a8859b3a912128f7118a7de50b1c21c482accf3f2",
-      "request_hash": "b7618f5a9ef15f5c1775ba87"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Let me tell you what it’s like back home. My landing plan had a parachute, until I saw how little air there was to catch it.",
-      "category": "story",
-      "file": "story-4ae442f1a16ea856571bfa3c.wav",
-      "pcm_sha256": "4ae442f1a16ea856571bfa3c72ac9e4f664c2d80bce9aa90b95f500025f44b87",
-      "request_hash": "326ccec8d5f7e481f895bfe9"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Look for hydrogen and helium, or for ice, among the main materials in my world.",
-      "category": "hint",
-      "file": "hint-d93519f2855d192d5a9eb654.wav",
-      "pcm_sha256": "d93519f2855d192d5a9eb65449b55fd2eaf16de89b1eb775bd348da3e49b9584",
-      "request_hash": "cbb310caec7fcdc840d0e14c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "One trip around the Sun takes about twelve Earth years here.",
-      "category": "hint",
-      "file": "hint-5e8edfbd03f45ba065efe1d9.wav",
-      "pcm_sha256": "5e8edfbd03f45ba065efe1d92751a6dd934cb62aeb1838c9359f9880f9d6d4a0",
-      "request_hash": "b280dcbde99a1df987bb044e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. The world in my story has a longer year.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-05b71b53ff0755f3e6980d07.wav",
-      "pcm_sha256": "05b71b53ff0755f3e6980d07b1293fd72be07566aa3e4116b84d65193747ca27",
-      "request_hash": "66cfda5a46f29e2a70a606ba"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Jupiter on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-240042445ae3e8383dc0a61b.wav",
-      "pcm_sha256": "240042445ae3e8383dc0a61b551841503711af652d05308976eb1fb01eb9dce7",
-      "request_hash": "3330fc062aae4e8761d1011b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "The bright patches in some craters look like snow from above. Up close you’d find salt left behind by salty water.",
-      "category": "hint",
-      "file": "hint-e4d91b34fd041c108f7ed868.wav",
-      "pcm_sha256": "e4d91b34fd041c108f7ed868974ecaf80d1a0ef8c5b199b8f78947dfde00067c",
-      "request_hash": "308d9be39a1c97f3780983d3"
-    },
-    {
-      "emotion": "neutral",
-      "text": "My flight log shows about four and a half Earth years for one trip around the Sun.",
-      "category": "hint",
-      "file": "hint-8b4971626c7986fdd30db119.wav",
-      "pcm_sha256": "8b4971626c7986fdd30db1191213fd229b46cd15ca3a37b026b93c358200f1ed",
-      "request_hash": "de9994a870df23ebfe4940ff"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "You found me on Ceres, crew!",
-      "category": "correct",
-      "file": "correct-bcf25280344af0746daa5871.wav",
-      "pcm_sha256": "bcf25280344af0746daa587104d2aefdd0840c1a8e82287fae22447edd923076",
-      "request_hash": "1b221e445ffc30aef8f45dd6"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Ceres on card C has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-dee1cd9f8859a1f70e1997dc.wav",
-      "pcm_sha256": "dee1cd9f8859a1f70e1997dc1a7276465711082ad9f3af9afb9a47314d165fc6",
-      "request_hash": "ca0dbbec9bdbe5c4d594a0eb"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes more time to circle the Sun. Ceres on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-64067880d4aaa33bed6d3838.wav",
-      "pcm_sha256": "64067880d4aaa33bed6d38380f0c722b1384e58086f50aba976f88ac2cf27c89",
-      "request_hash": "e98cee9da2cb3fe1dbc5d7b0"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "Congratulations, crew! You found my home planet, Ceres!",
-      "category": "correct",
-      "file": "correct-d331b06b1c510e7882610d27.wav",
-      "pcm_sha256": "d331b06b1c510e7882610d27618b319c45b781fcf5b1de52f6fbde96134f94ea",
-      "request_hash": "099b8fd8e02f1301f84c921f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Ceres on card B has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-88905abbfe0dfdcc29419b60.wav",
-      "pcm_sha256": "88905abbfe0dfdcc29419b60388d097f95872914f69a9f7303ac2a7eb0923a42",
-      "request_hash": "e56ac0ed04d47b3e7fa5e166"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes more time to circle the Sun. Ceres on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-4ad8c3d45a00427a266b75bc.wav",
-      "pcm_sha256": "4ad8c3d45a00427a266b75bcd00133a5f2288b2ee50ad5e250776b672ea2495e",
-      "request_hash": "38b7474b7638161ab159f3e2"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Jupiter on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-2083d503f163db6bb2551fdd.wav",
-      "pcm_sha256": "2083d503f163db6bb2551fddd02af87a7a593537fa3ab3ca559402bd5430f193",
-      "request_hash": "a9a7936f9c02d9fed04afae9"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Jupiter on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-81e0c9824cc9400a917ad65d.wav",
-      "pcm_sha256": "81e0c9824cc9400a917ad65d644e8f634df3448bf6da77cf966c91b7611b3db6",
-      "request_hash": "33f0701bbc7818a0a0fa2baf"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres is cooler than my world. Mercury on card B has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-8f6b2b6d1f2d8509bd379974.wav",
-      "pcm_sha256": "8f6b2b6d1f2d8509bd379974b35bbefcd56f64531cc90c1579868ce2ef1b603b",
-      "request_hash": "2d2bcf25b8e6b684d8184e6b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres is cooler than my world. Mercury on card C has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-97a31adf3bc5e772f01c5f9d.wav",
-      "pcm_sha256": "97a31adf3bc5e772f01c5f9d0bd742cd8d8374218e6bbe02aaec08d553e4a9b6",
-      "request_hash": "f108c47f16a6a4a57bd3c9e6"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Ceres on card A has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-376f2024aba093ed20147952.wav",
-      "pcm_sha256": "376f2024aba093ed20147952f406c452718959c0ae9c9ced685c95da2c74c278",
-      "request_hash": "ba89ee1809bf19d3feb90da4"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes more time to circle the Sun. Ceres on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-cb51dd43907aa75cf7389f7b.wav",
-      "pcm_sha256": "cb51dd43907aa75cf7389f7b2781d3e44ee52923896acde0cf241566b05bc3c3",
-      "request_hash": "8798c25b37bdefdf9142a07b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "One trip around the Sun here takes less than a hundred Earth years.",
-      "category": "hint",
-      "file": "hint-b7a16660c9bf8cc6ddf7c8dd.wav",
-      "pcm_sha256": "b7a16660c9bf8cc6ddf7c8dd4bdc4dad4804551589c6ea0ad031179766b6a1c1",
-      "request_hash": "72b30298dfef93a1702eb4d1"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto is cooler than my world. The world in my story has a higher temperature.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-a75686591c2d3ebd543b4685.wav",
-      "pcm_sha256": "a75686591c2d3ebd543b46858b8ad24752d7b0acccc5be254fe3504b9407b9b8",
-      "request_hash": "e2920a72c32276ba88bc629c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto is cooler than my world. Mercury on card A has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-0667f12abe1cb6efd8b558f5.wav",
-      "pcm_sha256": "0667f12abe1cb6efd8b558f57e54623833557586ac02f5eabffcc03f60daf4a0",
-      "request_hash": "f955e78a30dabb52353db235"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Here’s a moment from my trip. Ten Earth years went by, and this world still hadn’t finished one trip around the Sun.",
-      "category": "story",
-      "file": "story-5c18c11cdb545dfa0fd9e8a5.wav",
-      "pcm_sha256": "5c18c11cdb545dfa0fd9e8a5de2ab6dd204872d48140555183ae0f6c9a04704f",
-      "request_hash": "d416e4fc0a7f95d65363a410"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto takes more time to circle the Sun. The world in my story has a shorter year.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-a3ad6bf9d69da57679157a97.wav",
-      "pcm_sha256": "a3ad6bf9d69da57679157a971e22d6f29de34f0832393d28d6ec250b8a28dd90",
-      "request_hash": "ff056dbf7a113e02f67d36ac"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto takes more time to circle the Sun. Jupiter on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-76e777fe287c524e2dec5342.wav",
-      "pcm_sha256": "76e777fe287c524e2dec5342e2fe50d34f4fcfdc043803c5c08148820118bce9",
-      "request_hash": "01490c2daf5e4e381e60349f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Let me tell you what it’s like back home. Ten Earth years went by, and this world still hadn’t finished one trip around the Sun.",
-      "category": "story",
-      "file": "story-bf168a8dfb2bf96a6b13b2dc.wav",
-      "pcm_sha256": "bf168a8dfb2bf96a6b13b2dc798f8e08592fba17ef1772a96cdece2520c8df2b",
-      "request_hash": "a69dd90b0aa4d4b8790731b9"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Imagine a glacier creeping down a slope, but the ice is frozen nitrogen. That’s the same stuff that fills most of the air in your classroom.",
-      "category": "hint",
-      "file": "hint-260bc9da07eddb8eab46ce3e.wav",
-      "pcm_sha256": "260bc9da07eddb8eab46ce3ec313ef9a1d790895acedd27837188e627545d8ff",
-      "request_hash": "faf042d5f35b29e8fdbc0469"
-    },
-    {
-      "emotion": "neutral",
-      "text": "If I wrote the first entry in a local yearbook today, the last entry would come about two hundred and fifty Earth years later.",
-      "category": "hint",
-      "file": "hint-75ae2dcfa0ce1daca121e46c.wav",
-      "pcm_sha256": "75ae2dcfa0ce1daca121e46c9d5ba04f06253b8d54d351034e09099cd8d01131",
-      "request_hash": "1a931d9661072d3cad255aee"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes less time to circle the Sun. The world in my story has a longer year.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-2bc4fe1a2c7e8f1f75c78e1b.wav",
-      "pcm_sha256": "2bc4fe1a2c7e8f1f75c78e1bfd6d6a5d73e7f868dbadd7b42ec7ecccebeda138",
-      "request_hash": "5fdcfe8fc36b4a972f353a65"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "You found me on Pluto, crew!",
-      "category": "correct",
-      "file": "correct-20a8e2c9d5d53b5555f6d806.wav",
-      "pcm_sha256": "20a8e2c9d5d53b5555f6d80620e4d8701b15710ab602816c9bb5168b28cdccf7",
-      "request_hash": "4fcdba100f3838a1d604197d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Pluto on card C has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-680bf3a511e210420b094ee3.wav",
-      "pcm_sha256": "680bf3a511e210420b094ee32efee89bdeed154e0b4771ecf3b75b06fa33fa60",
-      "request_hash": "ecd67cb834ce09f75c5ba08f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes less time to circle the Sun. Pluto on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-f5fe0da346029f4be3fc30fb.wav",
-      "pcm_sha256": "f5fe0da346029f4be3fc30fbe67d2ed344e9bfb73a5093f413c5a1b96277bed2",
-      "request_hash": "eb6a8f85895c47c344a742a6"
-    },
-    {
-      "emotion": "celebrating",
-      "text": "Congratulations, crew! You found my home planet, Pluto!",
-      "category": "correct",
-      "file": "correct-43d0d0118f4e452798c67bf8.wav",
-      "pcm_sha256": "43d0d0118f4e452798c67bf89eaddb47bcb75f0221de9995c89143e94b25b777",
-      "request_hash": "9f5074148ed0c1a2d124fa6e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Pluto on card B has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-8b47c839c3f7481e4b1479c5.wav",
-      "pcm_sha256": "8b47c839c3f7481e4b1479c546f668bfe58fcb6367834bdbdf5614b5afa4682d",
-      "request_hash": "ba4e60a9f41fbe9032611c0b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes less time to circle the Sun. Pluto on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-6cc59cde57a506be568645c6.wav",
-      "pcm_sha256": "6cc59cde57a506be568645c6a4db9f89ae059c582a58f04af7fa807a8ce39d15",
-      "request_hash": "4142d53053d77290e40a84a5"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto takes more time to circle the Sun. Jupiter on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-3e792827c2e343d288d996a4.wav",
-      "pcm_sha256": "3e792827c2e343d288d996a443267c75026ba8c1235de70000c72007c10d291b",
-      "request_hash": "bd68629b5db00ca8ecf48ed4"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto takes more time to circle the Sun. Jupiter on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-9247bad30735fd52ab1dff0b.wav",
-      "pcm_sha256": "9247bad30735fd52ab1dff0b2037868f43bb8f3d933e8b8cc417af24800fabaa",
-      "request_hash": "8526c8ade07f75b9dd4ea761"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto is cooler than my world. Mercury on card B has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-5859ea533b7661295dd507cf.wav",
-      "pcm_sha256": "5859ea533b7661295dd507cf9a89c2bd2249f6fae7e7e78ba8f1c877c71776e7",
-      "request_hash": "caf586c696ffa5ed533f5278"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto is cooler than my world. Mercury on card C has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-62f3cc85c20a324b725e6b99.wav",
-      "pcm_sha256": "62f3cc85c20a324b725e6b99407f322a704504eedb29f5f2e941019c710c21d4",
-      "request_hash": "f5ee19af76f21b5e1ec0e40f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mercury is warmer than my world. Pluto on card A has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-8b894e05b5c496823ce561ad.wav",
-      "pcm_sha256": "8b894e05b5c496823ce561ade6cf81ba2416cb99751570aeb9487f195b2510a0",
-      "request_hash": "d1961447de2a3395f13ab23a"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes less time to circle the Sun. Pluto on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-d82c579065729a9bf84d0cad.wav",
-      "pcm_sha256": "d82c579065729a9bf84d0cad52dbc1b1f4db9801690e7f14da4ad45f093fab8f",
-      "request_hash": "bde71c8b4f6fdf8f0d04fbda"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Jupiter on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-368488dc3a0c090e132befc6.wav",
-      "pcm_sha256": "368488dc3a0c090e132befc61974236391bb8b5dffa9dd3581824bc2c17d9e02",
-      "request_hash": "6f15de33b267567ce5245210"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes less time to circle the Sun. Haumea on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-1c72d312ea2c40eb16a99d39.wav",
-      "pcm_sha256": "1c72d312ea2c40eb16a99d397ad54fb80f1acd3ba244426c012281ed0e8795ea",
-      "request_hash": "1a0cdce2b4b5b3d4649234ac"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes less time to circle the Sun. Haumea on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-586a39dba976400ae3b4878b.wav",
-      "pcm_sha256": "586a39dba976400ae3b4878bef3552e545043e37e2199a16cdf670003ddd2230",
-      "request_hash": "771c53add86e1a0e528e9efb"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Jupiter on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-9129fe9b8f8e002ccb693b04.wav",
-      "pcm_sha256": "9129fe9b8f8e002ccb693b042e1cd22ebfd166183b4f4adff8f78eddedab54e2",
-      "request_hash": "99f921bf5f9e59f97ad93c6b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Jupiter on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-2c1aece4f4a985adc9fd023b.wav",
-      "pcm_sha256": "2c1aece4f4a985adc9fd023bee5776cd0e49673e272759395f66cbd8216db880",
-      "request_hash": "8551db86a92b069f282d0e17"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes less time to circle the Sun. Haumea on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-4ce808fa0650517ab93c5932.wav",
-      "pcm_sha256": "4ce808fa0650517ab93c59326278ffb740d37ac0794137298ee4c60a76ca0f16",
-      "request_hash": "7fdb4e826b990342b02ac2e6"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Jupiter on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-129ac438a3c1beac4a93a65e.wav",
-      "pcm_sha256": "129ac438a3c1beac4a93a65ed98ee72352f8c4ce5680e7a512b4e9a469a3b872",
-      "request_hash": "ca482d4e0ddde1e2ceacb142"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Some of the frozen grains here may be methane pellets as big as peas. Back on Earth that methane would be gas.",
-      "category": "hint",
-      "file": "hint-ff7e075d153cd4db8c6db887.wav",
-      "pcm_sha256": "ff7e075d153cd4db8c6db8872d20f92a975c409104bf04bc0a4bd6522c37da3e",
-      "request_hash": "0b32abc732daf680c4846f90"
-    },
-    {
-      "emotion": "neutral",
-      "text": "One trip around the Sun takes about three hundred and ten Earth years here.",
-      "category": "hint",
-      "file": "hint-afedb1a7c286820a9a938073.wav",
-      "pcm_sha256": "afedb1a7c286820a9a938073a81ac6327f5eaba0dd293821143fe9af30ef4ebe",
-      "request_hash": "e9b7f73fdfddbb0ed220c0db"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes less time to circle the Sun. Makemake on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-169eabf8a37245789008ad3c.wav",
-      "pcm_sha256": "169eabf8a37245789008ad3cf2b3e86043026814f45544b546c150ce2e233b8d",
-      "request_hash": "06fce9bb13e42b7566192cc3"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes less time to circle the Sun. Makemake on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-61f332c893925592472851ea.wav",
-      "pcm_sha256": "61f332c893925592472851eac8608fe13f699980134219c6b04d727afcc3ca2c",
-      "request_hash": "9df8db348fcfbdb7099a6fd6"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Jupiter on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-bfd92332c61884e1a8825489.wav",
-      "pcm_sha256": "bfd92332c61884e1a8825489e90d4e007d7a25d6b8d11375964c5c17b0620b9a",
-      "request_hash": "fa304a793d3013560464a26f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Jupiter on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-eaf03401f49b9e03cff2852e.wav",
-      "pcm_sha256": "eaf03401f49b9e03cff2852e6ef43e3af025e65be0479e13c1fa935da87d65ef",
-      "request_hash": "9000644b6626e866f2fd4517"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes less time to circle the Sun. Makemake on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-cd126f0c892492ff46480356.wav",
-      "pcm_sha256": "cd126f0c892492ff46480356c3f653eb872801777085b4dd13fc7191fc4ce34c",
-      "request_hash": "d0c1445f65e2df32d081bcb3"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Jupiter on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-6fc6969d804b3fcd0c1c1685.wav",
-      "pcm_sha256": "6fc6969d804b3fcd0c1c16859dc30bd5a8042218b7514d6c2abf8d8c2a2c00dc",
-      "request_hash": "4022897b345ce1d93e9205bb"
-    },
-    {
-      "emotion": "neutral",
-      "text": "I can set my lander down on solid ground here and chip a sample from the surface.",
-      "category": "hint",
-      "file": "hint-e9d4f58720491a433ac7ae73.wav",
-      "pcm_sha256": "e9d4f58720491a433ac7ae73d2bc2146d79ee76b6f823a2c8739729602fdcac6",
-      "request_hash": "e98532ed3d330e7a5ed17f2b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Imagine keeping one calendar for about five hundred and sixty Earth years. Here, that marks a single year.",
-      "category": "hint",
-      "file": "hint-8a9e064fe3a67a1d8732f4c4.wav",
-      "pcm_sha256": "8a9e064fe3a67a1d8732f4c43dce56cc6991036c2bac63cb6650866e04765dae",
-      "request_hash": "25496b1f8e6bf27ff3b130ef"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes less time to circle the Sun. Eris on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-d8bf6afe3858648bf204514f.wav",
-      "pcm_sha256": "d8bf6afe3858648bf204514f410de145d84efd7092af467f4ec4d4f76f8b7b8f",
-      "request_hash": "9c1f73c0f5d9ea77ea2bdab3"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes less time to circle the Sun. Eris on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-d60784c658986e97ee336541.wav",
-      "pcm_sha256": "d60784c658986e97ee3365412d48f50cb9cc9c774f5eebc21e4f8da3be586ced",
-      "request_hash": "559bba2b9d870fabb10ab60e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Jupiter on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-806e089b5bf4600748d02b2d.wav",
-      "pcm_sha256": "806e089b5bf4600748d02b2db8f7e34d321c7b7eb01d4ba4746ab14b704d22ca",
-      "request_hash": "7d5408bcc18cf1dda180be47"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Jupiter on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-8ca6abf51da2d7dca14ef98a.wav",
-      "pcm_sha256": "8ca6abf51da2d7dca14ef98a6931b02dbf25cea31bc29797b786d87cd1c2fc67",
-      "request_hash": "a3f4747c390529728ec40662"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter takes less time to circle the Sun. Eris on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-5ded49a34058e42d10e6f228.wav",
-      "pcm_sha256": "5ded49a34058e42d10e6f2280ae3312e4590b0d6887c9a7e140df5057525157e",
-      "request_hash": "776e1cfd1caac124499898d6"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Here’s a moment from my trip. I checked my telescope log and found that one trip around the Sun takes less than thirty Earth years here.",
-      "category": "story",
-      "file": "story-83353576dfd3304dd78ec09d.wav",
-      "pcm_sha256": "83353576dfd3304dd78ec09d64385dac528ed72fef7f81cac872ed2a68617640",
-      "request_hash": "8f092d086ffa1a4bba3c256d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "My water tank needs insulation here because temperatures can drop far below freezing.",
-      "category": "hint",
-      "file": "hint-dc42e2edc1eac33e0f2075fb.wav",
-      "pcm_sha256": "dc42e2edc1eac33e0f2075fb712bd88b4ad7f2a118f8ba9ae9e852591a8a52aa",
-      "request_hash": "dbb2acd90b4b3662c5ced4f0"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Let me tell you what it’s like back home. I checked my telescope log and found that one trip around the Sun takes less than thirty Earth years here.",
-      "category": "story",
-      "file": "story-8a21351695592116ccbb3563.wav",
-      "pcm_sha256": "8a21351695592116ccbb35636a47b1d9319d82ab9298f9320cd9bc6b3e249847",
-      "request_hash": "ad3c7a0e43dbc5e2d372ec9f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "I’m up in the frigid clouds, where a droplet of water would freeze into an ice crystal.",
-      "category": "hint",
-      "file": "hint-39603f19c4cfb0fbc9bbdd31.wav",
-      "pcm_sha256": "39603f19c4cfb0fbc9bbdd31c08f929dbb3b404e894766850a614d07a72e0ebf",
-      "request_hash": "fea2bdb5ce537a2b423e052e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "One lap takes about twenty-nine Earth years. A student who started a telescope log here could be showing it to their own kids by the end.",
-      "category": "hint",
-      "file": "hint-210ad1a8c0150b68021e0c73.wav",
-      "pcm_sha256": "210ad1a8c0150b68021e0c73d429d72c161b8152b4102759b986a4764411eb0c",
-      "request_hash": "37f154a068867f55ece5a1e3"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes more time to circle the Sun. Saturn on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-c59fd00c2a882b90640e0d4b.wav",
-      "pcm_sha256": "c59fd00c2a882b90640e0d4b31774fb373e87bd506a4d8f43ecec7c125172dfc",
-      "request_hash": "56ac9215c6b3aff900d396ba"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pitch a tent at the summer pole and you could wait decades for sunset, because this planet goes around the Sun tipped on its side.",
-      "category": "hint",
-      "file": "hint-c89b308ccfb845fef06fb32e.wav",
-      "pcm_sha256": "c89b308ccfb845fef06fb32ecd5137bb416ff99caced59d62bebcf6d754904e9",
-      "request_hash": "d501f7a0a76171f3b8599d08"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. The world in my story has a longer year.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-048a70c5d685be6d94fff576.wav",
-      "pcm_sha256": "048a70c5d685be6d94fff576474f74e45caa52222155d182a83e3094d4629e8e",
-      "request_hash": "6f744dda80082aee01d101ea"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Uranus on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-de8747b17b8ebf06b6dab966.wav",
-      "pcm_sha256": "de8747b17b8ebf06b6dab966ab9d2e18fc7cedea14633b6f7ef7c01e55fcbd0f",
-      "request_hash": "5aba4975c5c4eed759def0a2"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Uranus on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-524018107d09ad6b59e9acf6.wav",
-      "pcm_sha256": "524018107d09ad6b59e9acf6da29b1823b736694731b43f9883aafaaf2280f53",
-      "request_hash": "9930577f0e3012fe64732ec0"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes more time to circle the Sun. Saturn on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-f49143a5860dce52617b8b5c.wav",
-      "pcm_sha256": "f49143a5860dce52617b8b5cc00e1c0eec0640c9b9ce10980a63f91134243feb",
-      "request_hash": "936796af06d555e846d2265c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes more time to circle the Sun. Saturn on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-39ee0fef19e213341afb8576.wav",
-      "pcm_sha256": "39ee0fef19e213341afb8576f2b2c8101281459f7dffd7edd78c259623c9e4fb",
-      "request_hash": "52ce7979716ab1817bababb6"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Uranus on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-55cf95b7e62f50b7b61870ef.wav",
-      "pcm_sha256": "55cf95b7e62f50b7b61870efbdc3c70847b061205eb6deb551a2349b5849f853",
-      "request_hash": "7a8f943234bd6061a7d25cf0"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune takes more time to circle the Sun. Saturn on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-2a4afed148ad6f492ccc2156.wav",
-      "pcm_sha256": "2a4afed148ad6f492ccc21561faeee662277b3eb035720b11489bee8b5151f5d",
-      "request_hash": "978433dbdd2d128db696c455"
-    },
-    {
-      "emotion": "neutral",
-      "text": "One local birthday candle stands for about a hundred and sixty-five Earth years.",
-      "category": "hint",
-      "file": "hint-51862bca9ddb15db4095d60d.wav",
-      "pcm_sha256": "51862bca9ddb15db4095d60dc00aebbf068a09d1f2a5f52349131b4554301de4",
-      "request_hash": "063c95ed5152814f79eb7274"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Neptune on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-0a942b1c2d27af1f8b50f861.wav",
-      "pcm_sha256": "0a942b1c2d27af1f8b50f8618a6d74b7ff6a355b7345ff28d7f1a29d1a5e9db8",
-      "request_hash": "c91809fecb8c327522b8e0b9"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Neptune on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-bb71eb1c1b748f2620e9b95c.wav",
-      "pcm_sha256": "bb71eb1c1b748f2620e9b95cfdb11eca6c8ec7f448867400b440dbd42cc75dc3",
-      "request_hash": "2233b08244ef0de44c2ec867"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune takes more time to circle the Sun. Saturn on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-0dcc0de536fb36ee30f64010.wav",
-      "pcm_sha256": "0dcc0de536fb36ee30f64010479520acc488d51e3d1cdf3103f5a86146cc2b79",
-      "request_hash": "e0005020548ab585b9c440ee"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune takes more time to circle the Sun. Saturn on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-7ddb988e50b356a95cc876c5.wav",
-      "pcm_sha256": "7ddb988e50b356a95cc876c5e0bd42d70aafd063d33adc75be28cc41ef346261",
-      "request_hash": "2da935a6217ce28a7dce6754"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Neptune on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-3b5984be116cda1e1f715cdc.wav",
-      "pcm_sha256": "3b5984be116cda1e1f715cdc34a4fde140a3e66c0cab216f96ea05d6d550401f",
-      "request_hash": "b24ac294149168ac5d8f2563"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Here’s a moment from my trip. My scanner found that gas or ice makes up a big part of this world.",
-      "category": "story",
-      "file": "story-f071269af8d3e91e2ba8f932.wav",
-      "pcm_sha256": "f071269af8d3e91e2ba8f932ec2cf36dd155d80b773bb759f1de8424361d852b",
-      "request_hash": "2bd4c54c79b55d370f4ffc31"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Saturn on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-f47e346aef1e0083de8b18f4.wav",
-      "pcm_sha256": "f47e346aef1e0083de8b18f4a37825f80bf4346de62bfb5332aa5b9d0ab290ec",
-      "request_hash": "8b0a86226d6e63a52c7b05b0"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Let me tell you what it’s like back home. My scanner found that gas or ice makes up a big part of this world.",
-      "category": "story",
-      "file": "story-92b11f96a3fdb497c4c49f90.wav",
-      "pcm_sha256": "92b11f96a3fdb497c4c49f90dc336bb28c5ceb1138bc43bb3035d45b5749a93b",
-      "request_hash": "1be3db2de34b29889bf777cd"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes more time to circle the Sun. Ceres on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-293eede566cfa5699e9dbf82.wav",
-      "pcm_sha256": "293eede566cfa5699e9dbf82aa19e59603602a461d4360e907667a3faaaa7489",
-      "request_hash": "a4d87e9301ecdebac4501a9e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes more time to circle the Sun. Ceres on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-5abbc5a3917695f7dc3ded27.wav",
-      "pcm_sha256": "5abbc5a3917695f7dc3ded278450cd0eeb47b75cde044652a96fe78ae7565dd8",
-      "request_hash": "ed3a726b4324106b346104d0"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Saturn on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-f164b17e759dc9fb2575372d.wav",
-      "pcm_sha256": "f164b17e759dc9fb2575372d533225fb0fb53c870ef34163777d6a43f2ebd534",
-      "request_hash": "af66b54a6263c3aff016561b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Saturn on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-202a767497a8a364c66750aa.wav",
-      "pcm_sha256": "202a767497a8a364c66750aa85827e3abcf6e8c7a4c08d69e2bf6973b813a9f5",
-      "request_hash": "d623c69eb1fa7191f0481de7"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes more time to circle the Sun. Ceres on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-3ca736ad941962b10ec247f7.wav",
-      "pcm_sha256": "3ca736ad941962b10ec247f768dd6b029a35a0e975521ecb00ad5a025d602608",
-      "request_hash": "6023156abfd0260b0dd7bb5a"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto takes more time to circle the Sun. Saturn on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-db8af264a7f48fbcfa2a974b.wav",
-      "pcm_sha256": "db8af264a7f48fbcfa2a974b6e6e754fcce11ccc5e2b1462ec2e35fa8e5df581",
-      "request_hash": "fc5e36e6d2511e93f7881508"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Pluto on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-3aac83ffb33edf12c3f8804a.wav",
-      "pcm_sha256": "3aac83ffb33edf12c3f8804a9a29c7bf77e9cdb7e8a5fd6d0db3388bc1e1169a",
-      "request_hash": "5389b320477a681a2a5cce3d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Pluto on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-6524ae0e72bdd163f4be7529.wav",
-      "pcm_sha256": "6524ae0e72bdd163f4be752935e0f3d9d810f85c304bb4b52da23bfd0866cd64",
-      "request_hash": "9b9abb1cc0b322f4c2957f82"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto takes more time to circle the Sun. Saturn on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-51f96c0e1ebaf85ec56156bb.wav",
-      "pcm_sha256": "51f96c0e1ebaf85ec56156bb7c5499f8221b41c1199709c63499fc8a5f568d79",
-      "request_hash": "dc0196dba9a624edbfe44b8b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto takes more time to circle the Sun. Saturn on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-db522597ec08713e166504e1.wav",
-      "pcm_sha256": "db522597ec08713e166504e1c5f41ae8c73eaf1210cb08ab688edd89b560f8aa",
-      "request_hash": "20eea4b98b812da285d11ef4"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Pluto on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-ffeb32bee3898808786f8f69.wav",
-      "pcm_sha256": "ffeb32bee3898808786f8f69fbfa216525892a7c48f4f0bb4d6255ee772f5ddc",
-      "request_hash": "87698b23b2413eefba23755d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Saturn on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-eeff9a5a83918d7ecc784de7.wav",
-      "pcm_sha256": "eeff9a5a83918d7ecc784de7906cbc2b66f01a1560cac6c68c24dbdf27708ee3",
-      "request_hash": "d1a785241b40795075865f56"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Haumea on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-6984a2d3454e9fa9f1b9a66b.wav",
-      "pcm_sha256": "6984a2d3454e9fa9f1b9a66bf641a962ded98b0237e1f4e8dfc11ba80f74c026",
-      "request_hash": "c7f2a8054dce585f813bbd8c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Haumea on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-c138a9ead93a38413a1b314e.wav",
-      "pcm_sha256": "c138a9ead93a38413a1b314eb80127e7975d4c6fa24149ab45b80d7738ed16aa",
-      "request_hash": "2c1841300529ce8e7930f929"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Saturn on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-0b9a1f2be3bbf1b0b4a0564b.wav",
-      "pcm_sha256": "0b9a1f2be3bbf1b0b4a0564bce4b5fba0e9114d870599b462c6f5fafc0a964c5",
-      "request_hash": "6007bc24dc9fb9a5782fa35c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Saturn on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-641f9bf2fdefbd98a05db851.wav",
-      "pcm_sha256": "641f9bf2fdefbd98a05db851656b970a23a5074e5a7b418f9545417554d7ac0c",
-      "request_hash": "dd32c74e08219bad7419a71f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Haumea on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-c753055ce77a6ce045f71bf5.wav",
-      "pcm_sha256": "c753055ce77a6ce045f71bf5945e80792ea24b40cb81181fb136f29c170cb384",
-      "request_hash": "d634c3798e539af016a20d71"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Saturn on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-f748235b2734fbea224f0aab.wav",
-      "pcm_sha256": "f748235b2734fbea224f0aab43cddb4483c6d4d47652205ac964a0cab6f59973",
-      "request_hash": "adb0c219a115dc39d6d76e96"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Makemake on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-0ac510fc10910b2db4bc6676.wav",
-      "pcm_sha256": "0ac510fc10910b2db4bc66762c7ec8677bb74233f6e4d3289490a40157f3f26a",
-      "request_hash": "833305e3b1856be73e03facc"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Makemake on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-eaf846a0ad1756309d5483e1.wav",
-      "pcm_sha256": "eaf846a0ad1756309d5483e12d12965a3e71d8c27b083889afd41a1c1c143006",
-      "request_hash": "63239bc08792fb836ad933ca"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Saturn on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-3ec2db9388d19791885371b6.wav",
-      "pcm_sha256": "3ec2db9388d19791885371b64b84fb6a3e92aa4b4fdce464c906959fefe63ab3",
-      "request_hash": "187ed103f163f5d2310f41de"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Saturn on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-9037a1e53e4e4216a42d9733.wav",
-      "pcm_sha256": "9037a1e53e4e4216a42d9733c4fb9ae14b737c08f91fa3d1bf15f7c71adf36af",
-      "request_hash": "e9dcf7815191fa36b8db70ce"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Makemake on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-4524b42981e6f181a6cc963c.wav",
-      "pcm_sha256": "4524b42981e6f181a6cc963cd6ab4593072dfa892309a00f4466b0fc340a9c2a",
-      "request_hash": "f1465f3b2064c10ea3534bcf"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Saturn on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-7a14201c239ec8cc3d578d0d.wav",
-      "pcm_sha256": "7a14201c239ec8cc3d578d0d1f9d7756d839a0c66dc68f7eae80d3f3ed8ec2e0",
-      "request_hash": "bc68b8a82f11630a9bec6e66"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Eris on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-ebf2c5431d0c896d926b0d98.wav",
-      "pcm_sha256": "ebf2c5431d0c896d926b0d980a90aa559d962f2adee21b3564578240382ce783",
-      "request_hash": "8a7c0c84ae9b880f1db2982e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Eris on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-7fba27595cbe7930e4f38cff.wav",
-      "pcm_sha256": "7fba27595cbe7930e4f38cff48dbf2f34ed12d297e6ed8ee10b0915a162a19d9",
-      "request_hash": "d11cc58586b4d7c0b338b45e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Saturn on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-1359096d32fe5e7582947113.wav",
-      "pcm_sha256": "1359096d32fe5e7582947113359de555cff1ff2e14f0b771fcf9a83abc7b409b",
-      "request_hash": "04c78926a5327ec6a0b0a78d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Saturn on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-74aff742793cabe878636c04.wav",
-      "pcm_sha256": "74aff742793cabe878636c0421a35666c86e70d3634b5c21f4e90c90ea91e22b",
-      "request_hash": "ce224d0410f7ee76e041de7d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn takes less time to circle the Sun. Eris on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-3c4f34eb71617f7052e1c18b.wav",
-      "pcm_sha256": "3c4f34eb71617f7052e1c18bd8861ed477be23265026aa026a69f21ff3db24b5",
-      "request_hash": "ec372b949711d97b88a33e3d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Uranus on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-29470ecd93c66506bd7de887.wav",
-      "pcm_sha256": "29470ecd93c66506bd7de88733ddffb4b8afae3ae19859b71988c53782f229a5",
-      "request_hash": "e646efa903b2fe19afc4a79f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes more time to circle the Sun. Ceres on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-71cbdaba6cbed8d21e8ccf68.wav",
-      "pcm_sha256": "71cbdaba6cbed8d21e8ccf680f1766682be099872004c46dad26b2e22f9f16a3",
-      "request_hash": "3052370f74304bf342b42cbe"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes more time to circle the Sun. Ceres on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-f4986c250625c149876c5cb4.wav",
-      "pcm_sha256": "f4986c250625c149876c5cb4dd5984df16c79c5c3b899c0bc292376b24c1cc37",
-      "request_hash": "be378ed601d61f45541a2cd6"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Uranus on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-7669b50130fa21566f341913.wav",
-      "pcm_sha256": "7669b50130fa21566f341913754f03d63419c9d3f8425213cf66bf12476c8e87",
-      "request_hash": "96f6ab629c671abfc72e81d2"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Uranus on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-a0d552e94afc6c8d1543cd1b.wav",
-      "pcm_sha256": "a0d552e94afc6c8d1543cd1bcdb8dbc29f3c86717a5c87db1a2bb8a082dc810b",
-      "request_hash": "fafd86b67c0c2c18419687dc"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes more time to circle the Sun. Ceres on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-57a7415ea81b8307a4677c11.wav",
-      "pcm_sha256": "57a7415ea81b8307a4677c11a2774bf23a40c465b50b671535e22b5eaff9162e",
-      "request_hash": "59a135e51dff0d7622a6853e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto takes more time to circle the Sun. Uranus on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-81c26164c8575065655b2a61.wav",
-      "pcm_sha256": "81c26164c8575065655b2a61a907ff2e40a38235a4259de015d84e02b4a52c7b",
-      "request_hash": "c52bea55d72215d296ed64df"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes less time to circle the Sun. The world in my story has a longer year.",
-      "category": "wrong-guided",
-      "file": "wrong-guided-0b921ff6b4cdd8d46b685530.wav",
-      "pcm_sha256": "0b921ff6b4cdd8d46b68553005f3ca336fbe711909e61f8853837ef24f0dcacf",
-      "request_hash": "0ccc6c87cfc10f48b61ffb27"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes less time to circle the Sun. Pluto on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-58c6de8573777450a3cdd085.wav",
-      "pcm_sha256": "58c6de8573777450a3cdd085c975cd4684165ad66db391b5589a394b1135c06b",
-      "request_hash": "02b2da4adab7ab51e8a09c8b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes less time to circle the Sun. Pluto on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-1bcc4fc995a10ceddf3a77e7.wav",
-      "pcm_sha256": "1bcc4fc995a10ceddf3a77e7a4519cd67506dd91cf063ad315109c1c02ada8e2",
-      "request_hash": "f7dbb60951af01da4b6b9d5b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto takes more time to circle the Sun. Uranus on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-51dad0c77d3c092ae390718e.wav",
-      "pcm_sha256": "51dad0c77d3c092ae390718eeeeab4e2d1b52af6378280f53acfc942b202cf45",
-      "request_hash": "5c1f3614e23a32748ff3e121"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto takes more time to circle the Sun. Uranus on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-b78fff24f4c61e844f6e698b.wav",
-      "pcm_sha256": "b78fff24f4c61e844f6e698b8049a5cc4a3f5bc152c75eb936515df32632e95b",
-      "request_hash": "63f122dc05b2090341d79373"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes less time to circle the Sun. Pluto on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-5b09ec9041e2fdf71bc8df65.wav",
-      "pcm_sha256": "5b09ec9041e2fdf71bc8df6504c70029592f7f3e7ee7ee5537c6b05bf6efef20",
-      "request_hash": "70a7f4bffc71720ff0a19745"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Uranus on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-464fe28dc4c409626c55f050.wav",
-      "pcm_sha256": "464fe28dc4c409626c55f050d657976e9f043f477b2966a5f2cf35c8b90abaf6",
-      "request_hash": "b992ad789f08891b11b9ea0b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes less time to circle the Sun. Haumea on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-847934737f6d89ac0a7fe9c4.wav",
-      "pcm_sha256": "847934737f6d89ac0a7fe9c452a42f93f11fc0702b2ebca13f6a0beb0d75db34",
-      "request_hash": "998c0c9e964b481f31d4ef5b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes less time to circle the Sun. Haumea on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-59ff24ade5b2b15487abdd94.wav",
-      "pcm_sha256": "59ff24ade5b2b15487abdd946b2a3a8d36ea70e26f4de783b0a734659dee6889",
-      "request_hash": "f3ea55d1309f5db69a49aaa4"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Uranus on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-e25469c81befe50313e46f1a.wav",
-      "pcm_sha256": "e25469c81befe50313e46f1afd12af3247687bd7ec5d20b5add9fae309928645",
-      "request_hash": "43c1e28fd8e617c6daea9aa4"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Uranus on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-a4a4aaaacc113be3da7ae002.wav",
-      "pcm_sha256": "a4a4aaaacc113be3da7ae0020d41d72b17dc3fe20c6489e939e16cf8c5e19d05",
-      "request_hash": "5bdc076e2b995c4594aa425f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes less time to circle the Sun. Haumea on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-78282c3e456698cf5dd8b06b.wav",
-      "pcm_sha256": "78282c3e456698cf5dd8b06b8d34a5fcadc70b229573729355a0fc192556fd9f",
-      "request_hash": "3528c096d5c8dce0891d62da"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Uranus on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-f8a7d5080d339cb96284cc8f.wav",
-      "pcm_sha256": "f8a7d5080d339cb96284cc8f76063a07282b9768e6e38d11c87929ae737ab72c",
-      "request_hash": "2968c8a0c362fb615e221d61"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes less time to circle the Sun. Makemake on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-1abb8f64b04923c4a01566ca.wav",
-      "pcm_sha256": "1abb8f64b04923c4a01566ca4f673f1694a1e2f31982111dfb03ef9fbe391c1d",
-      "request_hash": "0497e67b1a74e0fc0452dc99"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes less time to circle the Sun. Makemake on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-61c85f4c136327044c9cc32d.wav",
-      "pcm_sha256": "61c85f4c136327044c9cc32de9b8ce67ccc8e919fa9b5310bda09585f95ea509",
-      "request_hash": "c73ebe00051b29ed3a7af373"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Uranus on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-48dee6433eff0be74a249edb.wav",
-      "pcm_sha256": "48dee6433eff0be74a249edbd0ac25f448d99862fbcabba2b58ccf292176f5e1",
-      "request_hash": "267a2811188d438409569ae0"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Uranus on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-1ec3e6ca5ddf3a7310ceeb6a.wav",
-      "pcm_sha256": "1ec3e6ca5ddf3a7310ceeb6a2c61a8fc5c066c7d203a2dfac7e54e7dc0e215ee",
-      "request_hash": "8753ae9b61700307f669a79c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes less time to circle the Sun. Makemake on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-b71dd90ab1245028baf94fe8.wav",
-      "pcm_sha256": "b71dd90ab1245028baf94fe84793ad351c8b5cced6f6a7258d7cc6ac99f93351",
-      "request_hash": "1e33cb66ec4941eda9e656e0"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Uranus on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-da0d5d6ffd54c576ea365df1.wav",
-      "pcm_sha256": "da0d5d6ffd54c576ea365df14048c86ee8877a8a5a23a05dae45186cd9b35979",
-      "request_hash": "173d3bbb5ea672dccecb3a8a"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes less time to circle the Sun. Eris on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-4203fc73ae19ef62200e2819.wav",
-      "pcm_sha256": "4203fc73ae19ef62200e28196c7f610ac97f59dc411eb1d6f72db001c04eb9ef",
-      "request_hash": "916e9ae0b0e5c6d0cd057db3"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes less time to circle the Sun. Eris on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-cb77596de6b5041a6bfca7dc.wav",
-      "pcm_sha256": "cb77596de6b5041a6bfca7dcc9980e34164f6f04b72f589eedfc296e5322f2ad",
-      "request_hash": "5da6b0a9cb1c366647fada02"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Uranus on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-6dc03acb16f600a14d43be8b.wav",
-      "pcm_sha256": "6dc03acb16f600a14d43be8b47abc275d8cd8185be901c486d9f6f69685f2bc4",
-      "request_hash": "1c864a2eb898e54dc980a1b9"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Uranus on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-825050551f8d7bb5c3327fc9.wav",
-      "pcm_sha256": "825050551f8d7bb5c3327fc9c2f8e9e3c0b52097e62820ed971d9afa8037639a",
-      "request_hash": "626765a69294c7059387dd9e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus takes less time to circle the Sun. Eris on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-1049c3bd6666b263d1a6a441.wav",
-      "pcm_sha256": "1049c3bd6666b263d1a6a4416ddb24b6b0a1e0a5b6f32638ba5ea2f3e876e66a",
-      "request_hash": "b047e3585d39c06f72f47246"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Neptune on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-ab09d48353073172c6c5018d.wav",
-      "pcm_sha256": "ab09d48353073172c6c5018d233cf076a4e623966282daf1747ce3f16194364e",
-      "request_hash": "8db011d27b6a42cc18a31836"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune takes more time to circle the Sun. Ceres on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-12620df1c74e2f247e80a7bb.wav",
-      "pcm_sha256": "12620df1c74e2f247e80a7bb153f8081ea89168441abe695e6a74c520e41bf31",
-      "request_hash": "89cfe42c7051c3852e1c7ce7"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune takes more time to circle the Sun. Ceres on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-22aede81b888eb4871825c82.wav",
-      "pcm_sha256": "22aede81b888eb4871825c82f756aa4cf9e4c5603915904625e2d129bcc64306",
-      "request_hash": "11e8015bcd5db4e34e98bf9e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Neptune on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-69d91f66e2ec45dd1111c36b.wav",
-      "pcm_sha256": "69d91f66e2ec45dd1111c36be5ec3887991faae1da9e2b0e94b6f8e996e8913c",
-      "request_hash": "2afb53cdb735bb0507ae9c24"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Neptune on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-27215bb569ac7243502f28ef.wav",
-      "pcm_sha256": "27215bb569ac7243502f28ef71f1082666d23c3a636bf3396536f0330cb41c72",
-      "request_hash": "d022b074d6e1e6b637eda78e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune takes more time to circle the Sun. Ceres on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-41bb690a4bc24674c9f7f593.wav",
-      "pcm_sha256": "41bb690a4bc24674c9f7f593e7e8b060f549b34ec65e67e924282e5369a39e20",
-      "request_hash": "023229444faa336f62b81384"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Ceres on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-ea3c49d1f10b076eb81f43fc.wav",
-      "pcm_sha256": "ea3c49d1f10b076eb81f43fc3e20b76fd3ae94080ece0d730b3d21c8c4ea185a",
-      "request_hash": "ef988000e35388b67f1306a4"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Haumea on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-31c2cdf54aaa9f16ddea1f4a.wav",
-      "pcm_sha256": "31c2cdf54aaa9f16ddea1f4a2212970cb001d3474087991d1ac9bbf1493a08ce",
-      "request_hash": "374aa33ee1c783ee61432d22"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Haumea on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-3a7217107b47a1c42da0957d.wav",
-      "pcm_sha256": "3a7217107b47a1c42da0957dfe081fffe882aaeb792fdf49c29a61e3dade6411",
-      "request_hash": "489903537edc859894cf019a"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Ceres on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-25babf57176c5733b886a977.wav",
-      "pcm_sha256": "25babf57176c5733b886a977bdafbcf442ce5886a045ce54c3dc9816a876aec6",
-      "request_hash": "647b09b1d0657251ac739485"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Ceres on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-635784dc006a6ae041726621.wav",
-      "pcm_sha256": "635784dc006a6ae041726621fdd1ed3475a4bbf37ca50e1cab4ee8489545150d",
-      "request_hash": "3449e7496649f5f4d1c7f155"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Haumea on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-2129784d7fca839ad08a2aab.wav",
-      "pcm_sha256": "2129784d7fca839ad08a2aab473fc9ed6f198850423d1795cb485b2a7a4deafe",
-      "request_hash": "c8b642e3e99603ad1cfba38c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Ceres on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-48bb5002055d8984b87f0b3a.wav",
-      "pcm_sha256": "48bb5002055d8984b87f0b3a031e864e7ec72a8a4bcc1c4f7e3cd8bea62e0185",
-      "request_hash": "b0030a30842076a73ccfa161"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Makemake on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-efe20f0d3cd20bdd7865a5af.wav",
-      "pcm_sha256": "efe20f0d3cd20bdd7865a5af7f4357feb357d4aec75a95f1e023c244efbf7694",
-      "request_hash": "2bece58bcb73f5801ac7d26d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Makemake on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-b8f4bf76b390a830aaad9ff3.wav",
-      "pcm_sha256": "b8f4bf76b390a830aaad9ff32d3ea7d67720f35f5a3e60270f4cc2fd94db4fe8",
-      "request_hash": "221ddef28c6e588358b83eb3"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Ceres on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-2be9b4b2a0a9caec02d90ce0.wav",
-      "pcm_sha256": "2be9b4b2a0a9caec02d90ce0094bdc5f09bd4c7a075b4e4bda3c1b22c5ee8abd",
-      "request_hash": "80f5792667b9b44619af1438"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Ceres on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-8574997e45b75fcd7558bbb9.wav",
-      "pcm_sha256": "8574997e45b75fcd7558bbb9d1eafd1e93066c3acef6489464434baf7a2c4424",
-      "request_hash": "843a974cd4150129554f9c51"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Makemake on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-a05b661e28cd9baecc572d4b.wav",
-      "pcm_sha256": "a05b661e28cd9baecc572d4b49ace7472be732be4c79bc873daa963c8e36bf30",
-      "request_hash": "96ee2539eeed0634aa24a5a4"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Ceres on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-6b12c8f0be7e588582e95c10.wav",
-      "pcm_sha256": "6b12c8f0be7e588582e95c106dc135cdab5c2db8f4a0eba268e324974a8d96cb",
-      "request_hash": "188fc6b09e1580e903c85f53"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Eris on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-8a5ffe595b04e7d1994e9dc5.wav",
-      "pcm_sha256": "8a5ffe595b04e7d1994e9dc551a29b2d1cd5fc552a00c70201b28e30342e461e",
-      "request_hash": "7201e51a1c132ebb396b4460"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Eris on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-7afd8e664c8271facf83ccd9.wav",
-      "pcm_sha256": "7afd8e664c8271facf83ccd9e93b4826fcefda278f961ba311fd1e67d90cfc90",
-      "request_hash": "cfe138f0d7cd2aea0011f97f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Ceres on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-36188135413a88452108b010.wav",
-      "pcm_sha256": "36188135413a88452108b010f0dbb6bfcd0dfe002bc89014196e154ca1053046",
-      "request_hash": "8207d5530235c1d4c6b1e51a"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Ceres on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-add5c81861733d8580de5654.wav",
-      "pcm_sha256": "add5c81861733d8580de56542985b12be83f566d0a0d310673791c065169ae6d",
-      "request_hash": "95c8e4624c404f3234d84f56"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres takes less time to circle the Sun. Eris on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-a1c6619623dd1162477e22e2.wav",
-      "pcm_sha256": "a1c6619623dd1162477e22e2dbd0f1b0dc908f337ceda2cd827249c84414b66d",
-      "request_hash": "51d2896c09c28bff62cc17c5"
-    },
-    {
-      "emotion": "neutral",
-      "text": "My gauge reads about ninety times Earth’s air pressure at the surface.",
-      "category": "hint",
-      "file": "hint-a78583a14f4065ce6003c286.wav",
-      "pcm_sha256": "a78583a14f4065ce6003c2864736a571a124a0c36f8c0f78e7d0ec5c6afa18a6",
-      "request_hash": "c465c7e443e7e362de4dcf2c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "I waited until midnight to fix my landing gear. The ground was still scorching hot.",
-      "category": "hint",
-      "file": "hint-596af7c14662e23173012162.wav",
-      "pcm_sha256": "596af7c14662e23173012162e5fa8f73577e591d3268de1d5bdc8db128e184df",
-      "request_hash": "d01e1eb6570e86a76c8c52c2"
+      "file": "wrong-guided-f616a59b94122ac83e56a550.wav",
+      "pcm_sha256": "f616a59b94122ac83e56a550000971039fc03d0387d5402017daa69e742e453a",
+      "request_hash": "607566512be0b626400e0c0c"
     },
     {
       "emotion": "celebrating",
@@ -2723,595 +275,235 @@
     },
     {
       "emotion": "neutral",
-      "text": "Mars is cooler than my world. Venus on card A has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-8b8e81414c904ec14a476d8e.wav",
-      "pcm_sha256": "8b8e81414c904ec14a476d8e269d4f7d61ad2bf45a6052a2ee83422fa66a1727",
-      "request_hash": "25ad27c06ac105afcc92f489"
+      "text": "I found a slow river of ice made from nitrogen.",
+      "category": "hint",
+      "file": "hint-d293050c31e54ce8449f6c07.wav",
+      "pcm_sha256": "d293050c31e54ce8449f6c073ae1227de75bef8e4d0031e122cf2e08b7688249",
+      "request_hash": "dc7099a12696d44896960dc6"
     },
     {
       "emotion": "neutral",
-      "text": "Jupiter is cooler than my world. Venus on card A has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-2efebd67e6ef108e3975870b.wav",
-      "pcm_sha256": "2efebd67e6ef108e3975870bd4fd90adcc0e7e9ad038609a743ec0aad551d234",
-      "request_hash": "aa24043d8f3ccd29e1d37025"
+      "text": "One lap around the Sun here takes about 250 Earth years.",
+      "category": "hint",
+      "file": "hint-3be22cb040d1c4a8c7abb7e6.wav",
+      "pcm_sha256": "3be22cb040d1c4a8c7abb7e6e320fec014ceb17eeca5d301d69519651e139788",
+      "request_hash": "85939b8a8489916ae66d0dd6"
+    },
+    {
+      "emotion": "neutral",
+      "text": "Check Saturn against the clues you’ve heard. Try another card.",
+      "category": "wrong-guided",
+      "file": "wrong-guided-43a035370105c7dbec8d6e81.wav",
+      "pcm_sha256": "43a035370105c7dbec8d6e81ed4ea441ab3089fe6a29598612783bfb77253941",
+      "request_hash": "62fcf94632b091386505137b"
     },
     {
       "emotion": "celebrating",
-      "text": "Congratulations, crew! You found my home planet, Venus!",
+      "text": "Congratulations, crew! You found my home planet, Pluto!",
       "category": "correct",
-      "file": "correct-8cc2970e277bc33f1858bb02.wav",
-      "pcm_sha256": "8cc2970e277bc33f1858bb02f5deb62aa5ca83374c0df5edde9d3de5d8fa26bf",
-      "request_hash": "7e6f054a6d056016f9872e0f"
+      "file": "correct-43d0d0118f4e452798c67bf8.wav",
+      "pcm_sha256": "43d0d0118f4e452798c67bf89eaddb47bcb75f0221de9995c89143e94b25b777",
+      "request_hash": "9f5074148ed0c1a2d124fa6e"
     },
     {
       "emotion": "neutral",
-      "text": "Venus is warmer than my world. The world in my story has a lower temperature.",
+      "text": "My world is Venus on card B.",
+      "category": "wrong-direct",
+      "file": "wrong-direct-631c4b23bac9b66f05139251.wav",
+      "pcm_sha256": "631c4b23bac9b66f051392513a488aa775ee3606fb0be211455404f468469f43",
+      "request_hash": "15506fd685357686a34012d6"
+    },
+    {
+      "emotion": "neutral",
+      "text": "My world is Pluto on card C.",
+      "category": "wrong-direct",
+      "file": "wrong-direct-52d5eae2c1cb14c17588d3c6.wav",
+      "pcm_sha256": "52d5eae2c1cb14c17588d3c6f1961816020bbaba76b30f532c88ab42b2f3e48b",
+      "request_hash": "193d0a9019c4e666a49cc5bf"
+    },
+    {
+      "emotion": "neutral",
+      "text": "I had to fly through thick clouds to see what was below.",
+      "category": "hint",
+      "file": "hint-07338e320673bdc4731dc9c3.wav",
+      "pcm_sha256": "07338e320673bdc4731dc9c3325c9adcffdeb937fd39f0196afa594e28c209fa",
+      "request_hash": "7c8ae3e335a02b5784f54a46"
+    },
+    {
+      "emotion": "neutral",
+      "text": "I spotted a giant red storm swirling below my ship.",
+      "category": "hint",
+      "file": "hint-90cd915a3fbe58f2fdb22cd5.wav",
+      "pcm_sha256": "90cd915a3fbe58f2fdb22cd5ebc089a1cf3fd79c2d3a16153d28d630e632cef5",
+      "request_hash": "63b42db663a42b5f1eb58f07"
+    },
+    {
+      "emotion": "neutral",
+      "text": "One lap around the Sun here takes about 12 Earth years.",
+      "category": "hint",
+      "file": "hint-38d2d02536da4cf1a121ecf3.wav",
+      "pcm_sha256": "38d2d02536da4cf1a121ecf35fcd5698b787ce6756eab59a73d7d3887ebc3be6",
+      "request_hash": "15870f1fff95ac16b0fdef0c"
+    },
+    {
+      "emotion": "neutral",
+      "text": "Check Neptune against the clues you’ve heard. Try another card.",
       "category": "wrong-guided",
-      "file": "wrong-guided-a5e0f2a4a0dd26d8c6f20b55.wav",
-      "pcm_sha256": "a5e0f2a4a0dd26d8c6f20b55bffe58aaaec6da08cccc1758194a7b38f14d809e",
-      "request_hash": "7b0d08c96650fc7043521b61"
+      "file": "wrong-guided-73f456ec12f8dbea1da60caa.wav",
+      "pcm_sha256": "73f456ec12f8dbea1da60caaeadc0401ccad0adfe05767386110a66c414ee6f6",
+      "request_hash": "27ce7648d98170be56dbfcd3"
     },
     {
       "emotion": "neutral",
-      "text": "Venus is warmer than my world. Mars on card B has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-9dd95776bfab4fa23c8a78a9.wav",
-      "pcm_sha256": "9dd95776bfab4fa23c8a78a93fd8f842fbb6b0ca3a3822526aa16360ab604cb1",
-      "request_hash": "1cfb50458e7f4a37be544ea9"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Jupiter on card C has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-c0725cfada3ed69837e022f1.wav",
-      "pcm_sha256": "c0725cfada3ed69837e022f13654d6bfe8eb4aa01f3112c37bd0cd1e7d722480",
-      "request_hash": "4bc990f639c1340b7c887e31"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Jupiter on card B has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-dd5139bc1044c17906680bd4.wav",
-      "pcm_sha256": "dd5139bc1044c17906680bd4aa88d92b90e5362e9dfa6b68f26719190c265ebd",
-      "request_hash": "8a782bef8ebb530fb21fb7c1"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Mars on card C has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-1dd707335b93451d9127d53c.wav",
-      "pcm_sha256": "1dd707335b93451d9127d53cd6ac8e8dd9bb253095d26af43656606bc8a1249a",
-      "request_hash": "e3dd898c2359ce3fdeeabcbe"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Mars on card A has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-a1b38b21fe7c9378e102dc2f.wav",
-      "pcm_sha256": "a1b38b21fe7c9378e102dc2faaec8c16a5af9164854f042d5a4fd786f9c5e57c",
-      "request_hash": "c51f08f96e6bee5ffaf45c00"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars is cooler than my world. Venus on card B has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-c052ae00411f4d871788deb3.wav",
-      "pcm_sha256": "c052ae00411f4d871788deb3bc5b4219fc591868d30f1af3f37e36f7d2ad9e3e",
-      "request_hash": "966d0fc9b582f5769fa45ac3"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter is cooler than my world. Venus on card B has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-c0772e10a64cde77247898ab.wav",
-      "pcm_sha256": "c0772e10a64cde77247898ab8a8930c0f529779bd1eedf2da5292dda71fe9e25",
-      "request_hash": "e24370f8dd7f8cfd87f1fc59"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars is cooler than my world. Venus on card C has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-337145f1a96ae2265d94adfc.wav",
-      "pcm_sha256": "337145f1a96ae2265d94adfcc4f5f9cdd395c49c914e553feb8e8e1f842aa36b",
-      "request_hash": "f01716cef2b942f48022b44d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Jupiter is cooler than my world. Venus on card C has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-0e743b7fe0f0764a5659eabc.wav",
-      "pcm_sha256": "0e743b7fe0f0764a5659eabca411571656d60488cf0cde2dd29555af8b8ae132",
-      "request_hash": "9bcbc21bf638359d8f3c9b1e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Jupiter on card A has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-b501c83cc8e52a58a88798a5.wav",
-      "pcm_sha256": "b501c83cc8e52a58a88798a5320024f83514f11e22bdad36acedf5a5c7b70523",
-      "request_hash": "b8c0d51e483e50b9113188dc"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn is cooler than my world. Venus on card A has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-63bf5b5a9f048b54ccb359fb.wav",
-      "pcm_sha256": "63bf5b5a9f048b54ccb359fba4a2e885921085dee042c4e65725d0de4d9aced8",
-      "request_hash": "8db95528a4199a646482c662"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Saturn on card C has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-14c5ddc023fbf5244808b9a8.wav",
-      "pcm_sha256": "14c5ddc023fbf5244808b9a866ee7818f2b54cf5ccc6427d356703864748d095",
-      "request_hash": "e9f52b171ae4b071cb615316"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Saturn on card B has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-a238bd8884f38d6e7f5368f8.wav",
-      "pcm_sha256": "a238bd8884f38d6e7f5368f8bfd0fc93a03022ce844a74864703cc8ece4d6a29",
-      "request_hash": "0c8cea438f8cd2d94a0a1aee"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn is cooler than my world. Venus on card B has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-483c18b3b9798c2e7a03c8b0.wav",
-      "pcm_sha256": "483c18b3b9798c2e7a03c8b03ba97781a93ab7ba3fffd815d7d9920144e420d2",
-      "request_hash": "d4b23bff3fcbd16d7bcf38a5"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Saturn is cooler than my world. Venus on card C has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-7d1efb4959762cf82f2a4e1f.wav",
-      "pcm_sha256": "7d1efb4959762cf82f2a4e1f50b908c7740f6d4b1b8b005311e8a7de0efc3728",
-      "request_hash": "d1a702e85d3f7e360149dab9"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Saturn on card A has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-f3c15b485e03ccff2b09af02.wav",
-      "pcm_sha256": "f3c15b485e03ccff2b09af02d656931d92393ad422073b6b1eabcdf019711bae",
-      "request_hash": "a4a211aed7316de73fd8473c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus is cooler than my world. Venus on card A has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-c85eaefbb71078b8c70afcad.wav",
-      "pcm_sha256": "c85eaefbb71078b8c70afcadc31e4dca8d38a0442dbf0370391b31f5b653d87a",
-      "request_hash": "bafdfa8be45d74bcab69502a"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Uranus on card C has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-176f949df5a6997b70312018.wav",
-      "pcm_sha256": "176f949df5a6997b703120187cd42ecbc03084fafe2deee9bc4a7d59ee257c42",
-      "request_hash": "d278046b9c3d3b0e2e60bbe3"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Uranus on card B has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-f0cd56a0324026ade4d2dacd.wav",
-      "pcm_sha256": "f0cd56a0324026ade4d2dacdc3a39ed7e4bc9eb6eef70fc817b77146ef8ac7da",
-      "request_hash": "d6092f01fe16b03d0a8e443c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus is cooler than my world. Venus on card B has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-19535db3f10b0966e2fcbb91.wav",
-      "pcm_sha256": "19535db3f10b0966e2fcbb91b921d4d8655064d1f07b314246fd035abb7ab4c1",
-      "request_hash": "481d3eb6913745f3dea72da7"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Uranus is cooler than my world. Venus on card C has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-d4d15254d27dab4fc13ced7a.wav",
-      "pcm_sha256": "d4d15254d27dab4fc13ced7aaaaff574d6240d676864558b1392a680a42a78cf",
-      "request_hash": "bda0d85d3764ae6d63d6ae29"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Uranus on card A has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-6956a1ab9f0562acc38b3901.wav",
-      "pcm_sha256": "6956a1ab9f0562acc38b3901a510beaf8198050f5e3433583bb759f6e5c8311d",
-      "request_hash": "7c7464027a8f8b8678f89a39"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune is cooler than my world. Venus on card A has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-07de656ee224de41ef848653.wav",
-      "pcm_sha256": "07de656ee224de41ef848653751cb9ec1c1c7e22ca1c712b6a594c4483dae1b0",
-      "request_hash": "bb6059d59716f3ed0abde5d8"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Neptune on card C has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-9980538f5eea61162fb66cf9.wav",
-      "pcm_sha256": "9980538f5eea61162fb66cf91ae9176aa8f08bbb892de69a8af8287352ec3257",
-      "request_hash": "49732bf3e462b54cab2d6f55"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Neptune on card B has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-fd42d9b3f73bfa75336d2797.wav",
-      "pcm_sha256": "fd42d9b3f73bfa75336d2797429551e09413587d63ae1d2fc85832fa43a21cc9",
-      "request_hash": "e5fe1d90f5629a0149f10314"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune is cooler than my world. Venus on card B has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-514d2c901463cb79311be980.wav",
-      "pcm_sha256": "514d2c901463cb79311be980e781cd94acee191b8af9232e81dea201fd2e39a4",
-      "request_hash": "8e933279d59c612a7af8e301"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Neptune is cooler than my world. Venus on card C has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-f1f08eb2adb0cfa249da87f7.wav",
-      "pcm_sha256": "f1f08eb2adb0cfa249da87f7736c278d8601e13f6587c6870dbc1824a10cb063",
-      "request_hash": "4015d070da25868befab900d"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Neptune on card A has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-3b5216132deac944dc7de1ab.wav",
-      "pcm_sha256": "3b5216132deac944dc7de1ab5d3703af9b67aa9b067918d75780347ebabfd019",
-      "request_hash": "25486056ce750584f9d22351"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto is cooler than my world. Venus on card A has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-d40e68c5ce6a4bccf75c1dd2.wav",
-      "pcm_sha256": "d40e68c5ce6a4bccf75c1dd28d905a319ece4f9bbbc7df1477b8da74a720fa5d",
-      "request_hash": "3d0fa9f29ac7d661f5a489aa"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto takes more time to circle the Sun. Mars on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-851bbbe2743279934704f678.wav",
-      "pcm_sha256": "851bbbe2743279934704f678f3bbcb8bd4e1da177edd868d27a758a9fffe6d81",
-      "request_hash": "c6bf3cddf12cdb6caafe7214"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Pluto on card C has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-4420cdf5a41f41b2211ed7a8.wav",
-      "pcm_sha256": "4420cdf5a41f41b2211ed7a80bb175934489e989cc1a8e14688d159058c2a954",
-      "request_hash": "bbaacd06c48aeec4c23da9a6"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Pluto on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-0f51c49c45f17eab3718f35f.wav",
-      "pcm_sha256": "0f51c49c45f17eab3718f35fae49352c58ddf3f455e07976eb835fa188d0c730",
-      "request_hash": "e1d9c9d503605ff511268045"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Pluto on card B has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-75bc3c61cbeae23dac851237.wav",
-      "pcm_sha256": "75bc3c61cbeae23dac8512376ef5498a639ee52751f74ce794861ea141eb9047",
-      "request_hash": "139d610da21aa6c37fb0f9b7"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Pluto on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-5d42e833d73106fd55841f4c.wav",
-      "pcm_sha256": "5d42e833d73106fd55841f4c70f1262947a26773d453f5e33b45661b17bfbabe",
-      "request_hash": "c2bc1cb853c95ab1d75b03b6"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto takes more time to circle the Sun. Mars on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-2dff8f35a53e2319ea5349a1.wav",
-      "pcm_sha256": "2dff8f35a53e2319ea5349a1f360bd5f1a414802bcd73a25378f87894fe3f793",
-      "request_hash": "1d495237ce27ac0dec53055c"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto takes more time to circle the Sun. Mars on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-3ef2ae92bf3419f56e50c345.wav",
-      "pcm_sha256": "3ef2ae92bf3419f56e50c34519bc8ed68ac3e4de22c30fd473ff79427c561e68",
-      "request_hash": "82cd4979c8b2a65a3e9ebdaf"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto is cooler than my world. Venus on card B has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-30156691267e7a0a4c5d0b8f.wav",
-      "pcm_sha256": "30156691267e7a0a4c5d0b8fc81bfdcc3efd28df918d7d96b888b3f890f223ea",
-      "request_hash": "365d51e2c5518dcecabfcb9b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Pluto is cooler than my world. Venus on card C has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-765b7292bb9b4aa043402d08.wav",
-      "pcm_sha256": "765b7292bb9b4aa043402d08fddbd9b2ab24bd5f989182be0e0403fd6ea2b4ba",
-      "request_hash": "696612fa25b94676c8fb7c49"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Pluto on card A has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-5469881e140769cf2f3c2726.wav",
-      "pcm_sha256": "5469881e140769cf2f3c2726998f32298d89ac242eb6c2b909cb8868d94cbcb2",
-      "request_hash": "bb8c87be48785125c6ab7770"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Mars takes less time to circle the Sun. Pluto on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-19d718839ddedc7037b8e76f.wav",
-      "pcm_sha256": "19d718839ddedc7037b8e76f80b93b3d0ca635bc31236b0b8f4d9203e50c7585",
-      "request_hash": "bd686ae6aea1cc78c78a5c92"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Venus on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-0acb869bb3048b9fc10e7faf.wav",
-      "pcm_sha256": "0acb869bb3048b9fc10e7faf653e5764595b8fde47b955859467db26b2b6414a",
-      "request_hash": "efc9e0befd65fb2414c86922"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus takes less time to circle the Sun. The world in my story has a longer year.",
+      "text": "Check Mars against the clues you’ve heard. Try another card.",
       "category": "wrong-guided",
-      "file": "wrong-guided-a0439c5f06c75a20b66cba2f.wav",
-      "pcm_sha256": "a0439c5f06c75a20b66cba2fac8d0570a49b1627330fca3ff22f50c061b5f03d",
-      "request_hash": "64304fc5fa600efde52a1367"
+      "file": "wrong-guided-b7d0cef2a73a95b227b18ad1.wav",
+      "pcm_sha256": "b7d0cef2a73a95b227b18ad137d874594a054a0e81caa753c60011fcaf408936",
+      "request_hash": "39f9b13d622fc728f0d9c382"
+    },
+    {
+      "emotion": "celebrating",
+      "text": "You found me on Jupiter, crew!",
+      "category": "correct",
+      "file": "correct-68b0cca80ec61ddd35e575be.wav",
+      "pcm_sha256": "68b0cca80ec61ddd35e575be10b7d74c554cc10ace65072a8808394afcef43b4",
+      "request_hash": "da91ef29a24e73af4913bdb0"
     },
     {
       "emotion": "neutral",
-      "text": "Venus takes less time to circle the Sun. Haumea on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-4eb7d7ef55521f377371c108.wav",
-      "pcm_sha256": "4eb7d7ef55521f377371c1085109df55343154d01eae237c8d61627e8c946842",
-      "request_hash": "93addb11b09cd7fbd054c574"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus takes less time to circle the Sun. Haumea on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-9d85d3fdb10074c031a94d85.wav",
-      "pcm_sha256": "9d85d3fdb10074c031a94d8546c97f7cf87b749e47863c1fed8d3612549dd311",
-      "request_hash": "367f2a37eba18ab58282128f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Venus on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-4dffa0f7b5547f687a58f48e.wav",
-      "pcm_sha256": "4dffa0f7b5547f687a58f48e440d9741b71cf9950069a4fd3ccb7160f6cc65df",
-      "request_hash": "37ab1e146832367fcc273f7f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Haumea takes more time to circle the Sun. Venus on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-af3da9b81fb0bcce2304dcf8.wav",
-      "pcm_sha256": "af3da9b81fb0bcce2304dcf8d6338e73139b94f24f6b0f20d330f0b8dd860629",
-      "request_hash": "547e450a697248f4d759783b"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus takes less time to circle the Sun. Haumea on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-9e1f470d6b08f9e25fccb415.wav",
-      "pcm_sha256": "9e1f470d6b08f9e25fccb41565636feff8b3ed82fb9a945b1d1c942294ae208e",
-      "request_hash": "cd9ae51936c763f49db3abaf"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Venus on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-69ddfd90340be535e24d9479.wav",
-      "pcm_sha256": "69ddfd90340be535e24d947934c2dc205ee9be5ec3a289c3ac0f59314aacea4a",
-      "request_hash": "0a373861ecf98057b51be576"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus takes less time to circle the Sun. Makemake on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-95bd86d2b108972a546f3709.wav",
-      "pcm_sha256": "95bd86d2b108972a546f3709e79bacc09c81f4f676c1cdaafef0ee23cc67b097",
-      "request_hash": "355d1ed9350fffdc69e23b25"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus takes less time to circle the Sun. Makemake on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-e0f664d3bccc3e0a343b287a.wav",
-      "pcm_sha256": "e0f664d3bccc3e0a343b287a77d88b4cd593a5136e2d2997b7615b783d194b9a",
-      "request_hash": "7ffa368180a27c3cbb9eb30e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Venus on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-6505cdb6073a61b9f19fc7a7.wav",
-      "pcm_sha256": "6505cdb6073a61b9f19fc7a71d89c0fca024c38877be7b8f12965a2fdf8f9709",
-      "request_hash": "2d0c9dfe0029d7160b5d8908"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Makemake takes more time to circle the Sun. Venus on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-0d6c628a32aab368bac98b92.wav",
-      "pcm_sha256": "0d6c628a32aab368bac98b922371004d59b19e68f1f1964f070448b52461fc26",
-      "request_hash": "7b6645fa333a190abac92d06"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus takes less time to circle the Sun. Makemake on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-6a7398a66159b2d76a9b3556.wav",
-      "pcm_sha256": "6a7398a66159b2d76a9b3556cf234ec90497979dc7c6d96d538495404e5fc0d0",
-      "request_hash": "0be593da67de28cec599275e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Venus on card A has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-e2d42aab2bb7ec81d15d4a27.wav",
-      "pcm_sha256": "e2d42aab2bb7ec81d15d4a275a6fc1e98a3d9834bc5f2605dc5a564b91dc082f",
-      "request_hash": "b79d41da986016dbcdbdc8b1"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus takes less time to circle the Sun. Eris on card C has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-ee4104f422684a798a87bce1.wav",
-      "pcm_sha256": "ee4104f422684a798a87bce188decaa8799b56e90d12e7f5bfefb2f96665d771",
-      "request_hash": "ed4923867da2a27306e3e40a"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus takes less time to circle the Sun. Eris on card B has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-3f239e81e40303816c58499e.wav",
-      "pcm_sha256": "3f239e81e40303816c58499ee0a4eed0e09516974cb9cbf5548e8f20e8f31057",
-      "request_hash": "f0cef120ad24cb6fcab960c3"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Venus on card B has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-da834ac17d216af37e141727.wav",
-      "pcm_sha256": "da834ac17d216af37e141727dcbd5575b0829b56bb6bf7e82be242e46e9a06ca",
-      "request_hash": "440a59d1ba42188c70b161b7"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Eris takes more time to circle the Sun. Venus on card C has a shorter year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-b4ad39d993593d2426954b7d.wav",
-      "pcm_sha256": "b4ad39d993593d2426954b7dafb1efeaa62eca6f1e9a75eb3571afd42d05748e",
-      "request_hash": "61aca17176f9ad8eac4844e8"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus takes less time to circle the Sun. Eris on card A has a longer year.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-11b9cc54f4742c92db65ff95.wav",
-      "pcm_sha256": "11b9cc54f4742c92db65ff955913c4c331a7cd9e220049bab250cf3f6a6f84e0",
-      "request_hash": "4b72db85e6781f893e70006e"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres is cooler than my world. Venus on card A has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-934d08f67d31d20c05969782.wav",
-      "pcm_sha256": "934d08f67d31d20c0596978244e721b3a549d8bb62ca60f1fac0422c7526c665",
-      "request_hash": "1f202192b95b5cfde9054e66"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Ceres on card C has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-4cd684b7dc12cf985c0bf641.wav",
-      "pcm_sha256": "4cd684b7dc12cf985c0bf6416003bbd8c000bd703a63e471454bfa63624c93e2",
-      "request_hash": "64fe1949fbe97f722ee78aa8"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Ceres on card B has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-f5fcd76fa742193d4aca7e2e.wav",
-      "pcm_sha256": "f5fcd76fa742193d4aca7e2ede801d7904cad157172d644bc393d2775b5687a6",
-      "request_hash": "64ebba8c607d597273614d41"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres is cooler than my world. Venus on card B has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-c30426e5db46c6a61d93ac5f.wav",
-      "pcm_sha256": "c30426e5db46c6a61d93ac5f16dccc2eb2a9f62cb08161dfada5ecdb288b7b9a",
-      "request_hash": "ff39abdf2c5f613a510dbb92"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Ceres is cooler than my world. Venus on card C has a higher temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-f13d68913e9743185b2b0520.wav",
-      "pcm_sha256": "f13d68913e9743185b2b052052f6c1784df4b44eff4a46a4e13b97b2e249972d",
-      "request_hash": "3735b42ff709f5bee69ff588"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Venus is warmer than my world. Ceres on card A has a lower temperature.",
-      "category": "wrong-direct",
-      "file": "wrong-direct-34285a30fc1ff0eca016e31f.wav",
-      "pcm_sha256": "34285a30fc1ff0eca016e31f76f38e0750ece4a0f930920cfb9549d6281651d6",
-      "request_hash": "00fe8e7938154236552c88bd"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Here’s a moment from my trip. As I descended through the thick atmosphere, my pressure gauge kept climbing.",
-      "category": "story",
-      "file": "story-a94a1184c6650bebbf944f24.wav",
-      "pcm_sha256": "a94a1184c6650bebbf944f247decea4326b327679c69a1d2546274f3f191dc5a",
-      "request_hash": "97791851358f9e0b589dec62"
-    },
-    {
-      "emotion": "neutral",
-      "text": "Let me tell you what it’s like back home. As I descended through the thick atmosphere, my pressure gauge kept climbing.",
-      "category": "story",
-      "file": "story-1a77fbf120db40933a1f9527.wav",
-      "pcm_sha256": "1a77fbf120db40933a1f9527bdbcbf8aae775d0deff06d0c8730ca6f8c7d2844",
-      "request_hash": "ff601984301de4c9c013862f"
-    },
-    {
-      "emotion": "neutral",
-      "text": "After ten Earth years, this world is still partway through one trip around the Sun.",
+      "text": "Those bright spots in the rock turned out to be salt.",
       "category": "hint",
-      "file": "hint-1505922da64d0b39869014c6.wav",
-      "pcm_sha256": "1505922da64d0b39869014c68bbc5efc9ba95e5ff05d2208768f6699538558b4",
-      "request_hash": "e7e809056179a5df58766ae0"
+      "file": "hint-849fb950fcb423cfb2b24783.wav",
+      "pcm_sha256": "849fb950fcb423cfb2b247838208459ba71f786c5a32459468aa713fae4274a5",
+      "request_hash": "49ef337206d056bddf761fe2"
     },
     {
       "emotion": "neutral",
-      "text": "Above the frozen ground I found a thin blanket of nitrogen, the same gas that makes up most of Earth’s air.",
+      "text": "One lap around the Sun here takes about 4½ Earth years.",
       "category": "hint",
-      "file": "hint-b5dcc360c83fc5524147efd4.wav",
-      "pcm_sha256": "b5dcc360c83fc5524147efd4c233f0a19257b0c8f94dc1dcc33f7e0f162c1db2",
-      "request_hash": "4c25e3ebbe686a69761e21cb"
+      "file": "hint-18e32b4cd6f9ca562d91d19d.wav",
+      "pcm_sha256": "18e32b4cd6f9ca562d91d19dcde8a42d42dacf56f38a83a6db1e0dea0c7019c3",
+      "request_hash": "6c51fae852b964af5587eeda"
     },
     {
       "emotion": "neutral",
-      "text": "My thermometer dropped far below freezing in the upper clouds.",
+      "text": "Check Pluto against the clues you’ve heard. Try another card.",
+      "category": "wrong-guided",
+      "file": "wrong-guided-498e00c583f5766d25d31176.wav",
+      "pcm_sha256": "498e00c583f5766d25d311763767d1d901bfb667af2db3fe69513ff1bfdf9b6e",
+      "request_hash": "1948f44f734aca5add0bd490"
+    },
+    {
+      "emotion": "celebrating",
+      "text": "Congratulations, crew! You found my home planet, Ceres!",
+      "category": "correct",
+      "file": "correct-d331b06b1c510e7882610d27.wav",
+      "pcm_sha256": "d331b06b1c510e7882610d27618b319c45b781fcf5b1de52f6fbde96134f94ea",
+      "request_hash": "099b8fd8e02f1301f84c921f"
+    },
+    {
+      "emotion": "neutral",
+      "text": "My world is Jupiter on card B.",
+      "category": "wrong-direct",
+      "file": "wrong-direct-a7126ae3d806371aad937108.wav",
+      "pcm_sha256": "a7126ae3d806371aad937108e24e6709cc5fc17493dfcb9555481a39307a2481",
+      "request_hash": "13f95f8f3fa332ff22ff0729"
+    },
+    {
+      "emotion": "neutral",
+      "text": "My world is Ceres on card C.",
+      "category": "wrong-direct",
+      "file": "wrong-direct-4bae86f29377553c01cee0ac.wav",
+      "pcm_sha256": "4bae86f29377553c01cee0ac2436d9d527f477cea482a184f959b3e2129e826c",
+      "request_hash": "61217dde2bd1a4de0cd8b641"
+    },
+    {
+      "emotion": "neutral",
+      "text": "A cloud here could race a jet and win.",
       "category": "hint",
-      "file": "hint-bf46ab12478079a76b80bf77.wav",
-      "pcm_sha256": "bf46ab12478079a76b80bf77155eccc5060e73bd018b31d12d91fa38c5546b33",
-      "request_hash": "1692b80d14e133af9ce1bfef"
+      "file": "hint-a4182f83bc50cd5ce704e4d3.wav",
+      "pcm_sha256": "a4182f83bc50cd5ce704e4d31f9c4204fc113109bc2a014c2fa59a7a17e25b3a",
+      "request_hash": "70876f2fe68936b40298a26e"
+    },
+    {
+      "emotion": "neutral",
+      "text": "One lap around the Sun here takes about 165 Earth years.",
+      "category": "hint",
+      "file": "hint-2de238f5ab4a1e08125a47ab.wav",
+      "pcm_sha256": "2de238f5ab4a1e08125a47ab5f4d290bea59473949ea8b81ef580c275e1e06ba",
+      "request_hash": "c3b071040126be0f6fc849af"
+    },
+    {
+      "emotion": "neutral",
+      "text": "Check Uranus against the clues you’ve heard. Try another card.",
+      "category": "wrong-guided",
+      "file": "wrong-guided-881cdc35a2bb3e28d3cb3a7f.wav",
+      "pcm_sha256": "881cdc35a2bb3e28d3cb3a7fa8ea96d7567e90c2db24bfbe8f5c10e148d76f7e",
+      "request_hash": "cb42a887202208cf7906ba8c"
+    },
+    {
+      "emotion": "celebrating",
+      "text": "You found me on Neptune, crew!",
+      "category": "correct",
+      "file": "correct-f2030b146fa11a967ec48c17.wav",
+      "pcm_sha256": "f2030b146fa11a967ec48c176b9feaa82fbce56e0f7bd9d27c968fbc88ad6731",
+      "request_hash": "a14f73135386ac2186db03b0"
+    },
+    {
+      "emotion": "neutral",
+      "text": "I found solid ground where I could park my ship.",
+      "category": "hint",
+      "file": "hint-a9bddf5dd95a1265284c119d.wav",
+      "pcm_sha256": "a9bddf5dd95a1265284c119dd1fe8d6d81bf8617d4b6d023dba1d6432159ee3a",
+      "request_hash": "cf21ed09a4bff97477b7ecfb"
+    },
+    {
+      "emotion": "neutral",
+      "text": "My boots would bake here by day and freeze here at night.",
+      "category": "hint",
+      "file": "hint-296a6454ce1b0d6370c95966.wav",
+      "pcm_sha256": "296a6454ce1b0d6370c959660e4dad14886ca1b7d442a766986f6492471c8444",
+      "request_hash": "e8dac875541e8d6ac06814d8"
+    },
+    {
+      "emotion": "neutral",
+      "text": "One lap around the Sun here takes about 88 Earth days.",
+      "category": "hint",
+      "file": "hint-66b80e44d95399a7b5d0ad0d.wav",
+      "pcm_sha256": "66b80e44d95399a7b5d0ad0d69a1a29fbcdf4bc9161757e286476e7026fb0574",
+      "request_hash": "ee5ef6f9f074abb213de29e2"
+    },
+    {
+      "emotion": "neutral",
+      "text": "Check Haumea against the clues you’ve heard. Try another card.",
+      "category": "wrong-guided",
+      "file": "wrong-guided-eba4fd80a9230c9e0883a150.wav",
+      "pcm_sha256": "eba4fd80a9230c9e0883a1504c8123d2d5171dc421c30282adfbbf85e9db8ae6",
+      "request_hash": "780d548cdd872b148d069277"
+    },
+    {
+      "emotion": "celebrating",
+      "text": "Congratulations, crew! You found my home planet, Mercury!",
+      "category": "correct",
+      "file": "correct-b930e92be8f4a152dd0cfcd8.wav",
+      "pcm_sha256": "b930e92be8f4a152dd0cfcd81d2dac303a02fa3e20fa7c33aa04ead8c311f587",
+      "request_hash": "3b03151d5840ee2be7714774"
+    },
+    {
+      "emotion": "neutral",
+      "text": "My world is Neptune on card B.",
+      "category": "wrong-direct",
+      "file": "wrong-direct-dcb8977cddb76583f3f48db9.wav",
+      "pcm_sha256": "dcb8977cddb76583f3f48db9df123622465288ba3b38cf403599fb9ce9b358eb",
+      "request_hash": "ab9b3129ddd6dbdb5ec5b734"
+    },
+    {
+      "emotion": "neutral",
+      "text": "My world is Mercury on card C.",
+      "category": "wrong-direct",
+      "file": "wrong-direct-df979c6e5eb9dad3ee6766c4.wav",
+      "pcm_sha256": "df979c6e5eb9dad3ee6766c4385b1f32955bd96be743cda2130fd3a709e9df69",
+      "request_hash": "964760926d95e4b393591082"
     }
   ]
 }

@@ -8,7 +8,6 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 from collections import Counter
 from hashlib import sha256
-from itertools import permutations
 import json
 import os
 from pathlib import Path
@@ -19,8 +18,8 @@ import sys
 from tempfile import NamedTemporaryFile
 import wave
 
-from game import GREETING, RADIO_INTRO, ROUND_GUIDES, Emotion, Speak
-from planets import TOPICS, _round_pairs, planet_puzzle
+from game import GREETING, RADIO_INTRO, RESCUE_MESSAGE, ROUND_GUIDES, Emotion, Speak
+from planet_readings import FLIGHT_SETS
 from reachy_output import SAMPLE_RATE, _write_mono_wav
 from study import MATCHING_GUESS, StudySession
 from voice_library import VOICE_DIR, VoiceLibrary
@@ -128,29 +127,26 @@ def inventory():
 
     add("radio", [Speak(RADIO_INTRO)])
     add("greeting", [Speak(GREETING)])
+    add("rescue", [Speak(RESCUE_MESSAGE)])
     add("prompt", [Speak(MATCHING_GUESS)])
     for slides in ROUND_GUIDES.values():
         add("guide", [Speak(caption) for _, caption in slides])
-    for trio in _round_pairs():
-        for order in permutations(trio):
-            names = dict(zip("ABC", order))
-            for answer in names:
-                for mission in (1, 2):
-                    puzzle = planet_puzzle(names, answer, visiting=(mission == 1))
-                    for condition in ("guided", "direct"):
-                        session = StudySession(condition=condition)
-                        session.rounds = (puzzle, puzzle)
-                        add("story", session.start(mission=mission))
-                        add("story", session.handle("replay"))
-                        add("prompt", session.handle("answer"))
-                        for _ in TOPICS:
-                            add("hint", session.handle("help"))
-                        add("prompt", session.handle("help"))
-                        for letter in names:
-                            if letter != answer:
-                                add("wrong-" + condition, session.handle("answer", (letter,)))
-                        # Round one's correct response also opens the next round.
-                        add("correct", session.handle("answer", (answer,))[:2])
+    for set_index in range(len(FLIGHT_SETS)):
+        for condition in ("guided", "direct"):
+            session = StudySession(condition=condition, set_index=set_index)
+            for mission in (1, 2):
+                if mission == 1:
+                    add("story", session.start())
+                puzzle = session.planet
+                add("story", session.handle("replay"))
+                add("prompt", session.handle("answer"))
+                for _ in puzzle.readings[1]:
+                    add("hint", session.handle("help"))
+                add("prompt", session.handle("help"))
+                for letter in puzzle.names:
+                    if letter != puzzle.answer:
+                        add("wrong-" + condition, session.handle("answer", (letter,)))
+                add("correct", session.handle("answer", (puzzle.answer,))[:2])
     return lines
 
 

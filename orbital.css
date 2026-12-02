@@ -271,3 +271,21 @@ body:has(#round-guide[open]){overflow:hidden}
   [data-phase="ready"] #launch-art .launch-saturn{animation:planet-drift 10s ease-in-out infinite alternate}
   @keyframes planet-drift{to{transform:translate(-1%,-52%) rotate(-8deg)}}
 }
+header .flight-clock{margin-left:auto}
+.planet-mode h1{font-size:clamp(40px,5.6vw,86px);margin:clamp(14px,2vw,31px) 0 clamp(12px,1.6vw,23px);line-height:1.04}
+#density-tip-copy{display:inline-block;vertical-align:top;max-width:100%}
+#density-tip > span:last-child{min-width:0}
+[data-phase="rescued"] main{min-height:100svh;display:flex;flex-direction:column}
+[data-phase="rescued"] .layout{display:none}
+[data-phase="rescued"] .mission-heading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;text-align:center;padding-block:24px}
+[data-phase="rescued"] .mission-heading h1{margin:0}
+[data-phase="rescued"] #intro{max-width:44ch;margin:0;text-wrap:balance;line-height:1.45}
+#rescue-art{width:min(100%,480px);order:-1;display:grid;place-items:center;height:clamp(150px,26vh,260px);border-block:1px solid var(--slate);
+  background:radial-gradient(ellipse at center,#2d3c49,transparent 65%)}
+.rescue-orbit{position:relative;width:clamp(135px,22vw,225px);aspect-ratio:2/1;display:grid;place-items:center;
+  transform:rotate(-16deg);border:2px solid var(--mint);border-radius:50%;box-shadow:0 0 0 8px var(--space),0 0 0 9px var(--slate)}
+.rescue-orbit .flight-mark{width:72px;height:72px;transform:rotate(16deg)}
+.rescue-signal{position:absolute;right:5%;top:15%;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--amber)}
+@media(max-width:620px){.planet-mode h1{font-size:clamp(36px,8vw,48px)}}
+@media(min-width:1000px) and (max-height:800px){.planet-mode h1{font-size:clamp(45px,4.1vw,62px);margin:12px 0}}

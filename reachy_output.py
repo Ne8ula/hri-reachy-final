@@ -239,6 +239,11 @@ class ReachyOutput(GameSoundOutput):
     def card_scanned(self) -> None:
         self.play_effect("scan")
 
+    def _effect_playback(self, name: str, path: Path):
+        if name == "scan":
+            return self._play_sound(path)
+        return play_host_sound(path)
+
     def feedback(self, correct: bool) -> None:
         with self.effect_audio("correct" if correct else "retry"), self._gesture(0.5):
             rest = list(self.mini.get_present_antenna_joint_positions())
@@ -305,6 +310,13 @@ def open_reachy(
         spawn_daemon=False,
         media_backend="no_media" if sim else "default",
     ) as mini:
+        if local and not sim and sys.platform == "darwin":
+            from reachy_mini.media.device_detection import get_audio_device
+
+            # Without the USB sink, the SDK falls back to the Mac's default speaker.
+            if get_audio_device("Sink") is None:
+                raise RuntimeError("Reachy's USB speaker was not detected. Reconnect the robot and "
+                                   "check its speaker in Reachy Mini Control before starting the flight.")
         if not sim and mini.media.get_output_audio_samplerate() <= 0:
             raise RuntimeError("Reachy Mini audio is unavailable. Check the SDK media setup and robot daemon.")
         output = ReachyOutput(mini, sim=sim, speech=speech, voice=voice,

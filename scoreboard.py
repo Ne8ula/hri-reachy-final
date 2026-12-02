@@ -2,7 +2,9 @@
 
 import sqlite3
 import time
+import random
 from contextlib import closing
+from planet_readings import FLIGHT_SETS
 
 
 def mission_award(mission, hints, seconds, wrong_choices=0):
@@ -77,6 +79,27 @@ class Scoreboard:
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute(f"UPDATE flights SET {column}=? WHERE flight=? AND session=? AND {column} IS NULL",
                        (points, flight, self.session))
+
+    def assign_set(self, flight, seed):
+        """Deal without replacement per session, including after reopening its scoreboard."""
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("""CREATE TABLE IF NOT EXISTS flight_sets (
+                flight TEXT PRIMARY KEY, session TEXT NOT NULL, set_index INTEGER NOT NULL)""")
+            existing = db.execute("SELECT set_index FROM flight_sets WHERE flight=?", (flight,)).fetchone()
+            if existing:
+                return existing[0]
+            history = [row[0] for row in db.execute(
+                "SELECT set_index FROM flight_sets WHERE session=? ORDER BY rowid", (self.session,))]
+            choices = list(range(len(FLIGHT_SETS)))
+            used = len(history) % len(choices)
+            if history:
+                excluded = history[-used:] if used else history[-1:]
+                choices = [index for index in choices if index not in excluded]
+            rng = random.Random(f"{seed}/{len(history)}" if history else seed)
+            index = rng.choice(choices)
+            db.execute("INSERT INTO flight_sets VALUES (?, ?, ?)", (flight, self.session, index))
+            return index
 
     def standings(self):
         if not self.path.exists():

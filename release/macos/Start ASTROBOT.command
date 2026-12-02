@@ -40,5 +40,5 @@ IFS= read -r robot_host
 connection=(--local)
 if [[ -n "$robot_host" ]]; then connection=(--host "$robot_host"); fi
 echo "The controller will open after Reachy connects. Press Control-C here to stop the game."
-exec "$python" "$bundle/game/astrobot_play.py" --robot "${connection[@]}" --seed 5 --condition guided \
+exec "$python" "$bundle/game/astrobot_play.py" --robot "${connection[@]}" --condition guided \
     --log-dir "$support/trials" --open-controller

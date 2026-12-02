@@ -42,7 +42,7 @@ Omit `--text-only` to use the running MuJoCo daemon for output. Use `--condition
 .venv/Scripts/python.exe astrobot.py --terminal-speech --seed 11 --condition guided --team-id TEAM01 --log trials/TEAM01.jsonl
 ```
 
-In each round, confirm that all three named planets and all twelve fact values appear as the story starts. Show **Hint** four times, lowering it after each chime. Each hint describes a different property of the target world. **Listen Again** returns to the opening story at any point. Submit one answer using A, B, or C on the PC controller or in the [five-card deck](mission-1-cards.html). The first correct choice deals three fresh worlds. The second opens the session leaderboard.
+In each round, confirm that all three named planets and all twelve fact values appear as the story starts. Show **Hint** four times, lowering it after each chime. After the first two hints together, exactly two cards should fit. The third hint identifies one card, and the fourth confirms its year. **Listen Again** returns to the opening story at any point. Submit one answer using A, B, or C on the PC controller or in the [five-card deck](mission-1-cards.html). The first correct choice deals three fresh worlds. The second opens the session leaderboard.
 
 ## Historical pilot performed in simulation
 

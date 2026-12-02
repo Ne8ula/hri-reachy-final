@@ -39,7 +39,7 @@ class GameSoundOutput:
             return
         try:
             path, duration = effect_clip(name)
-            playback = self._play_sound(path)
+            playback = self._effect_playback(name, path)
             playback.__enter__()
         except (OSError, RuntimeError, EOFError, wave.Error) as error:
             print(f"Could not play {name} effect: {error}", file=sys.stderr)

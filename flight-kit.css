@@ -68,3 +68,14 @@ input{min-height:44px;min-width:0;border:1px solid var(--line);border-radius:8px
 .rail{border:0;height:5px;margin:0;background:linear-gradient(90deg,var(--amber) 0 10%,var(--space) 10% 10.5%,var(--mint) 10.5% 36%,var(--space) 36% 36.5%,var(--slate) 36.5% 97%,var(--space) 97% 97.5%,var(--coral) 97.5%);border-radius:5px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.console-instruments{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.flight-clock{display:inline-grid;flex:none;align-content:center;gap:3px;padding:6px 12px;
+  background:linear-gradient(155deg,#253634,#121d21);color:var(--mint);border:1px solid #627970;
+  border-radius:10px;box-shadow:inset 0 0 0 2px #162024,0 2px 0 #090d12;text-align:center}
+.flight-clock small{font:700 10px/1 var(--body);letter-spacing:.12em;text-transform:uppercase}
+.flight-clock b{font:700 clamp(20px,2.4vw,30px)/1 monospace;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.flight-clock.low-time{color:var(--gold);border-color:var(--amber)}
+.typed-caption{position:relative}
+.type-ink{position:absolute;inset:0;pointer-events:none;font:inherit;color:inherit}
+.type-ink::before{content:attr(data-ink)}
+.type-ink::after{content:'';display:inline-block;width:.32em;height:.85em;margin-left:.08em;background:var(--mint);vertical-align:-.06em}

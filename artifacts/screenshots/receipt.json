@@ -4,7 +4,9 @@
     "read-only student display",
     "matching QR and controller feedback",
     "controller pause and resume",
-    "three-step guide before both rounds with back and reload",
+    "three-step launch guide with back and reload",
+    "shared five-minute flight clock and pause",
+    "fresh set for the next crew",
     "six distinct worlds across two rounds",
     "wrong-planet recovery",
     "one point per incorrect controller or QR choice",
@@ -18,7 +20,9 @@
     "original stationary projector dots",
     "reduced motion",
     "restart",
-    "390px overflow check"
+    "390px overflow check",
+    "typing and erasing on speech and fun facts",
+    "five-minute timeout and centered rescue on desktop and mobile with an accelerated test clock"
   ],
   "javascript_errors": [],
   "screenshots": [
@@ -32,6 +36,8 @@
     "mission-2.png",
     "mission-2-mobile.png",
     "completed.png",
-    "session-leaderboard.png"
+    "session-leaderboard.png",
+    "rescue.png",
+    "rescue-mobile.png"
   ]
 }

@@ -7,8 +7,9 @@ const assert = require('assert');
 (async()=>{
   const base = process.env.ASTROBOT_URL || 'http://127.0.0.1:8765';
   const out=path.resolve(process.env.ASTROBOT_CAPTURES || 'artifacts/screenshots');fs.mkdirSync(out,{recursive:true});
-  const answers=JSON.parse(execFileSync(path.resolve(process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python'),['-c',
-    'import json; from planets import make_planet_rounds; print(json.dumps([p.answer for p in make_planet_rounds(11)]))'],{encoding:'utf8'}));
+  const sets=JSON.parse(execFileSync(path.resolve(process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python'),['-c',
+    "import json; from planet_readings import FLIGHT_SETS; print(json.dumps({','.join(names):names.index(target) for flight in FLIGHT_SETS for names,target,_,_ in flight}))"],{encoding:'utf8'}));
+  const answer = state => 'ABC'[sets[Object.values(state.view.names).join(',')]];
   const browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader']});
   const context=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1});
   const controller=await context.newPage();
@@ -31,6 +32,7 @@ const assert = require('assert');
       const before=await api();
       assert.equal(before.phase,'tutorial');
       assert(!before.view.opening);
+      assert.match(before.tutorial.caption, /five minutes to get me out/i);
       assert.equal((await click('#pause-button')).phase,'paused');
       await dialog.waitFor({state:'hidden'});
       assert.equal((await click('#pause-button')).phase,'tutorial');
@@ -75,7 +77,9 @@ const assert = require('assert');
   assert.match(backdrop[0], /radial-gradient/);
   assert.deepEqual(backdrop.slice(1), ['15px 15px','none']);
   assert.equal(await page.locator('main button,main input,dialog button').count(),0);
-  assert.match(await page.locator('#radio-intro').innerText(), /radio receiver.*Later, when I ask for your help.*QR code/);
+  assert.match(await page.locator('#radio-intro').innerText(), /radio is broken.*Show Hint for help/);
+  assert.match(await page.locator('#radio-intro').innerText(), /five minutes to get me out before my supplies run out/i);
+  assert.equal(await page.locator('header [role=timer] b').innerText(), '5:00');
   assert.equal(await page.locator('#launch-art img').count(),1);
   await page.getByRole('img',{name:'Saturn',exact:true}).evaluate(img=>img.decode());
   await page.screenshot({path:path.join(out,'ready.png'),fullPage:true});
@@ -102,6 +106,14 @@ const assert = require('assert');
   assert(await page.locator('#density-tip').isVisible());
   assert.match(await page.locator('#density-tip').innerText(), /Did you know/);
   assert.equal(await page.locator('#density-tip').evaluate(el=>el.nextElementSibling.id),'card-prompt');
+  const firstFact = await page.locator('#density-tip-copy').textContent();
+  assert(firstFact.trim());
+  await page.waitForFunction(previous => document.querySelector('#density-tip-copy').textContent !== previous,
+    firstFact, {timeout: 13000});
+  const timerText = () => page.locator('header [role=timer] b').textContent();
+  assert.match(await timerText(), /^[0-4]:[0-5][0-9]$/);
+  assert.equal(await page.locator('header [role=timer]').count(), 1);
+  assert(await page.locator('#intro').isHidden());
   const firstNames = Object.values(s.view.names);
   const firstOpening = await page.locator('#dialogue').innerText();
   await page.waitForFunction(()=>document.querySelectorAll('model-viewer.loaded').length===3);
@@ -139,29 +151,33 @@ const assert = require('assert');
     }
     return idle();
   }
-  // Venus is the card ruled out by the seed-11 opening.
+  // In the first seed-11 deal, the freezing-temperature clue rules out Venus.
+  await click('#hint');
   const wrong=Object.keys(s.view.names).find(letter=>s.view.names[letter]==='Venus');
   await controller.screenshot({path:path.join(out,'facilitator.png'),fullPage:true});
   assert.match(await page.locator('#card-prompt').innerText(),/Hint.*Listen Again/);
   assert.equal(await page.locator('.scan-signal i').evaluate(el=>getComputedStyle(el).animationName),'scan-orbit');
   assert.equal((await click('#pause-button')).phase,'paused');
+  await page.locator('body[data-phase="paused"]').waitFor();
+  const frozen = await timerText();
+  await page.waitForTimeout(1200);
+  assert.equal(await timerText(), frozen);
   assert.equal((await click('#pause-button')).phase,'playing');
   await press('[data-play="'+wrong+'"]');
   await page.locator('#selection[data-result="retry"]').waitFor();
-  assert.match(await page.locator('#selected-message').innerText(),new RegExp(s.view.names[wrong]));
+  assert.match(await page.locator('#selected-message').textContent(),new RegExp(s.view.names[wrong]));
   await page.screenshot({path:path.join(out,'choice-retry.png')});
   await idle();
   await scan(wrong);
   await scan('Hint');
   await scan('Listen Again');
   assert.equal(await page.locator('#dialogue').innerText(),firstOpening);
-  const correctScan=scan(answers[0]);
+  const correctScan=scan(answer(s));
   await page.locator('#selection[data-result="correct"]').waitFor();
-  assert.match(await page.locator('#selected-name').innerText(),new RegExp(s.view.names[answers[0]]));
+  assert.match(await page.locator('#selected-name').innerText(),new RegExp(s.view.names[answer(s)]));
   await page.screenshot({path:path.join(out,'choice-correct.png')});
   s=await correctScan;
-  assert.equal(s.phase,'tutorial');
-  s=await guide(2);
+  assert.equal(s.phase,'playing');
   assert(firstNames.every(name=>!Object.values(s.view.names).includes(name)));
   assert.equal(s.view.inspected.length,0);
   assert.equal(await page.locator('#title').innerText(),'Find My Home Planet');
@@ -211,29 +227,48 @@ const assert = require('assert');
   await page.waitForTimeout(300);
   await page.screenshot({path:path.join(out,'mission-2-mobile.png'),fullPage:true});
   await page.setViewportSize({width:1440,height:1000});
-  s=await scan(answers[1]);assert.equal(s.phase,'complete');
+  s=await scan(answer(s));assert.equal(s.phase,'complete');
   assert.match(await page.locator('#intro').textContent(), /Congratulations.*home planet/);
   await page.screenshot({path:path.join(out,'completed.png'),fullPage:true});
   assert.equal(s.score.crew,'Moon Moths');
   assert.equal(s.score.awards.length,2);
   assert(await page.locator('#rankings').getByText('Moon Moths').isVisible());
   await page.reload();
+  await page.locator('#results').waitFor({state:'visible'});
   assert(await page.locator('#final-score').innerText());
   await click('#restart');
   await controller.locator('#crew-name').fill('Comets');
   await click('#start-button');
-  await guide(1);
-  await click('[data-play="'+answers[0]+'"]');
-  await guide(2);
-  s=await click('[data-play="'+answers[1]+'"]');
+  s=await guide(1);
+  assert.notDeepEqual(Object.values(s.view.names), firstNames);
+  const crewSets = new Set([firstNames.join(','), Object.values(s.view.names).join(',')]);
+  s=await click('[data-play="'+answer(s)+'"]');
+  s=await click('[data-play="'+answer(s)+'"]');
   assert.equal(s.phase,'complete');
   assert.equal(s.score.standings.filter(row=>row.finished).length,2);
   assert.equal(s.score.awards.length,2);
   assert.equal(s.score.awards[0].discovery,20);
   await page.screenshot({path:path.join(out,'session-leaderboard.png'),fullPage:true});
+  for (const crew of ['Stargazers', 'Sunspots']) {
+    await click('#restart');
+    await controller.locator('#crew-name').fill(crew);
+    await click('#start-button');
+    s=await guide(1);
+    crewSets.add(Object.values(s.view.names).join(','));
+    for (const stage of ['mission_1', 'mission_2']) {
+      assert.equal(s.stage, stage);
+      for (let i=1; i<=4; i++) {
+        s=await click('#hint');
+        assert.equal(s.view.inspected.length, i);
+      }
+      s=await click('[data-play="'+answer(s)+'"]');
+    }
+    assert.equal(s.phase,'complete');
+  }
+  assert.equal(crewSets.size,4);
   assert.deepEqual(errors,[]);
   await click('#restart');assert.equal((await api()).phase,'ready');
-  const receipt={checks:['separate PC and projector windows','read-only student display','matching QR and controller feedback','controller pause and resume','three-step guide before both rounds with back and reload','six distinct worlds across two rounds','wrong-planet recovery','one point per incorrect controller or QR choice','crew counter and positive award feedback','twelve facts per round before hints','automatic planet rotation without controls','two crews and persistent results after reload','both missions with QR inputs','opening story replay after hints','four distinct hints','original stationary projector dots','reduced motion','restart','390px overflow check'],javascript_errors:errors,screenshots:['facilitator.png','choice-retry.png','choice-correct.png','ready.png','round-guide.png','round-guide-mobile.png','mission-1.png','mission-2.png','mission-2-mobile.png','completed.png','session-leaderboard.png']};
+  const receipt={checks:['separate PC and projector windows','read-only student display','matching QR and controller feedback','controller pause and resume','three-step launch guide with back and reload','shared five-minute flight clock and pause','fresh set for the next crew','six distinct worlds across two rounds','wrong-planet recovery','one point per incorrect controller or QR choice','crew counter and positive award feedback','twelve facts per round before hints','automatic planet rotation without controls','two crews and persistent results after reload','both missions with QR inputs','opening story replay after hints','four distinct hints','original stationary projector dots','reduced motion','restart','390px overflow check'],javascript_errors:errors,screenshots:['facilitator.png','choice-retry.png','choice-correct.png','ready.png','round-guide.png','round-guide-mobile.png','mission-1.png','mission-2.png','mission-2-mobile.png','completed.png','session-leaderboard.png']};
   fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify(receipt,null,2));console.log(JSON.stringify(receipt));
   await browser.close();
 })().catch(e=>{console.error(e);process.exit(1);});

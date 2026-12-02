@@ -1,12 +1,14 @@
 # Mission ASTROBOT · Final prototype
 
+**Approved classroom version · December 2, 2026.** Both rounds share one five-minute extraction timer. The [release checksum](release/ASTROBOT-Mac.zip.sha256) identifies the approved Mac download.
+
 ASTROBOT is a cooperative space-science game for teams of three or four. In round one, find the planet Astrobot is visiting. In round two, identify Astrobot’s home planet. Each flight deals six distinct worlds from a catalog of twelve.
 
 ## Run the final build on a Mac
 
 Extract [ASTROBOT for Mac](release/ASTROBOT-Mac.zip) on an Apple silicon Mac with macOS 15 or later. Leave the extracted folder together. Wake the physical robot in Reachy Mini Control with media enabled, then double-click **Start ASTROBOT.command**. Press Return for Lite over USB or enter the Wireless robot’s address. The controller opens after the robot connects.
 
-The ZIP includes Python 3.12, the Reachy SDK, all 413 recorded lines, the planet models, and the printable cards. First launch installs the bundled dependencies offline in the user’s Library. The game opens the guided two-round flight with seed 5. A compatible guess earns a free distinguishing clue. The packaging script is [scripts/build_mac_release.py](scripts/build_mac_release.py).
+The ZIP includes Python 3.12, the Reachy SDK, all 62 recorded lines, the planet models, and the printable cards. First launch installs the bundled dependencies offline in the user’s Library. The game opens a guided two-round flight. Select **Next team** on the controller to deal another set. The packaging script is [scripts/build_mac_release.py](scripts/build_mac_release.py).
 
 The [projector screenshots](ASTROBOT%20Child%20Screens.zip), [PC controller preview](artifacts/screenshots/facilitator.png), and [printable five-card deck](card-jpegs/ASTROBOT%20Five%20Cards.pdf) accompany this release.
 
@@ -14,17 +16,18 @@ The [projector screenshots](ASTROBOT%20Child%20Screens.zip), [PC controller prev
 
 The robot, simulator, and spoken terminal game play the Eleven v4 WAV files in [assets/voice](assets/voice/). Each line is a complete take from Astrobot’s greeting voice, using the same “warm, calm, conversational” direction. A checkout that includes this folder can speak immediately without an API key or an internet connection. The Wireless robot still needs its local connection to the game computer.
 
-The [dialogue index](assets/voice/manifest.json) pairs each line with its recording. Both rounds have a story and a correct-answer celebration for every world. Each planet has four hints. Wrong-answer recordings cover guided clues and direct feedback for each reachable card order. Replays use the same story recording.
+The [dialogue index](assets/voice/manifest.json) pairs each line with its recording. Each round has an opening, four ordered hints, and a celebration for its target world. The library covers guided and direct feedback for all four sets. Replays use the same story recording.
 
 To verify every game line and audio checksum offline, run `python generate_voice.py --check`. To change the voice or update dialogue, put `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` in the Git-ignored `astrobot-voice.toml` beside `astrobot.py` as quoted strings. Run `python generate_voice.py --plan` for a count, then `python generate_voice.py` to build the library. The builder reuses completed recordings in `.cache/voice/` if interrupted. Include the generated WAVs and manifest when sharing the game.
 
 ## Game audio
 
-“Arcade Adventure” fades in when a flight starts and loops offline through the game computer’s speakers. It dips while Astrobot speaks, rises during discussion, and fades out on pause or at the end of a flight. In physical mode, Astrobot’s voice still comes from Reachy. The controller’s **Music** button or the launch option `--no-music` lets you mute the soundtrack independently of speech and effects.
+Connect or mirror the projector before starting the flight. On the Mac, open **System Settings → Sound → Output** and select the projector if it has speakers, or **MacBook Speakers** to play classroom audio from the laptop. [Apple’s sound output guide](https://support.apple.com/guide/mac-help/mchlp2256/mac)
 
-A correct planet gets a bright two-note pop. A wrong planet gets a quieter downward tap before Astrobot gives the clue. A short tick confirms a QR read, a sonar ping introduces each new hint, a radio sweep opens each round, and a final chime plays when the crew finds home. Listen to the [correct pop](assets/sfx/correct.wav), [retry cue](assets/sfx/retry.wav), or [homecoming chime](assets/sfx/complete.wav).
+- **MacBook or projector speakers** play “Arcade Adventure,” the radio sweep that opens each round, the hint ping, the correct and retry tones, and the final homecoming chime. The music dips during speech and fades out on pause or at the end of a flight.
+- **Reachy’s speaker** plays the QR scan tick and all spoken lines, including instructions, stories, hints, and replays. To check both speakers, show the **Hint** card during a round. Listen for the tick at Reachy, the ping from the room speakers, then the spoken clue at Reachy.
 
-The six ElevenLabs recordings play offline through Reachy's speaker in physical mode and through the game computer in simulator, terminal, and browser-only play. The PC controller's **Sound effects** button mutes upcoming cues independently of dialogue. Either launcher accepts `--no-sfx` to start muted. Run `python generate_sfx.py` to generate missing effects using the same local ElevenLabs configuration.
+With no physical robot, the game computer plays all enabled audio. The controller’s **Music** and **Sound effects** buttons mute the soundtrack and effects independently of dialogue. Either launcher accepts `--no-music` and `--no-sfx`. Run `python generate_sfx.py` to generate missing effects using the same local ElevenLabs configuration. [Correct pop](assets/sfx/correct.wav) · [Retry cue](assets/sfx/retry.wav) · [Homecoming chime](assets/sfx/complete.wav)
 
 The design pairs short, distinct sounds with visible game events. Frequent actions get the quietest cues, and each clue waits for its cue to finish before the voice begins. [Apple's Designing Sound session](https://developer.apple.com/videos/play/wwdc2017/803/) · [Xbox audio accessibility guidelines](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/105)
 
@@ -53,19 +56,36 @@ Open the [PC controller](http://127.0.0.1:8765/controller) and choose **Open pro
 
 On launch, Reachy lifts its head to face forward. While the physical game is open, its onboard camera detects a face in view and the robot turns its head toward it while gesturing. The game does not save camera frames. Seat the players in front of Reachy and keep the camera clear.
 
-**Start flight** opens the student projector or brings its existing window forward. The first guide appears while Astrobot says hello. Round two shows its guide in the same window as soon as the first round’s answer feedback finishes. Astrobot reads each of the three instructions aloud. The slide advances when its recording ends. Pausing finishes the current line, and resuming repeats that slide. Text-only mode leaves each caption on screen until the operator selects **Next** or **Start round**. Guide time is excluded from scoring.
+**Start flight** opens the student projector or brings its existing window forward. The first guide appears while Astrobot says hello. Round two opens directly after Reachy celebrates the first answer. Astrobot reads each of the three instructions aloud. The slide advances when its recording ends. Pausing finishes the current line, and resuming repeats that slide. Text-only mode leaves each caption on screen until the operator selects **Next** or **Start round**. Guide time is excluded from scoring.
 
-Compare each world’s atmosphere, temperature, density, and orbit with what happens in the story. Students show the corresponding QR card. The operator can also select A, B, or C on the PC controller. The selected planet pops up in green for a match or dark blue with a clue for another try. **Hint** reveals one property at a time. **Listen Again** replays the current round’s opening. A correct choice earns points and advances the flight. Each round has its own four hints.
+Compare each world’s atmosphere, temperature, density, and orbit with what happens in the story. Students show the corresponding QR card. The operator can also select A, B, or C on the PC controller. The selected planet pops up in green for a match or dark blue with a clue for another try. **Hint** plays the next clue. **Listen Again** replays the current round’s opening. A correct choice earns points and advances the flight. Each round has its own four hints.
 
 The game reads the [SQLite catalog](assets/planets/catalog.sqlite3) and serves twelve original GLB models and matching stills locally. The [model builder](scripts/build_planet_models.py) generates the meshes, painted surfaces, and rings. Each card frames its world individually, so apparent sizes and spin speeds are illustrative. [Model gallery](artifacts/screenshots/planet-models.jpg) · [Viewer license](assets/viewer/LICENSE)
 
-The [student card and clue text](planet_readings.py) supplies the stories, hints, and card facts. Students compare descriptions such as “Scorching days, icy nights” on Mercury and “Scorching, even at night” on Venus. All four giant planets share “Frigid upper clouds,” so students need another detail to tell them apart. The [catalog source](assets/planets/catalog.sql) supplies the measurements used to deal each round. [JPL physical parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) · [NASA temperatures](https://science.nasa.gov/resource/solar-system-temperatures/) · [Ceres surface temperature](https://www.aanda.org/articles/aa/pdf/2020/01/aa36607-19.pdf) · [Eris](https://science.nasa.gov/dwarf-planets/eris/) · [Haumea occultation measurements](https://www.nature.com/articles/nature24051) · [Webb observations of Makemake](https://arxiv.org/abs/2509.06772)
+The [student card and clue text](planet_readings.py) supplies the stories, hints, and card facts. Students compare descriptions such as “Hot days, icy nights” on Mercury and “Hot day and night” on Venus. All four giant planets have freezing clouds, so students need another detail to tell them apart. The [catalog source](assets/planets/catalog.sql) supplies the measurements behind the cards. [JPL physical parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) · [NASA temperatures](https://science.nasa.gov/resource/solar-system-temperatures/) · [Ceres surface temperature](https://www.aanda.org/articles/aa/pdf/2020/01/aa36607-19.pdf) · [Eris](https://science.nasa.gov/dwarf-planets/eris/) · [Haumea occultation measurements](https://www.nature.com/articles/nature24051) · [Webb observations of Makemake](https://arxiv.org/abs/2509.06772)
 
-The welcome screen shows Saturn and its rings. Each story starts with a sentence that fits all three cards. Its next observation and the first two hints each fit at least two choices in that deal. Students can combine evidence to solve the round early. The third hint singles out one world. The cards describe density through familiar materials, and year lengths use Earth days or years. The **Did you know?** prompt explains how rock, metal, gas and ice affect density. The player respects the device’s reduced-motion setting.
+The welcome screen shows Saturn and its rings. The opening leaves all three cards in play. Exactly two still fit after the first two hints together. Hint three singles out the target, and hint four confirms the length of its year. The cards describe density through familiar materials, and year lengths use Earth days or years. The projector’s **Did you know?** prompt cycles through seven one-sentence facts about density, orbits, atmospheres, and temperature, changing every 10 seconds. The player respects the device’s reduced-motion setting.
+
+### The four classroom flights
+
+The projector and controller share one **5:00 countdown** for both rounds. The launch briefing tells the crew how long they have to extract Astrobot before supplies run out. The clock starts at launch, includes narration, and pauses when the facilitator pauses the flight. Three short pings from the classroom speakers mark 10, 6, and 2 seconds remaining.
+
+If time runs out, a nearby medical ship intercepts the crew’s signals and safely evacuates Astrobot. Points from completed rounds stay on the leaderboard. Select **Next team** for a fresh flight.
+
+**Facilitator answer key.** Cards are listed in A, B, C order.
+
+| Set | Visiting round | Home round |
+|---|---|---|
+| 1 | **Haumea**, Ceres, Mercury | **Makemake**, Venus, Jupiter |
+| 2 | Mercury, **Venus**, Eris | Ceres, Saturn, **Pluto** |
+| 3 | Neptune, **Jupiter**, Mars | Mercury, Pluto, **Ceres** |
+| 4 | Uranus, **Neptune**, Venus | Mars, Haumea, **Mercury** |
+
+Each group of four crews in the same session receives all four sets in random order. The last set of one group cannot be the first of the next. The scoreboard remembers dealt sets when you reopen that session. Practice shortcuts leave the crew rotation in place.
 
 ### Teams, points, and the session leaderboard
 
-Enter a team nickname before starting, or leave it blank for a numbered crew. Each mission starts with **60 completion points**, plus up to **20 discovery points** and **20 pace points**. If a crew chooses another world that fits every clue heard so far, Astrobot acknowledges the choice and gives a free clue that distinguishes the two worlds. Only a choice the evidence already rules out costs one point. A round’s award can reach zero. Students see the points they earned when they identify the planet. The discovery bonus is rounded from `20 / (1 + hints / 2)`. The pace bonus is rounded from `20 / (1 + decision seconds / 90)`. Only time while players can act counts. Replays are free, and the decision timer pauses while Astrobot speaks or the facilitator pauses the game. The robot and keyboard launchers use the same scoring rules.
+Enter a team nickname before starting, or leave it blank for a numbered crew. Each mission starts with **60 completion points**, plus up to **20 discovery points** and **20 pace points**. If a crew chooses another world that fits every clue heard so far, Astrobot acknowledges the choice and gives the next scheduled hint for free. Only a choice the evidence already rules out costs one point. A round’s award can reach zero. Students see the points they earned when they identify the planet. The discovery bonus is rounded from `20 / (1 + hints / 2)`. The pace bonus is rounded from `20 / (1 + decision seconds / 90)`. Only time while players can act counts. Replays are free, and the decision timer pauses while Astrobot speaks or the facilitator pauses the game. The terminal and browser share these awards.
 
 At the finish, select **Next team**. The session board retains each flight, including points already earned on interrupted runs. Completed flights rank first, ties share their place, and the planet-only shortcut has its own standings. A full flight can earn **200 points**. A planet-only flight can earn **100**.
 

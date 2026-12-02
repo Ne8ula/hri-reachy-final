@@ -6,9 +6,8 @@ from functools import lru_cache
 from pathlib import Path
 from bisect import bisect_right
 from dataclasses import dataclass
-from itertools import combinations
 
-from planet_readings import CARD_ROWS, round_readings
+from planet_readings import CARD_ROWS, FLIGHT_SETS, OPENINGS, SIGNATURES, Reading, reading
 
 
 TOPICS = ("atmosphere", "temperature", "density", "orbit")
@@ -40,47 +39,10 @@ class PlanetPuzzle:
     answer: str
     version: str
     names: dict[str, str]
-    visiting: bool = False
-
-    @property
-    def readings(self):
-        order = tuple(sorted(self.names.values(), key=lambda name: CATALOG[name]["earth_days"]))
-        return round_readings(order, self.names[self.answer], self.visiting)
+    readings: tuple[Reading, tuple[Reading, ...]]
 
     def brief(self):
         return self.readings[0].text
-
-    def choice_clue(self, letter, disclose=False):
-        return self.choice_feedback(letter, disclose)[0]
-
-    def choice_feedback(self, letter, disclose=False):
-        chosen = CATALOG[self.names[letter]]
-        target = CATALOG[self.names[self.answer]]
-        subject = f"{target['name']} on card {self.answer}" if disclose else "The world in my story"
-        # Use a qualitative difference children can check against the two cards.
-        if self.candidates[letter]["temperature"] != self.target["temperature"] and all(
-                world["celsius"] is not None for world in (chosen, target)):
-            warmer = target["celsius"] > chosen["celsius"]
-            text = f"{chosen['name']} is {'cooler' if warmer else 'warmer'} than my world. {subject} has a {'higher' if warmer else 'lower'} temperature."
-            field = "celsius"
-        elif self.candidates[letter]["orbit"] != self.target["orbit"]:
-            longer = target["earth_days"] > chosen["earth_days"]
-            text = f"{chosen['name']} takes {'less' if longer else 'more'} time to circle the Sun. {subject} has a {'longer' if longer else 'shorter'} year."
-            field = "earth_days"
-        else:
-            materials = card_facts(target["name"])["density"]
-            text = f"{subject} matches this density clue. {materials.rstrip('.')}."
-            return text, {name for name in self.names.values()
-                          if card_facts(name)["density"] == materials and (not disclose or name == target["name"])}
-        if disclose:
-            return text, {target["name"]}
-        direction = target[field] - chosen[field]
-        matches = {name for name in self.names.values() if CATALOG[name][field] is None
-                   or (CATALOG[name][field] - chosen[field]) * direction > 0}
-        return text, matches
-
-    def hint(self, topic):
-        return next(reading.text for reading in self.readings[1] if reading.topic == topic)
 
 
 def _clues(planet):
@@ -95,53 +57,30 @@ def _clues(planet):
     }
 
 
-def _diverse_trio(profiles):
-    for left, right in combinations(profiles, 2):
-        if sum(left[topic] != right[topic] for topic in TOPICS) < 2:
-            return False
-    return all(len({profile[topic] for profile in profiles}) > 1 for topic in TOPICS)
+def first_set(seed):
+    return random.Random(seed).randrange(len(FLIGHT_SETS))
 
 
-@lru_cache(maxsize=1)
-def _deals():
-    profiles = {planet: _clues(planet) for planet in CATALOG}
-    trios = [trio for trio in combinations(profiles, 3)
-             if _diverse_trio(tuple(profiles[planet] for planet in trio))]
-    return trios
-
-
-def _draw(rng, trios, *, visiting=False):
-    worlds = [name for name in CATALOG if any(name in trio for trio in trios)]
-    target = rng.choice(worlds)
-    trio = rng.choice([trio for trio in trios if target in trio])
-    names = dict(zip("ABC", rng.sample(trio, k=3)))
-    answer = next(letter for letter, name in names.items() if name == target)
-    return planet_puzzle(names, answer, visiting=visiting)
-
-
-def planet_puzzle(names, answer, *, visiting=False):
-    candidates = {letter: _clues(name) for letter, name in names.items()}
-    return PlanetPuzzle(candidates, candidates[answer].copy(), answer, "solar-system-story-v10", names, visiting)
-
-
-def make_planets(seed=0):
-    return _draw(random.Random(seed), _deals())
-
-
-@lru_cache(maxsize=1)
-def _round_pairs():
-    pairs = {}
-    for trio in _deals():
-        other_deals = [other for other in _deals() if set(trio).isdisjoint(other)]
-        if other_deals:
-            pairs[trio] = other_deals
-    return pairs
+@lru_cache(maxsize=len(FLIGHT_SETS))
+def set_rounds(set_index):
+    puzzles = []
+    for mission, (worlds, target, first, second) in enumerate(FLIGHT_SETS[set_index], 1):
+        names = dict(zip("ABC", worlds, strict=True))
+        answer = next(letter for letter, name in names.items() if name == target)
+        candidates = {letter: _clues(name) for letter, name in names.items()}
+        opening = Reading("story", OPENINGS[mission - 1], frozenset(worlds))
+        topic, detail = SIGNATURES[target]
+        year = CARD_ROWS[target][3].replace(" ", " Earth ", 1)
+        hints = (first, second, reading(topic, target, detail),
+                 reading("orbit", target, f"One lap around the Sun here takes about {year}."))
+        puzzles.append(PlanetPuzzle(candidates, candidates[answer], answer, f"flight-set-{set_index + 1}-v1",
+                                    names, (opening, hints)))
+    return tuple(puzzles)
 
 
 def make_planet_rounds(seed=0):
-    rng = random.Random(seed)
-    pairs = _round_pairs()
-    arrival = _draw(rng, pairs, visiting=True)
-    dealt = frozenset(arrival.names.values())
-    choices = next(options for trio, options in pairs.items() if frozenset(trio) == dealt)
-    return arrival, _draw(rng, choices)
+    return set_rounds(first_set(seed))
+
+
+def make_planets(seed=0):
+    return make_planet_rounds(seed)[0]

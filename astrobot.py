@@ -3,6 +3,7 @@
 import argparse
 import json
 import queue
+import secrets
 import sys
 import threading
 import time
@@ -18,7 +19,7 @@ from reachy_output import play_host_sound
 from sound_effects import GameSoundOutput
 from voice_library import VoiceLibrary
 from planets import CATALOG, card_facts
-from planet_readings import DENSITY_TIP
+from planet_readings import FUN_FACTS
 
 
 COMMANDS = "A, B, C, help, replay, quit."
@@ -45,7 +46,7 @@ class TerminalOutput(GameSoundOutput):
         print("[Card scanned]", flush=True)
         self.play_effect("scan")
 
-    def _play_sound(self, path):
+    def _effect_playback(self, name, path):
         return play_host_sound(path)
 
 
@@ -140,9 +141,9 @@ def show_planets(game):
     print("Find the Planet I’m On" if game.mission == 1 else "Find My Home Planet")
     for letter, name in game.planet.names.items():
         facts = card_facts(name)
-        print(f"{letter} · {name} ({CATALOG[name]['kind']}) | Atmosphere {facts['atmosphere']} | "
-              f"Temperature {facts['temperature']} | Density and makeup {facts['density']} | One year here {facts['orbit']}")
-    print(f"Did you know? {DENSITY_TIP}")
+        print(f"{letter} · {name} ({CATALOG[name]['kind']}) | Air: {facts['atmosphere']} | "
+              f"Hot or cold? {facts['temperature']} | Made of: {facts['density']} | Year: {facts['orbit']}")
+    print(f"Did you know? {FUN_FACTS[0]}")
 
 
 def run(game, output, commands, scoring=None, *, intro=GREETING):
@@ -200,7 +201,7 @@ def main(argv=None):
     speech.add_argument("--terminal-speech", action="store_true", help="display the planet stories as text")
     speech.add_argument("--elevenlabs", action="store_true", help="play the recorded ElevenLabs voice (default)")
     parser.add_argument("--condition", choices=("guided", "direct"), default="guided")
-    parser.add_argument("--seed", type=int, default=0, help="repeat the same puzzles in matched sessions")
+    parser.add_argument("--seed", type=int, help="reproduce the crew set rotation")
     parser.add_argument("--session-id", help="classroom session name shared with the browser leaderboard")
     parser.add_argument("--team-id", default="anonymous", help="anonymous team code, not participant names")
     parser.add_argument("--log", type=Path, help="save one session's events to a new JSONL path")
@@ -208,6 +209,8 @@ def main(argv=None):
     parser.add_argument("--no-sfx", action="store_true", help="mute game effects independently of speech")
     parser.add_argument("--no-music", action="store_true", help="mute the background music")
     args = parser.parse_args(argv)
+    if args.seed is None:
+        args.seed = secrets.randbits(32)
     if not args.robot and (args.host or args.local or args.camera == "robot"):
         parser.error("--host, --local, and --camera robot require --robot")
     if args.robot and not (args.host or args.local):
@@ -261,7 +264,8 @@ def main(argv=None):
                     log.record(points)
                     print(f"{scoring.crew} earned +{points['points']} points!")
 
-            game = StudySession(condition=args.condition, seed=args.seed, record=record)
+            set_index = board.assign_set(scoring.flight, args.seed)
+            game = StudySession(condition=args.condition, seed=args.seed, set_index=set_index, record=record)
             try:
                 music.set_active(True)
                 run(game, output, commands, scoring, intro=RADIO_INTRO if get_frame else GREETING)

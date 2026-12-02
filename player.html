@@ -44,7 +44,7 @@
 <body>
   <main>
     <header>
-      <p class="brand"><i class="flight-mark" aria-hidden="true"></i>Astrobot</p><hr class="rail">
+      <div class="console-instruments"><p class="brand"><i class="flight-mark" aria-hidden="true"></i>Astrobot</p><div class="flight-clock" role="timer" aria-label="Flight time remaining"><small>Time left</small><b>5:00</b></div></div><hr class="rail">
       <div class="console-heading"><h1>Flight controller</h1><a id="open-projector" href="/projector" target="astrobot-projector">Open projector ↗</a></div>
     </header>
 
@@ -126,11 +126,12 @@
       restarting: 'Restarting the game…',
       playing: 'Your turn',
       complete: 'Mission complete',
+      rescued: 'Astrobot is safe. A nearby medical ship picked up our signal and evacuated Astrobot.',
       error: 'The mission paused',
     };
     const startLabels = {ready:'Start flight', tutorial:'Next'};
     let view = {};
-    let phase = null, tutorial = null;
+    let phase = null, tutorial = null, rescuePending = false;
     let sending = false;
     let connected = false;
     let focusOnTurn = false;
@@ -256,8 +257,8 @@
       startButton.disabled = sending || phase === 'restarting';
       const restart = document.querySelector('#restart');
       restart.hidden = phase === 'ready' || !phase;
-      restart.disabled = !connected || sending || phase === 'restarting';
-      restart.textContent = phase === 'complete' ? 'Next team' : 'Start over';
+      restart.disabled = !connected || sending || rescuePending || phase === 'restarting';
+      restart.textContent = ['complete','rescued'].includes(phase) ? 'Next team' : 'Start over';
       const back = document.querySelector('#guide-back');
       back.hidden = !tutorial || tutorial.step === 1;
       back.disabled = sending || !connected;
@@ -296,7 +297,8 @@
         speaker.className = 'speaker';
         speaker.textContent = line.speaker;
         message.className = 'message';
-        setInterfaceText(message, line.text);
+        if (line.speaker === 'Reachy' && line === lines.at(-1)) setTypedText(message, line.text);
+        else setInterfaceText(message, line.text);
         row.append(speaker, message);
         log.append(row);
       }
@@ -327,6 +329,8 @@
       if (state.phase === 'ready' && phase !== 'ready') document.querySelector('#crew-name').value = state.score.default_crew;
       phase = state.phase;
       tutorial = state.phase === 'tutorial' ? state.tutorial : null;
+      rescuePending = state.rescue_pending;
+      renderFlightClocks(state);
       document.querySelector('#crew-field').hidden = phase !== 'ready';
       const crewStatus = document.querySelector('#crew-status');
       setInterfaceText(document.getElementById('session-name'), 'Leaderboard session · ' + state.score.session);

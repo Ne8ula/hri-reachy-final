@@ -43,7 +43,6 @@ class HardwareLauncherTests(unittest.TestCase):
                 self.assertEqual(state["selection"]["name"], state["view"]["names"][answer])
                 self.assertEqual([len(facts) for facts in state["view"]["candidates"].values()], [4, 4, 4])
                 release.set()
-                finish_guide(player)
                 deadline = monotonic() + 3
                 while player.snapshot()["phase"] == "busy" and monotonic() < deadline:
                     sleep(.01)
@@ -122,21 +121,41 @@ class HardwareLauncherTests(unittest.TestCase):
             finally:
                 player.close()
 
-    def test_effects_use_the_robot_audio_route_and_mute_preserves_gestures(self):
+    def test_scan_uses_robot_and_round_effects_use_host(self):
         mini = Mock()
         mini.get_present_antenna_joint_positions.return_value = [-0.1, 0.1]
         output = ReachyOutput(mini, speech=False)
-        with patch("sound_effects.time.sleep"):
+        with patch("sound_effects.time.sleep"), patch("reachy_output.play_host_sound", return_value=nullcontext()) as host:
             output.card_scanned()
+            output.play_effect("round")
+            output.play_effect("hint")
             output.feedback(False)
             output.feedback(True)
+            output.play_effect("complete")
             output.effects_enabled = False
             output.card_scanned()
             output.feedback(True)
         paths = [Path(item.args[0]) for item in mini.media.play_sound.call_args_list]
-        self.assertEqual([path.name for path in paths], ["scan.wav", "retry.wav", "correct.wav"])
+        self.assertEqual([path.name for path in paths], ["scan.wav"])
+        self.assertEqual([args.args[0].stem for args in host.call_args_list],
+                         ["round", "hint", "retry", "correct", "complete"])
         self.assertTrue(all(path.is_file() for path in paths))
         self.assertEqual(mini.goto_target.call_count, 6)
+
+    def test_mac_usb_launch_requires_detected_robot_speaker(self):
+        mini = Mock()
+        detect = Mock(return_value=None)
+        sdk = {
+            "reachy_mini": SimpleNamespace(ReachyMini=lambda **kwargs: nullcontext(mini)),
+            "reachy_mini.media.device_detection": SimpleNamespace(get_audio_device=detect),
+        }
+        with patch.dict("sys.modules", sdk), patch("reachy_output._check_physical_robot"), \
+                patch("reachy_output.sys.platform", "darwin"):
+            with self.assertRaisesRegex(RuntimeError, "USB speaker was not detected"):
+                with open_reachy(local=True, speech=False):
+                    self.fail("Started a flight without Reachy's speaker")
+        detect.assert_called_once_with("Sink")
+        mini.goto_target.assert_not_called()
 
     def test_speech_continues_when_robot_motion_disconnects(self):
         mini = Mock()

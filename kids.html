@@ -29,16 +29,18 @@
       <div class="points-readout" aria-hidden="true"><strong id="meter-points">0</strong><small>PTS</small></div>
       <span id="meter-total" class="sr-only"></span>
     </div>
-    <nav class="steps" aria-label="Flight progress">
-      <span id="round-progress" hidden><i></i><i></i><span id="round-label"></span></span>
-    </nav>
+    <div class="flight-clock" role="timer" aria-label="Flight time remaining"><small>Time left</small><b>5:00</b></div>
+
   </header><hr class="rail">
 
 
 
+  <div class="mission-heading">
   <h1 id="title" tabindex="-1">Planet Detectives</h1>
 
   <p class="intro" id="intro">Find Astrobot’s location, then help find the way home.</p>
+  <div id="rescue-art" hidden aria-hidden="true"><div class="rescue-orbit"><i class="flight-mark"></i><i class="rescue-signal"></i></div></div>
+  </div>
 
   <section id="results" hidden aria-label="Flight results">
     <div class="flight-ticket"><i class="medal" aria-hidden="true"></i><div><h2 id="winning-crew"></h2><p id="final-score"></p></div><dl id="score-parts"></dl></div>
@@ -101,7 +103,7 @@
 
   const topics = ['atmosphere','temperature','density','orbit'];
 
-  let state=null, lastPlanetKey='', lastDialogue='', lastSelection='';
+  let state=null, lastPlanetKey='', lastSelection='';
 
   const guide = $('round-guide');
   let guideToken = '';
@@ -125,7 +127,7 @@
     setInterfaceText($('guide-round'), 'Round ' + round + ' guide');
     setInterfaceText($('guide-count'), 'Step ' + step + ' of 3');
     setInterfaceText($('guide-title'), tutorial.title);
-    setInterfaceText($('guide-copy'), tutorial.caption);
+    setTypedText($('guide-copy'), tutorial.caption, tutorial.token);
     $('guide-radio').hidden = step !== 1;
     $('guide-worlds').hidden = step !== 2;
     $('guide-letters').hidden = step !== 3;
@@ -142,7 +144,7 @@
     $('guide-title').focus({preventScroll:true});
   }
 
-  const factNames = {atmosphere:'Atmosphere', temperature:'Temperature', density:'Density & makeup', orbit:'One year here'};
+  const factNames = {atmosphere:'Air', temperature:'Hot or cold?', density:'Made of', orbit:'Year'};
   const ringFraming = new ResizeObserver(entries => {
     for (const {target, contentRect} of entries) {
       const wide = contentRect.width > 1.5 * contentRect.height;
@@ -230,34 +232,37 @@
   function render(){
 
     const s=state.stage, isPlanet=['mission_1','mission_2'].includes(s), done=state.phase==='complete';
+    const rescued = state.phase === 'rescued';
     const missionHandoff=s==='mission_2' && previousStage==='mission_1';
     previousStage=s;
     if (!isPlanet || state.view.opening) projectorGlass.tune(s);
     document.body.classList.toggle('planet-mode',isPlanet);
     document.body.dataset.phase = state.phase;
     flightScore.render(state);
+    renderFlightClocks(state);
     $('planet-view').hidden=!isPlanet;
     const ready = state.phase === 'ready';
     $('launch-art').hidden = !ready;
     $('radio-intro').hidden = !ready;
     setInterfaceText($('radio-intro'), state.intro);
     $('density-tip').hidden = !isPlanet;
-    if (isPlanet) setInterfaceText($('density-tip-copy'), state.view.density_tip);
+    if (isPlanet) setTypedText($('density-tip-copy'), state.view.density_tip);
     $('card-prompt').hidden = !isPlanet;
 
     const lines=state.lines.filter(line=>line.speaker==='Reachy');
-    setInterfaceText($('title'), done?'Astrobot is home!':s==='mission_1'?'Find the Planet I’m On':s==='mission_2'?'Find My Home Planet':'Planet Detectives');
-    setInterfaceText($('intro'), done ? lines.at(-1)?.text || 'Flight complete.' : isPlanet ?
-      'Compare the three worlds. Choose A, B, or C.' : 'Find Astrobot’s location, then help find the way home.');
-    $('round-progress').hidden=!isPlanet;
-    $('round-progress').dataset.round=s==='mission_2'?'2':'1';
-    setInterfaceText($('round-label'), s==='mission_2'?'Round 2 of 2':'Round 1 of 2');
+    setInterfaceText($('title'), rescued?'Astrobot is safe!':done?'Astrobot is home!':s==='mission_1'?'Find the Planet I’m On':s==='mission_2'?'Find My Home Planet':'Planet Detectives');
+    $('intro').hidden = isPlanet;
+    if (rescued || done) {
+      setTypedText($('intro'), rescued ? state.rescue_message : lines.at(-1)?.text || 'Flight complete.');
+    } else if (ready) {
+      setTypedText($('intro'), 'Find Astrobot’s location, then help find the way home.', 'welcome', false);
+    }
     const opening = state.view.opening;
     const storyStarted = lines.some(line => line.text === opening);
     const message = isPlanet ? (state.selection ? '' : storyStarted ? lines.at(-1).text : opening || lines.at(-1)?.text || '') : '';
     $('dialogue').closest('aside').hidden=!message;
     document.querySelector('.layout').classList.toggle('solo',!message);
-    if(message!==lastDialogue){setInterfaceText($('dialogue'), message);lastDialogue=message;}
+    setTypedText($('dialogue'), message, lines.length);
 
     if (isPlanet) drawPlanets(state.view);
     else if (lastPlanetKey) {
@@ -274,7 +279,7 @@
       panel.dataset.result = result;
       setInterfaceText($('selected-result'), selected.correct ? 'Planet identified' : 'Look again, crew');
       setInterfaceText($('selected-name'), selected.letter + ' · ' + selected.name);
-      setInterfaceText($('selected-message'), selected.message);
+      setTypedText($('selected-message'), selected.message, state.lines.length);
       $('selected-art').src = state.view.models[selected.letter].replace('.glb', '.webp');
     }
     lastSelection = selectionKey;
@@ -293,7 +298,8 @@
     }
     setInterfaceText($('status'), status);
     $('status').hidden=!$('status').textContent;
-    document.querySelector('.board').hidden=done;
+    document.querySelector('.board').hidden=done || rescued;
+    $('rescue-art').hidden = !rescued;
     if(missionHandoff){$('title').focus({preventScroll:true});window.scrollTo(0,0);}
     renderGuide();
 

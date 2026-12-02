@@ -8,6 +8,21 @@ from scoreboard import FlightScore, Scoreboard
 
 
 class ScoreboardTests(unittest.TestCase):
+    def test_each_four_crews_share_a_shuffle_with_no_repeat_at_the_boundary(self):
+        with TemporaryDirectory() as folder:
+            order = []
+            for crew in range(20):
+                board = Scoreboard(Path(folder), "Class")
+                key = f"flight-{crew}"
+                board.start(key, "", 1)
+                index = board.assign_set(key, 14)
+                self.assertEqual(board.assign_set(key, 99), index)
+                order.append(index)
+            for start in range(0, len(order), 4):
+                self.assertEqual(set(order[start:start + 4]), {0, 1, 2, 3})
+                if start:
+                    self.assertNotEqual(order[start - 1], order[start])
+
     def test_only_decisions_and_delivered_hints_affect_bonuses(self):
         with TemporaryDirectory() as folder:
             board = Scoreboard(Path(folder), "club")

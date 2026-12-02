@@ -35,8 +35,8 @@ class ElevenLabsTests(unittest.TestCase):
             commands = []
             for puzzle in session.rounds:
                 ruled_out = next(letter for letter, name in puzzle.names.items()
-                                 if name not in puzzle.readings[0].worlds)
-                commands.extend([("help", ()), ("replay", ()),
+                                 if name not in (puzzle.readings[1][0].worlds & puzzle.readings[1][1].worlds))
+                commands.extend([("help", ()), ("help", ()), ("replay", ()),
                                  ("answer", (ruled_out,)),
                                  ("answer", (puzzle.answer,))])
             with TemporaryDirectory() as folder, redirect_stdout(StringIO()), \
@@ -49,9 +49,9 @@ class ElevenLabsTests(unittest.TestCase):
                 clips = [call.args[0] for call in play.call_args_list]
                 self.assertTrue(all(path.is_file() for path in clips))
                 self.assertEqual(clips[0], VoiceLibrary().clip(GREETING, Emotion.NEUTRAL)[0])
-                self.assertEqual(sum(path.parent.name == "voice" for path in clips), 11)
+                self.assertEqual(sum(path.parent.name == "voice" for path in clips), 13)
                 self.assertEqual([path.stem for path in clips if path.parent.name == "sfx"],
-                                 ["round", "hint", "retry", "correct"] * 2 + ["complete"])
+                                 ["round", "hint", "hint", "retry", "correct"] * 2 + ["complete"])
 
     def test_robot_and_simulator_share_the_offline_radio_recording(self):
         for sim in (True, False):

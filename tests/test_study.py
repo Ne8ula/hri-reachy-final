@@ -3,15 +3,16 @@ import re
 import tempfile
 import time
 import unittest
-from itertools import combinations
 from pathlib import Path
 from threading import Event
+from unittest.mock import patch
 
 from analyze_trials import analyze, read_trial, summarize, trial_rows
 from astrobot import keyboard_action, TerminalOutput
 from astrobot_play import PlayerSession, RADIO_INTRO
-from game import ROUND_GUIDES, Speak, Stage
-from planets import CATALOG, TOPICS, _deals, card_facts, make_planets, make_planet_rounds, planet_puzzle
+from game import RESCUE_MESSAGE, ROUND_GUIDES, Speak, Stage
+from planet_readings import FLIGHT_SETS, FUN_FACTS
+from planets import CATALOG, TOPICS, card_facts, make_planets, make_planet_rounds, set_rounds
 from simulate_pilot import SimulationClock, scripted_trial
 from study import StudySession, TrialLog, opening_dialogue
 from tests.guide_support import finish_guide
@@ -44,18 +45,17 @@ class StudyTests(unittest.TestCase):
         self.assertFalse(any(event.get("mission") == 1 for event in self.events))
         self.assertEqual(self.events[-1]["followup_total"], 0)
 
-    def test_deals_are_disjoint_and_both_rounds_can_target_every_world(self):
-        targets = [set(), set()]
-        for seed in range(500):
-            a, b = make_planet_rounds(seed)
-            self.assertTrue(set(a.names.values()).isdisjoint(b.names.values()))
-            self.assertEqual((a, b), make_planet_rounds(seed))
-            for index, puzzle in enumerate((a, b)):
-                name = puzzle.names[puzzle.answer]
-                targets[index].add(name)
-                self.assertNotIn(name, puzzle.brief())
-                self.assertNotRegex(puzzle.brief(), r"\d")
-        self.assertEqual(targets, [set(CATALOG), set(CATALOG)])
+    def test_four_flights_use_six_distinct_worlds_each(self):
+        self.assertEqual(len(FLIGHT_SETS), 4)
+        worlds, targets = set(), set()
+        for index in range(4):
+            first, second = set_rounds(index)
+            self.assertTrue(set(first.names.values()).isdisjoint(second.names.values()))
+            for puzzle in (first, second):
+                worlds.update(puzzle.names.values())
+                targets.add(puzzle.names[puzzle.answer])
+        self.assertEqual(worlds, set(CATALOG))
+        self.assertEqual(len(targets), 8)
 
     def test_qr_planet_card_debounce_and_release(self):
         import cv2
@@ -78,22 +78,10 @@ class StudyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             StudySession(condition="typo")
 
-    def test_one_matching_planet_and_distinct_seeded_names(self):
-        assignments = set()
-        for seed in range(50):
-            puzzle = make_planets(seed)
-            matches = [letter for letter, values in puzzle.candidates.items() if values == puzzle.target]
-            self.assertEqual(matches, [puzzle.answer])
-            self.assertEqual(len(set(puzzle.names.values())), 3)
-            self.assertEqual(puzzle.names, make_planets(seed).names)
-            for clues in puzzle.candidates.values():
-                self.assertTrue(all(value.isalpha() for value in clues.values()))
-            for left, right in combinations(puzzle.candidates.values(), 2):
-                self.assertGreaterEqual(sum(left[topic] != right[topic] for topic in TOPICS), 2)
-            for topic in TOPICS:
-                self.assertGreater(len({clues[topic] for clues in puzzle.candidates.values()}), 1)
-            assignments.add(frozenset(puzzle.names.values()))
-        self.assertGreater(len(assignments), 1)
+    def test_seed_repeats_the_same_two_round_set(self):
+        self.assertEqual(len({make_planets(seed).version for seed in range(100)}), 4)
+        for seed in range(10):
+            self.assertEqual(make_planet_rounds(seed), make_planet_rounds(seed))
 
     def test_round_transition_resets_hints_attempts_and_story(self):
         s = self.new_session()
@@ -107,7 +95,7 @@ class StudyTests(unittest.TestCase):
         s.handle("answer", (wrong,))
         s.handle("answer", (s.planet.answer,))
         self.assertEqual(s.stage, Stage.MISSION_2)
-        self.assertEqual((s.inspected, s.planet_attempts, s.planet_replays), (set(), 0, 0))
+        self.assertEqual((s.inspected, s.planet_attempts, s.planet_replays), ([], 0, 0))
         self.assertEqual(s.handle("replay")[0].text, s.planet.brief())
         s.handle("answer", (s.planet.answer,))
         self.assertEqual(s.stage, Stage.RESULTS)
@@ -127,8 +115,6 @@ class StudyTests(unittest.TestCase):
     def test_public_snapshot_has_complete_cards_before_any_hint(self):
         self.assertEqual(set(CATALOG), {"Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune",
                                       "Ceres", "Pluto", "Haumea", "Makemake", "Eris"})
-        targets = [make_planets(seed) for seed in range(500)]
-        self.assertEqual({game.names[game.answer] for game in targets}, set(CATALOG))
         s = self.new_session()
         self.to_planets(s)
         view = PlayerSession._public_view(s)
@@ -143,106 +129,50 @@ class StudyTests(unittest.TestCase):
         s.handle("help")
         self.assertEqual(view["candidates"], PlayerSession._public_view(s)["candidates"])
 
-    def test_planet_hints_reveal_one_new_property_and_replay_leaves_it_unchanged(self):
-        session = self.new_session()
-        session.start(mission=2)
-        self.assertEqual(session.handle("replay"), [Speak(session.opening_story())])
-        self.assertEqual(session.inspected, set())
-
-        revealed = []
-        for _ in TOPICS:
-            hint = session.handle("help")
-            topic, = session.inspected.difference(revealed)
-            revealed.append(topic)
-            self.assertEqual(len(hint), 1)
-            self.assertIsInstance(hint[0], Speak)
-            self.assertEqual(hint[0].text, session.planet.hint(topic))
-            self.assertNotEqual(hint[0].text, session.planet.brief())
-            self.assertEqual(session.handle("replay"), [Speak(session.opening_story())])
-            self.assertEqual(session.inspected, set(revealed))
-
-        self.assertEqual(set(revealed), set(TOPICS))
-        session.handle("help")
-        self.assertEqual(session.inspected, set(TOPICS))
-        self.assertEqual([event["topic"] for event in self.events if event["event"] == "help_requested"], revealed)
-
-        next_seed = StudySession(seed=session.seed + 1)
-        next_seed.start(mission=2)
-        self.assertNotEqual(session.planet_hint_order, next_seed.planet_hint_order)
-
-    def test_opening_and_first_two_hints_share_evidence_on_every_deal(self):
-        introductions = {1: set(), 2: set()}
-        for trio in _deals():
-            names = dict(zip("ABC", trio))
-            for mission in introductions:
-                for answer, target in names.items():
-                    with self.subTest(trio=trio, mission=mission, target=target):
-                        puzzle = planet_puzzle(names, answer, visiting=mission == 1)
-                        session = StudySession()
-                        session.rounds = (puzzle, puzzle)
-                        story = session.start(mission=mission)[0].text
-                        opening, hints = puzzle.readings
-                        self.assertEqual(opening.text, story)
-                        introductions[mission].add(story.split(".")[0])
-                        possible = set(trio) & opening.worlds
-                        self.assertGreaterEqual(len(possible), 2)
-                        for index, hint in enumerate(hints):
-                            self.assertEqual(session.handle("replay")[0].text, story)
-                            command, args = ("inspect", ("orbit",)) if index == 0 else ("help", ())
-                            self.assertEqual(session.handle(command, args)[0].text, hint.text)
-                            matches = set(trio) & hint.worlds
-                            self.assertIn(target, matches)
-                            if index < 2:
-                                self.assertGreaterEqual(len(matches), 2)
-                            if index >= 2:
-                                self.assertEqual(matches, {target})
-                            possible &= matches
-                            if index == 0:
-                                self.assertGreaterEqual(len(possible), 2)
-                        self.assertEqual(possible, {target})
-                        self.assertEqual(session.inspected, set(TOPICS))
-        self.assertTrue(all(len(sentences) == 1 for sentences in introductions.values()))
+    def test_clues_in_order_and_replay_for_every_flight(self):
+        for index in range(4):
+            session = StudySession(set_index=index)
+            session.start()
+            for puzzle in session.rounds:
+                opening, hints = puzzle.readings
+                self.assertEqual(session.possible_worlds, set(puzzle.names.values()))
+                for number, hint in enumerate(hints, 1):
+                    self.assertEqual(session.handle("replay")[0].text, opening.text)
+                    self.assertEqual(session.handle("help")[0].text, hint.text)
+                    self.assertEqual(session.inspected, [h.topic for h in hints[:number]])
+                    self.assertIn(puzzle.names[puzzle.answer], session.possible_worlds)
+                    if number == 1:
+                        self.assertGreaterEqual(len(session.possible_worlds), 2)
+                    else:
+                        self.assertEqual(len(session.possible_worlds), 2 if number == 2 else 1)
+                self.assertIn("all four", session.handle("help")[0].text)
+                session.handle("answer", (puzzle.answer,))
 
     def test_abort_is_terminal_and_logged_once(self):
         s=self.new_session();s.start();s.end();s.end();s.handle("scan")
         self.assertEqual(sum(e["event"]=="trial_aborted" for e in self.events),1)
         self.assertEqual(s.planet_attempts, 0)
 
-    def test_evidence_compatible_alternatives_get_a_free_distinguishing_hint(self):
-        for trio in _deals():
-            names = dict(zip("ABC", trio))
-            for answer, target in names.items():
-                puzzle = planet_puzzle(names, answer)
-                opening, hints = puzzle.readings
-                possible = set(names.values()) & opening.worlds
+    def test_compatible_guess_always_gives_only_the_next_clue_for_free(self):
+        for index in range(4):
+            for mission, puzzle in enumerate(set_rounds(index), 1):
                 for count in range(3):
-                    for letter, world in names.items():
-                        if world == target or world not in possible:
+                    for letter, world in puzzle.names.items():
+                        events = []
+                        game = StudySession(set_index=index, record=events.append)
+                        game.start(mission=mission)
+                        for _ in range(count):
+                            game.handle("help")
+                        if letter == puzzle.answer or world not in game.possible_worlds:
                             continue
-                        for condition in ("guided", "direct"):
-                            events = []
-                            s = StudySession(condition=condition, record=events.append)
-                            s.rounds = (puzzle, puzzle)
-                            s.start(mission=2)
-                            for _ in range(count):
-                                s.handle("help")
-                            reply = s.handle("answer", (letter,))
-                            self.assertTrue(all(isinstance(cue, Speak) for cue in reply))
-                            self.assertIn("fits the clues", reply[0].text)
-                            self.assertNotIn(world, s.possible_worlds)
-                            self.assertIn(target, s.possible_worlds)
-                            self.assertEqual(len(s.inspected), count + 1)
-                            self.assertEqual(events[-1]["event"], "compatible_guess")
-                            self.assertEqual((s.planet_attempts, s.planet_exposures), (0, 0))
-                            self.assertEqual(sum(e["event"] == "help_requested" for e in events), count)
-                            self.assertEqual(s.handle("replay")[0].text, opening.text)
-                            self.assertFalse(s.handle("choose", (letter,))[0].correct)
-                            self.assertEqual(s.planet_attempts, 1)
-                    possible.intersection_update(hints[count].worlds)
+                        reply = game.handle("answer", (letter,))
+                        self.assertEqual(reply[-1].text, puzzle.readings[1][count].text)
+                        self.assertEqual(events[-1]["event"], "compatible_guess")
+                        self.assertEqual(game.planet_attempts, 0)
 
     def test_each_spoken_turn_is_one_or_two_sentences(self):
         seen = set()
-        for seed in range(500):
+        for seed in range(30):
             session = StudySession(seed=seed, condition="direct" if seed % 2 else "guided")
             cues = session.start()
             prewarmed = opening_dialogue(seed)
@@ -265,9 +195,7 @@ class StudyTests(unittest.TestCase):
                     for line in (cue.text, cue.spoken_text or cue.text):
                         sentences = re.findall(r"[.!?]+(?=\s|$)", line)
                         self.assertIn(len(sentences), (1, 2), line)
-            if len(seen) == 2 * len(CATALOG):
-                break
-        self.assertEqual(len(seen), 2 * len(CATALOG))
+        self.assertEqual(len(seen), 8)
 
     def test_double_start_rejected(self):
         s=self.new_session();s.start()
@@ -323,30 +251,160 @@ class StudyTests(unittest.TestCase):
                     self.assertEqual(player.snapshot()["phase"], phase)
 
                 player.submit("start")
-                for _ in range(2):
-                    wait_for("tutorial")
-                    opening = player.game.opening_story()
-                    self.assertFalse(any(call.args[0] == opening for call in output.speak.call_args_list))
-                    self.assertNotIn("opening", player.snapshot()["view"])
-                    self.assertEqual(player.submit("help")[0], 409)
-                    first = player.snapshot()["tutorial"]["token"]
-                    player.submit("guide next", tutorial_token=first)
-                    self.assertEqual(player.submit("guide next", tutorial_token=first)[0], 409)
-                    current = player.snapshot()["tutorial"]["token"]
-                    player.submit("guide back", tutorial_token=current)
-                    self.assertNotEqual(player.snapshot()["tutorial"]["token"], first)
-                    self.assertEqual(player.submit("guide next", tutorial_token=first)[0], 409)
-                    clock.seconds += 600
-                    finish_guide(player)
-                    wait_for("playing")
-                    self.assertEqual(sum(call.args[0] == opening for call in output.speak.call_args_list), 1)
-                    player.submit(player.game.planet.answer)
+                wait_for("tutorial")
+                opening = player.game.opening_story()
+                self.assertFalse(any(call.args[0] == opening for call in output.speak.call_args_list))
+                self.assertNotIn("opening", player.snapshot()["view"])
+                self.assertEqual(player.submit("help")[0], 409)
+                first = player.snapshot()["tutorial"]["token"]
+                player.submit("guide next", tutorial_token=first)
+                self.assertEqual(player.submit("guide next", tutorial_token=first)[0], 409)
+                current = player.snapshot()["tutorial"]["token"]
+                player.submit("guide back", tutorial_token=current)
+                self.assertNotEqual(player.snapshot()["tutorial"]["token"], first)
+                self.assertEqual(player.submit("guide next", tutorial_token=first)[0], 409)
+                clock.seconds += 60
+                self.assertEqual(player.snapshot()["seconds_left"], 240)
+                finish_guide(player)
+                wait_for("playing")
+                self.assertEqual(sum(call.args[0] == opening for call in output.speak.call_args_list), 1)
+                player.submit(player.game.planet.answer)
+                wait_for("playing")
+                self.assertEqual(player.snapshot()["stage"], "mission_2")
+                player.submit(player.game.planet.answer)
                 wait_for("complete")
                 self.assertEqual([a["pace"] for a in player.snapshot()["score"]["awards"]], [20, 20])
             finally:
                 player.close()
 
-    def test_both_round_guides_advance_on_actual_speech_completion(self):
+    def test_flight_countdown_spans_rounds_pauses_and_resets_for_next_crew(self):
+        clock = SimulationClock()
+        with tempfile.TemporaryDirectory() as folder:
+            player = PlayerSession(TerminalOutput(fast=True), log_dir=Path(folder), score_clock=clock)
+            def wait_for(phase):
+                deadline = time.monotonic() + 4
+                while player.snapshot()["phase"] != phase and time.monotonic() < deadline:
+                    time.sleep(.01)
+                self.assertEqual(player.snapshot()["phase"], phase)
+            try:
+                player.submit("start")
+                finish_guide(player)
+                wait_for("playing")
+                clock.seconds += 65
+                self.assertEqual(player.snapshot()["seconds_left"], 235)
+                player.submit("pause")
+                clock.seconds += 35
+                self.assertEqual(player.snapshot()["seconds_left"], 235)
+                player.submit("resume")
+                player.submit(player.game.planet.answer)
+                wait_for("playing")
+                self.assertEqual(player.snapshot()["stage"], "mission_2")
+                self.assertEqual(player.snapshot()["seconds_left"], 235)
+                clock.seconds += 225
+                self.assertEqual(player.snapshot()["seconds_left"], 10)
+                player.submit(player.game.planet.answer)
+                wait_for("complete")
+                clock.seconds += 80
+                self.assertEqual(player.snapshot()["seconds_left"], 10)
+                second = player.snapshot()["score"]["awards"][1]
+                self.assertEqual(second["completion"], 60)
+                player.submit("restart")
+                self.assertEqual(player.snapshot()["seconds_left"], 300)
+            finally:
+                player.close()
+
+    def test_flight_clock_runs_during_speech_and_triggers_rescue(self):
+        clock = SimulationClock()
+        speaking, release, rescued = Event(), Event(), Event()
+        class Output(TerminalOutput):
+            def speak(self, text, emotion):
+                if text == RESCUE_MESSAGE:
+                    rescued.set()
+                else:
+                    speaking.set()
+                    release.wait(4)
+        with tempfile.TemporaryDirectory() as folder:
+            player = PlayerSession(Output(fast=True), log_dir=Path(folder), score_clock=clock)
+            try:
+                player.submit("start")
+                finish_guide(player)
+                self.assertTrue(speaking.wait(2))
+                clock.seconds = 119
+                self.assertEqual(player.snapshot()["seconds_left"], 181)
+                clock.seconds = 300
+                self.assertEqual(player.submit("A")[0], 409)
+                self.assertEqual(player.snapshot()["phase"], "rescued")
+                release.set()
+                self.assertTrue(rescued.wait(2))
+                deadline = time.monotonic() + 2
+                while player.snapshot()["rescue_pending"] and time.monotonic() < deadline:
+                    time.sleep(.01)
+                self.assertEqual(player.snapshot()["score"]["awards"], [])
+                self.assertEqual(player.submit("restart")[0], 200)
+                self.assertEqual(player.snapshot()["phase"], "ready")
+                events = read_trial(next(Path(folder).glob("*.jsonl")))
+                self.assertEqual(events[-1]["reason"], "flight_timeout")
+            finally:
+                release.set()
+                player.close()
+
+    def test_warning_pulses_once_per_threshold_and_expires_without_a_browser(self):
+        clock = SimulationClock()
+        rescued = Event()
+        class Output(TerminalOutput):
+            def speak(self, text, emotion):
+                if text == RESCUE_MESSAGE:
+                    rescued.set()
+        with tempfile.TemporaryDirectory() as folder:
+            output = Output(fast=True)
+            player = PlayerSession(output, log_dir=Path(folder), score_clock=clock)
+            try:
+                player.submit("start")
+                finish_guide(player)
+                deadline = time.monotonic() + 2
+                while player.snapshot()["phase"] != "playing" and time.monotonic() < deadline:
+                    time.sleep(.01)
+                with patch.object(output, "play_effect") as sound:
+                    for i, second in enumerate((290, 294, 298), 1):
+                        clock.seconds = second
+                        deadline = time.monotonic() + 1
+                        while sound.call_count < i and time.monotonic() < deadline:
+                            time.sleep(.02)
+                        self.assertEqual(sound.call_count, i)
+                        self.assertEqual(sound.call_args.args, ("hint",))
+                    clock.seconds = 299
+                    self.assertEqual(player.snapshot()["seconds_left"], 1)
+                    self.assertEqual(player.snapshot()["phase"], "playing")
+                    clock.seconds = 300
+                    self.assertTrue(rescued.wait(2))
+                    self.assertEqual(sound.call_count, 3)
+            finally:
+                player.close()
+
+    def test_projector_cycles_seven_short_facts_every_ten_seconds(self):
+        self.assertEqual(len(set(FUN_FACTS)), 7)
+        for fact in FUN_FACTS:
+            self.assertRegex(fact, r"^[^.!?]+[.]$")
+            self.assertLessEqual(len(fact.split()), 15)
+        with tempfile.TemporaryDirectory() as folder:
+            player = PlayerSession(TerminalOutput(fast=True), log_dir=Path(folder))
+            try:
+                self.assertNotIn("density_tip", player.snapshot()["view"])
+                player.submit("start")
+                finish_guide(player)
+                deadline = time.monotonic() + 3
+                while player.snapshot()["phase"] != "playing" and time.monotonic() < deadline:
+                    time.sleep(.01)
+                self.assertEqual(player.snapshot()["phase"], "playing")
+                for tick in range(8):
+                    for offset in (0, 9.99):
+                        now = player.facts_started_at + 10 * tick + offset
+                        with patch("astrobot_play.time.monotonic", return_value=now):
+                            self.assertEqual(player.snapshot()["view"]["density_tip"], FUN_FACTS[tick % 7])
+            finally:
+                player.close()
+
+    def test_launch_guide_advances_on_actual_speech_completion(self):
         from queue import Queue
         from threading import Semaphore
 
@@ -363,29 +421,26 @@ class StudyTests(unittest.TestCase):
             player = PlayerSession(Output(fast=True, voice=object()), log_dir=Path(folder))
             try:
                 player.submit("start")
-                for mission, slides in ROUND_GUIDES.items():
-                    for step, (title, caption) in enumerate(slides, 1):
-                        self.assertEqual(started.get(timeout=4), caption)
-                        info = player.snapshot()["tutorial"]
-                        self.assertEqual((info["step"], info["title"], info["caption"]), (step, title, caption))
-                        self.assertNotIn("duration", info)
-                        self.assertEqual(player.submit("A")[0], 409)
-                        if mission == step == 1:
-                            player.submit("pause")
-                            finish.release()
-                            deadline = time.monotonic() + 2
-                            while player.snapshot()["phase"] != "paused" and time.monotonic() < deadline:
-                                time.sleep(.01)
-                            self.assertEqual(player.snapshot()["phase"], "paused")
-                            player.submit("resume")
-                            self.assertEqual(started.get(timeout=2), caption)
+                for step, (title, caption) in enumerate(ROUND_GUIDES[1], 1):
+                    self.assertEqual(started.get(timeout=4), caption)
+                    info = player.snapshot()["tutorial"]
+                    self.assertEqual((info["step"], info["title"], info["caption"]), (step, title, caption))
+                    self.assertNotIn("duration", info)
+                    self.assertEqual(player.submit("A")[0], 409)
+                    if step == 1:
+                        player.submit("pause")
                         finish.release()
-                    deadline = time.monotonic() + 3
-                    while player.snapshot()["phase"] != "playing" and time.monotonic() < deadline:
-                        time.sleep(.01)
-                    self.assertEqual(player.snapshot()["phase"], "playing")
-                    if mission == 1:
-                        player.submit(player.game.planet.answer)
+                        deadline = time.monotonic() + 2
+                        while player.snapshot()["phase"] != "paused" and time.monotonic() < deadline:
+                            time.sleep(.01)
+                        self.assertEqual(player.snapshot()["phase"], "paused")
+                        player.submit("resume")
+                        self.assertEqual(started.get(timeout=2), caption)
+                    finish.release()
+                deadline = time.monotonic() + 3
+                while player.snapshot()["phase"] != "playing" and time.monotonic() < deadline:
+                    time.sleep(.01)
+                self.assertEqual(player.snapshot()["phase"], "playing")
             finally:
                 finish.release()
                 player.close()
