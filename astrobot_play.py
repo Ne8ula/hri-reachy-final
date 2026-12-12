@@ -669,6 +669,7 @@ class PlayerHandler(BaseHTTPRequestHandler):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765, help="the browser console port")
+    parser.add_argument("--lan", action="store_true", help="allow other devices on the local network to open the controller and projector")
     parser.add_argument("--open-controller", action="store_true", help="open the controller once the game is ready")
     parser.add_argument("--sim-port", type=int, help="the MuJoCo simulator port (default: 8010)")
     target = parser.add_mutually_exclusive_group()
@@ -732,7 +733,7 @@ def main(argv=None):
         mode = "terminal" if args.text_only else "mujoco"
     try:
         with (
-            ThreadingHTTPServer(("127.0.0.1", args.port), PlayerHandler) as server,
+            ThreadingHTTPServer(("0.0.0.0" if args.lan else "127.0.0.1", args.port), PlayerHandler) as server,
             output_context as output, BackgroundMusic(not args.no_music) as music,
         ):
             if args.no_sfx:
@@ -751,6 +752,8 @@ def main(argv=None):
             print(f"Leaderboard session: {server.session.scoreboard.session}", flush=True)
             print(f"PC controller: http://127.0.0.1:{args.port}/controller", flush=True)
             print(f"Student projector: http://127.0.0.1:{args.port}/projector", flush=True)
+            if args.lan:
+                print(f"Phone access enabled: open http://<this computer's Wi-Fi IP>:{args.port}/controller on the same network.", flush=True)
             try:
                 if args.open_controller:
                     import webbrowser
