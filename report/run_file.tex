@@ -1,0 +1,441 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,xcolor,flushend,booktabs,tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Mission ASTROBOT - Final Project Report},
+  pdfauthor={Alex Xiong, Dingqi Ma, and Jully Li}}
+
+\renewcommand{\thesection}{\arabic{section}}
+% Number subsections as in the rubric (5.1, 5.5.1) so each graded item is easy to find.
+\renewcommand{\thesubsectiondis}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsectiondis}{\thesection.\arabic{subsection}.\arabic{subsubsection}}
+\renewcommand{\abstractname}{2. Abstract}
+\newcommand{\fillin}[1]{\textcolor{black!65}{\textit{[#1]}}}
+\newcommand{\email}[1]{\href{mailto:#1}{#1}}
+
+% OPEN ITEMS FOR THE TEAM (search for \fillin):
+%  - Abstract, 6.4, 6.5, 7: survey instruments, wording, timing, and results.
+%  - 6.3: which group played under guided and which under direct feedback.
+%  - 5.4.1: add a photo of the event setup next to the schematic.
+%  - 5.6: add a photo of the paper sketches; confirm where the shell was printed and the badge was cut.
+%  - 7: leaderboard points and log statistics from the event laptop (trials/ is git-ignored).
+%  - Sections 8 to 11 are untouched.
+
+% The title block satisfies rubric item 1. The abstract satisfies item 2.
+% The final rubric lists both User Study Evaluation and Results as item 6.
+% The headings below keep the rubric order and use consecutive section numbers.
+\title{Mission ASTROBOT\texorpdfstring{\\}{}\large Learning Space Science through Human--Robot Collaboration\\
+\normalsize Final Project Report\\
+\normalsize INFO 5356: Introduction to Human-Robot Interaction}
+\author{%
+  \IEEEauthorblockN{Alex Xiong}
+  \IEEEauthorblockA{Connective Media, Information Sciences\\Cornell Tech\\\email{hx329@cornell.edu}}
+  \and
+  \IEEEauthorblockN{Dingqi Ma}
+  \IEEEauthorblockA{Health Tech, Information Sciences\\Cornell Tech\\\email{dm975@cornell.edu}}
+  \and
+  \IEEEauthorblockN{Jully Li}
+  \IEEEauthorblockA{Connective Media, Information Sciences\\Cornell Tech\\\email{hl2568@cornell.edu}}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Mission ASTROBOT is a cooperative space-science game in which a team of middle school students helps a stranded astronaut robot identify the world it is visiting and then its home world within five minutes. We use a hybrid, closed-loop control architecture that pairs rule-based finite-state machines with reactive camera processing, because fixed rules keep the game fair and predictable while the reactive layer keeps the robot responsive to the team. The Reachy Mini's onboard camera supplies video frames that the system uses to read players' QR cards and to track faces. The robot tells stories, gives hints and feedback in a recorded voice, plays sound cues, and moves its head, body, and antennas while students compare planetary facts on a shared display. After play, students complete a survey that includes the Robotic Social Attributes Scale (RoSAS), which measures perceived warmth, competence, and discomfort \fillin{confirm the instruments administered}. At a K-12 event, 13 students in three groups played four flights, and every flight identified both worlds before the countdown expired. The camera handled most card inputs, and an operator entered the remaining 20--30\% from a phone. \fillin{Add the survey results.} These findings suggest that a short group game with a robot benefits from a human fallback that shares the robot's input channel, and that the game's theme limits how long a robot holds students' attention.
+\end{abstract}
+
+\setcounter{section}{2}
+\section{Introduction}
+
+In Mission ASTROBOT, a crew of three or four middle school students helps a stranded astronaut robot named Astrobot. The goal of the game is to identify the world Astrobot is visiting and then its home world before a shared five-minute countdown expires. In each round, Astrobot tells a story and a shared display presents three candidate worlds with facts about atmosphere, temperature, composition, and orbit. The crew discusses which facts fit the story, rules out alternatives, and submits one answer \cite{astrobot}.
+
+Astrobot is an astronaut. The space theme came from our team discussing what we wished we had learned more about in middle school and which subject best fits the science-fiction feel that Reachy Mini already has. Our first sketches drew on cute, chibi-style characters with large heads and round eyes. We then chose the character that builds most directly on the robot's existing design, so its round lenses and antennas read as an astronaut's visor and radio antennas. Figure~\ref{fig:robot} shows the result.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.60\columnwidth]{figures/reachy-astrobot.jpg}
+  \caption{Reachy Mini in its blue-and-white ASTROBOT astronaut shell, with the front optical openings and both antennas visible.}
+  \label{fig:robot}
+\end{figure}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.18\textwidth]{figures/qr-a.jpg}\hfill
+  \includegraphics[width=0.18\textwidth]{figures/qr-b.jpg}\hfill
+  \includegraphics[width=0.18\textwidth]{figures/qr-c.jpg}\hfill
+  \includegraphics[width=0.18\textwidth]{figures/qr-hint.jpg}\hfill
+  \includegraphics[width=0.18\textwidth]{figures/qr-listen-again.jpg}
+  \caption{The five ASTROBOT QR cards. A, B, and C each submit the corresponding planet choice. Hint requests the next clue, and Listen Again replays the round's opening story \cite{astrobot}.}
+  \label{fig:qr-cards}
+\end{figure*}
+
+The robot interacts with the crew through recorded speech, sound cues, and movement. It narrates each story, gives hints and feedback, turns its head toward the players' faces, and moves its head, body, and antennas as it speaks. Students answer by holding up one of the printed QR cards in Fig.~\ref{fig:qr-cards}. Three cards submit A, B, or C, and the other two request a hint or replay the story.
+
+We use a hybrid control architecture. A deliberative layer of two finite-state machines holds the game rules and decides when the robot accepts input. A reactive layer reads cards and tracks faces continuously. This design suits the game for three reasons. Fixed rules give every crew the same puzzle logic, the reactive layer lets the robot respond as soon as a team acts, and a single command queue lets an operator enter the same five commands when the camera misses a card.
+
+The architecture uses one stream of onboard data, the video from the robot's camera \cite{reachy}. The system decodes QR cards from these frames with OpenCV \cite{opencv}, and the robot's software uses the same frames to track faces and orient the head. The game processes frames in memory and does not save them. It does not use the microphones or speech recognition.
+
+We evaluated the game on December 7, 2026, at a K-12 event at Cornell Tech. Thirteen students in three groups played four flights. One team member introduced the game and the cards, and then Astrobot ran each flight. The robot greeted the crew, read the instructions, told both stories, answered every card with a hint or feedback, and celebrated each correct answer. Each flight used either guided feedback, which prompts the crew to check the evidence after a wrong choice, or direct feedback, which names the answer. Students completed a survey after playing.
+
+Our literature review (Section~4) motivates one exploratory research question and one confirmatory hypothesis.
+
+\begin{itemize}
+  \item \textbf{RQ1 (exploratory).} After a choice that conflicts with the clues, how do guided and direct feedback differ in a crew's retries, hint requests, time to a correct answer, and points? We treat this question as exploratory because prior comparisons studied individual children in repeated math practice \cite{ligthart2023,dedroog2026}, not a group in a single five-minute science game.
+  \item \textbf{H1 (confirmatory).} After playing, students will rate Astrobot higher on RoSAS warmth and competence than on discomfort \cite{rosas}. Prior evidence supports this direction. Children rated an expressive storytelling robot as more likable and useful \cite{neto2024}, and children's judgments of a robot partner's likability and competence in a collaborative game shaped their trust in it \cite{calvo2021}.
+\end{itemize}
+
+\section{Background}
+
+\subsection{Literature Search}
+We searched Google Scholar, including its AI Labs feature, for empirical HRI research published from 2021 through 2026. Our keywords were \emph{child--robot interaction}, \emph{social robot education}, \emph{collaborative learning}, \emph{group participation}, \emph{robot feedback}, \emph{corrective feedback}, \emph{scaffolding}, \emph{robot character design}, \emph{cuteness}, and \emph{robot perception}. We prioritized papers from the ACM/IEEE International Conference on Human-Robot Interaction, ACM Transactions on Human-Robot Interaction, and the International Journal of Social Robotics. We selected studies that compared robot behaviors or designs and reported behavioral or self-report measures.
+
+\subsection{Research Themes}
+
+\subsubsection{Social Robots in Collaborative Learning}
+Neto et al. compared directive and less-intervening robot mediation in a group decision task with 78 children in mixed-visual-ability triads. Directive prompts balanced speaking time, whereas children felt more heard with less intervention. The proportion of ideas the group accepted did not significantly change \cite{neto2023}. In a later study of 107 children, multisensory storytelling with the Touchibo robot increased perceived participation and the storyteller's likability and usefulness compared with audio alone, while plot understanding was similar \cite{neto2024}.
+
+\subsubsection{Robot Feedback and Scaffolding}
+Ligthart et al. compared robot-led math practice over three sessions with 130 children. After a mistake, the robot either offered a strategy and another attempt or supplied the answer and advanced. Children who received scaffolding improved their accuracy and response time over repeated sessions \cite{ligthart2023}. A 2026 study by de Droog et al. found that scaffolding improved response speed without improving answer correctness in repeated robot math practice \cite{dedroog2026}.
+
+\subsubsection{Robot Character and Children's Perceptions}
+Calvo-Barajas et al. had 69 children aged seven to nine play a goal-oriented collaborative game with the EMYS robot. The robot's motivational framing changed how likable children found it, and likability and perceived competence in turn shaped their trust \cite{calvo2021}. Voysey et al. argue that cuteness is a common outcome of robot design and that designers should weigh its consequences deliberately \cite{voysey2025}. The Robotic Social Attributes Scale measures such perceptions as warmth, competence, and discomfort \cite{rosas}.
+
+\subsection{Research Gaps}
+
+\emph{Collaborative learning.} The studies above examine a robot that mediates a conversation or tells a story. They leave open how a group uses a robot's feedback to reach one shared answer from evidence. In ASTROBOT, the whole crew works from the same displayed facts and submits one card, and the system logs every hint, choice, and retry.
+
+\emph{Feedback and scaffolding.} Prior comparisons involve one child, a math task, and several sessions. In one study, scaffolding also came with an extra attempt that the answer-giving condition lacked \cite{ligthart2023}. We extend the comparison to a five-minute group astronomy task and allow retries under both feedback policies. The system records when direct feedback discloses the answer, so we can separate a correct retry that follows disclosure from one the crew reached unaided.
+
+\emph{Character and perception.} Prior work measures perceptions of an existing robot platform or varies its behavior. We built a custom astronaut shell and story for a commercial robot and deployed it in a single short session with K-12 students. RoSAS was developed and validated with adults \cite{rosas}, so applying it after a brief game with younger participants adds evidence on how the scale behaves in that setting.
+
+\section{Method}
+
+\subsection{Project Overview}
+The objective of Mission ASTROBOT is to let students practice evidence-based reasoning with real planetary data. The astronaut character and space theme follow the inspiration described in Section~3. The game structure draws on escape-room puzzles, in which a team solves a problem against a clock, and it ends with a session leaderboard of the kind used in classroom quiz games.
+
+Astrobot's objective is to get home. Its map has failed, so it needs the crew to work out where it is in round one and which world is its home in round two. The crew's objective is to identify both worlds within five minutes and earn as many points as possible. Players listen to the story, compare the three displayed worlds, discuss, and show one QR card.
+
+The crew wins by identifying both worlds before the countdown expires. The display then shows ``Astrobot is home!'' with the crew's points and the session leaderboard (Fig.~\ref{fig:end}). The crew loses if time runs out. In that case Astrobot reports that a nearby medical ship evacuated it safely, and the crew keeps the points from any completed round.
+
+Each round awards 60 completion points, up to 20 discovery points, and up to 20 pace points, for a maximum of 200 points per flight. With $h$ hints requested and $t$ seconds of decision time, the discovery bonus is $20/(1+h/2)$ and the pace bonus is $20/(1+t/90)$, each rounded to a whole point. A choice that the clues already rule out costs one point.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/end-screen.png}
+  \caption{The end screen of a completed flight, captured from the final build with sample crew names. It shows the crew's points, the three point categories, and the session leaderboard.}
+  \label{fig:end}
+\end{figure}
+
+\subsection{Learning Objectives}
+The game targets middle school Earth and space science. Its learning objectives are as follows.
+
+\begin{itemize}
+  \item \textbf{LO1.} Students use data on atmosphere, temperature, composition, and orbital period to tell Solar System objects apart. This objective follows the Next Generation Science Standards performance expectation MS-ESS1-3, which asks students to analyze and interpret data to determine scale properties of objects in the Solar System \cite{ngss}.
+  \item \textbf{LO2.} Students eliminate candidates that conflict with the evidence and justify the one that remains. This objective practices two NGSS science practices, analyzing and interpreting data and engaging in argument from evidence \cite{ngss}.
+  \item \textbf{LO3.} Students reach one shared decision as a team.
+\end{itemize}
+
+We designed the content for middle school students in three ways. The cards replace measurements with familiar comparisons, such as ``Hot days, icy nights'' for Mercury and ``less dense than water'' for Saturn, and they state year lengths in Earth days or years. Each round limits the comparison to three worlds and four facts, which keeps the task manageable in five minutes. A wrong choice costs one point at most, and a reasonable guess earns a free clue, so students can try an idea without fear of failing.
+
+Students learn during the two rounds and can continue to practice afterward. The game deals four different puzzle sets, so a crew can replay with new worlds, and the same compare-and-eliminate reasoning applies whenever students read a data table in science class. The card facts come from published planetary data \cite{jpl}, and the printable cards and catalog are in our repository for classroom reuse \cite{astrobot}.
+
+\subsection{Game Design and Assumptions}
+The design changed across three iterations. Our first prototype paired a rhythm-decoding mission with a fictional planet puzzle and used up to seven cards. The midpoint version added the two feedback conditions and trial logging. The final game replaces the rhythm mission and fictional planets with two rounds drawn from a catalog of twelve real worlds, so both rounds exercise the same learning objectives with five cards.
+
+The final design makes the following assumptions.
+
+\begin{itemize}
+  \item \textbf{Initial positions.} The robot sits on a table and starts in its rest pose, facing forward. The crew stands or sits in front of the robot, within the camera's view, and can see the shared display.
+  \item \textbf{Sensor data.} The robot provides camera video and microphone audio. The game uses only the camera.
+  \item \textbf{Use of sensor data.} The system accepts a card after it decodes the same QR code in three consecutive frames. It ignores frames that contain more than one code, and it accepts the same card again only after the crew lowers it. Face detections adjust the head's orientation and never change the game state.
+  \item \textbf{Participant behavior.} The crew shows one card at a time and waits until Astrobot finishes speaking. Crew members talk with each other, not with the robot, because the robot does not process speech.
+  \item \textbf{Robot behavior.} The robot speaks only recorded lines, responds to every accepted card, and stays on the table. A facilitator starts each flight and can enter any card command from the controller.
+\end{itemize}
+
+\subsection{Game Mechanics}
+
+\subsubsection{Setting}
+The game takes place at a table in a classroom. Figure~\ref{fig:setting} shows the arrangement at the K-12 event in Tata~141 at Cornell Tech. In the story, the table is mission control and Astrobot is calling from a distant world. The setting shapes the game in two ways. Students must face the robot so its camera can see their cards, and they must share one display, which keeps the crew's attention on the same evidence. Because input uses cards and not speech, the game does not depend on speech recognition in a noisy room.
+
+\begin{figure}[!t]
+  \centering
+  \resizebox{\columnwidth}{!}{%
+  \begin{tikzpicture}[font=\small, >=Latex]
+    \draw[fill=black!6] (-2.9,0) rectangle (2.9,1.7);
+    \node[anchor=south west] at (-2.9,0) {Table};
+    \fill[blue!12] (-0.9,0.45) -- (-2.5,-1.75) -- (0.7,-1.75) -- cycle;
+    \node[draw, circle, fill=blue!25, minimum size=11mm, inner sep=0pt] (robot) at (-0.9,0.9) {Robot};
+    \node[draw, fill=white, minimum width=20mm, minimum height=9mm, align=center] at (1.5,0.9) {Laptop\\display};
+    \foreach \x in {-2.2,-1.1,0.0,1.1}
+      \node[draw, circle, fill=orange!30, minimum size=7mm, inner sep=0pt] at (\x,-2.2) {S};
+    \node at (-0.55,-2.95) {Crew of students holding QR cards};
+    \node[blue!60!black, align=center] at (-0.9,-1.05) {camera\\view};
+    \node[draw, circle, fill=green!25, minimum size=7mm, inner sep=0pt] at (3.6,-1.0) {O};
+    \node[align=center] at (3.6,-1.9) {Operator\\with phone};
+    \node[draw, circle, fill=green!25, minimum size=7mm, inner sep=0pt] at (-3.6,-1.0) {G};
+    \node[align=center] at (-3.6,-1.7) {Greeter};
+    \node[draw, circle, fill=green!25, minimum size=7mm, inner sep=0pt] at (3.6,-3.0) {V};
+    \node[align=center] at (3.6,-3.7) {Videographer};
+  \end{tikzpicture}}
+  % TODO(team): add a photo of the event setup beside or below this schematic.
+  \caption{Schematic of the game setting at the K-12 event (top view, not to scale; positions are approximate). The robot and the laptop display face the crew. \fillin{Add a photo of the setup.}}
+  \label{fig:setting}
+\end{figure}
+
+\subsubsection{Components}
+The game uses five kinds of components, and each is necessary for play.
+
+\begin{itemize}
+  \item \textbf{Robot.} Reachy Mini in the Astrobot shell (Fig.~\ref{fig:robot}) is the character the crew helps. It delivers every story, hint, and response.
+  \item \textbf{QR cards.} The five printed cards (Fig.~\ref{fig:qr-cards}) are the crew's only input. Physical cards give a group one visible, shared action.
+  \item \textbf{Student display.} The display (Fig.~\ref{fig:screens}, left) shows the three candidate worlds as rotating 3D models with four facts each, Astrobot's current line as a caption, the countdown, and the crew's points. It carries the evidence that the crew compares.
+  \item \textbf{Controller.} A web page for the facilitator (Fig.~\ref{fig:screens}, right) starts a flight, names the crew, pauses or restarts, and can send any of the five card commands.
+  \item \textbf{Content.} A catalog of twelve worlds, seven planets and five dwarf planets, supplies four puzzle sets of two rounds each. A library of 62 recorded voice lines, six sound effects, and a music track supplies the audio \cite{elevenlabs}.
+\end{itemize}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[height=0.36\textwidth]{figures/student-display.png}\hfill
+  \includegraphics[height=0.36\textwidth]{figures/controller.png}
+  \caption{The two screens of the final build, captured with a sample crew name. Left: the student display in round one, with three candidate worlds, their four facts, Astrobot's caption, and the countdown. Right: the facilitator's controller, which starts and pauses a flight and can send the same five commands as the QR cards.}
+  \label{fig:screens}
+\end{figure*}
+
+\subsubsection{Core Actions}
+Players make progress by listening to the story, comparing the facts on the three cards, agreeing on a world, and showing its card to the robot. They can also show Hint for the next clue or Listen Again to hear the story. The robot makes progress possible by narrating the story, detecting the card, confirming it with a chime, judging the choice, and responding with a hint, feedback, or a celebration. A correct answer in round one starts round two with three new worlds.
+
+\subsubsection{Player Challenges}
+The opening story leaves all three worlds possible, so the crew must gather evidence. Each round has four ordered hints. After the first two hints, exactly two worlds still fit, the third hint identifies the target, and the fourth confirms the length of its year. For example, with Mercury, Venus, and Eris on display, ``The ground gets scorching hot in the sunshine'' rules out Eris, and ``I waited until midnight, but the ground was still scorching hot'' separates Venus from Mercury.
+
+Three further obstacles keep the task engaging. Several worlds share a fact, such as the freezing clouds of all four giant planets, so one fact rarely settles the answer. Each hint lowers the discovery bonus, so the crew must weigh asking for help against reasoning alone. The shared countdown and the leaderboard add time pressure and a score to beat.
+
+\subsubsection{Game Rules}
+Players may submit as many answers as they wish, request up to four hints per round, and replay the story at no cost. Players cannot submit while Astrobot is speaking, and the system ignores two cards shown at once. A choice that still fits every clue heard so far earns the next hint at no cost, and only a choice that the clues rule out costs a point.
+
+The robot can tell the story, give hints in a fixed order, judge a choice, and encourage or celebrate. The robot cannot understand speech, answer open questions, or leave the table. Under guided feedback it never reveals the answer. Under direct feedback it names the answer after a wrong choice, and the crew must still show that card.
+
+\subsubsection{Role of the Robot}
+Astrobot plays a stranded astronaut who needs the crew's help. This role makes students the experts who rescue the robot, not pupils whom the robot tests. Astrobot addresses the whole group as ``crew'' and interacts with up to four players at once through speech and the shared display. Its social behaviors include a greeting, a distinct gesture for each emotional tone (welcoming, attentive, encouraging, and celebrating), an antenna flick for a correct or incorrect choice, and head turns toward the players' faces.
+
+\subsubsection{Interaction between Students and the Robot}
+The robot communicates through four modalities. It speaks in a recorded voice from its own speaker, and the display repeats each line as a caption. It plays sound cues, including a tick when it reads a card, a ping before a hint, and distinct tones for a correct or incorrect choice. It moves its head, body, and antennas while speaking, and it turns its head toward faces. We did not use lights. Students communicate with the robot by holding a QR card in front of its camera and lowering it after the tick.
+
+\subsection{Robot Control Architecture}
+
+\subsubsection{Architecture Design}
+We chose a hybrid architecture that combines a deliberative layer with a reactive layer in a closed loop (Fig.~\ref{fig:architecture}). The inputs are camera frames and operator commands. The outputs are speech, sound cues, motor targets, and display updates.
+
+The deliberative layer consists of two finite-state machines. The game-rule machine moves through Welcome, Round~1, Round~2, and Results. It holds the clue schedule, the set of worlds that still fit the clues, and the feedback condition. The interaction-phase machine moves among ready, guide, busy, playing, paused, complete, and rescued, and it accepts card commands only in the playing phase. A flight timer acts proactively. It plays warning pings near the end and triggers the rescue ending without any player input.
+
+The reactive layer has two parts. A card scanner checks camera frames about eight times per second, and a face tracker in the robot's software continuously adjusts the head's orientation. The loop closes through the students, who hear and see each response and then show the next card.
+
+We chose this architecture for three reasons. Deterministic rules make the game fair across crews and feedback conditions, and they let us verify the behavior with 47 automated tests. Recorded lines selected by a state machine keep everything the robot says to children reviewed in advance. Routing both the camera and the controller into one command queue lets a person take over a failed perception step without changing the rules.
+
+\begin{figure*}[!t]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[font=\small, >=Latex,
+      box/.style={draw, rounded corners=2pt, align=center, minimum height=11mm, inner sep=3pt}]
+    \node[font=\small\bfseries] at (0,4.3) {Inputs};
+    \node[font=\small\bfseries] at (4.2,4.3) {Perception};
+    \node[font=\small\bfseries] at (9.0,4.3) {Decision};
+    \node[font=\small\bfseries] at (13.9,4.3) {Action generation};
+    \node[font=\small\bfseries] at (18.0,4.3) {Actuators};
+
+    \node[box, fill=blue!10, text width=27mm] (cam) at (0,2.0) {Onboard camera\\(video frames)};
+    \node[box, fill=blue!10, text width=27mm] (op) at (0,-1.0) {Operator controller\\(phone or PC)};
+
+    \node[box, fill=orange!15, text width=32mm] (face) at (4.2,3.2) {Face tracker\\(reactive)};
+    \node[box, fill=orange!15, text width=32mm] (qr) at (4.2,1.0) {QR card scanner\\(three-frame check)};
+    \node[box, fill=orange!15, text width=32mm] (queue) at (4.2,-1.0) {Command queue\\(A, B, C, Hint, Listen Again)};
+
+    \node[box, fill=green!12, text width=45mm] (phase) at (9.0,1.0) {Interaction-phase state machine\\ready, guide, busy, playing,\\paused, complete, rescued};
+    \node[box, fill=green!12, text width=45mm] (rules) at (9.0,-1.0) {Game-rule state machine\\Welcome, Round 1, Round 2, Results\\clues, candidate set, feedback condition};
+    \node[box, fill=green!12, text width=45mm] (timer) at (9.0,-3.0) {Flight timer, scoring, and trial log};
+
+    \node[box, fill=yellow!20, text width=32mm] (voice) at (13.9,1.0) {Recorded voice and\\sound-cue playback};
+    \node[box, fill=yellow!20, text width=32mm] (gest) at (13.9,-1.0) {Gesture generator\\(pose targets at 40 Hz)};
+    \node[box, fill=yellow!20, text width=32mm] (web) at (13.9,-3.0) {Display state};
+
+    \node[box, fill=red!10, text width=27mm] (spk) at (18.0,1.0) {Robot speaker};
+    \node[box, fill=red!10, text width=27mm] (motors) at (18.0,-1.0) {Head, body, and\\antenna motors};
+    \node[box, fill=red!10, text width=27mm] (screen) at (18.0,-3.0) {Student display\\and controller};
+
+    \draw[->] (cam.east) -- ++(0.5,0) |- (face.west);
+    \draw[->] (cam.east) -- ++(0.5,0) |- (qr.west);
+    \draw[->] (qr) -- (queue);
+    \draw[->] (op) -- (queue);
+    \draw[->] (queue.east) -- ++(0.45,0) |- (phase.west);
+    \draw[<->] (phase) -- (rules);
+    \draw[<->] (rules) -- (timer);
+    \draw[->] (rules.east) -- ++(0.45,0) |- (voice.west);
+    \draw[->] (rules) -- (gest);
+    \draw[->] (timer) -- (web);
+    \draw[->] (voice) -- (spk);
+    \draw[->] (gest) -- (motors);
+    \draw[->] (web) -- (screen);
+    % Route around the speaker box so the line does not cross it.
+    \draw[->] (face.east) -- node[above, font=\footnotesize] {head aim, blended with gestures} (20.3,3.2) |- (motors.east);
+    \draw[->, dashed] (screen.south) -- ++(0,-0.8) -| (-2.3,2.0) -- (cam.west);
+    \draw[->, dashed] (-2.3,-1.0) -- (op.west);
+    \node[font=\footnotesize] at (8.5,-4.75) {Students and the operator see and hear the response, then act again};
+  \end{tikzpicture}}
+  \caption{The ASTROBOT control architecture. Camera frames feed a reactive face tracker and the QR card scanner. Card and operator commands share one queue. Two finite-state machines decide the response and emit speech and reaction events, which drive the speaker and the head, body, and antenna motors. The dashed path closes the loop through the students.}
+  \label{fig:architecture}
+\end{figure*}
+
+\subsubsection{Implementation Details}
+We implemented the system in Python with the Reachy Mini SDK \cite{reachy}. One program runs the game on a laptop, connects to the robot over the local network, and serves the student display and the controller as web pages. The repository documents the setup and launch commands \cite{astrobot}.
+
+Video is the input data. The program requests a frame from the robot's camera every 0.12 seconds and passes it to an OpenCV QR detector \cite{opencv}. A card counts only after three consecutive matching frames. The SDK's head-tracking function uses the same camera to detect a face and aim the head, and we blend that aim with our gestures at a weight of 0.75.
+
+Sound and motion are the output data. Each of the 62 lines is a recorded audio file that we generated in advance with a text-to-speech service \cite{elevenlabs}, so the robot speaks without an internet connection. During a line, the program sends head, body, and antenna targets 40 times per second, using a different pose pattern for each emotional tone. A correct or incorrect choice triggers a short antenna movement. We tested the same code against the robot's MuJoCo simulator before using the physical robot \cite{mujoco}.
+
+\subsubsection{Level of Autonomy}
+The system is semi-autonomous. The robot performs the following functions without human input: reading cards, judging choices, selecting hints and feedback, speaking, gesturing, tracking faces, keeping time, scoring, advancing rounds, and logging. A facilitator starts each flight, enters the crew's name, and resets the game for the next crew.
+
+The controller also provides a Wizard-of-Oz fallback. It sends the same five commands as the cards through the same queue, so the game rules apply identically. At the K-12 event, the camera read most cards, and the operator entered an estimated 20--30\% of card inputs when a slow wireless connection delayed the camera frames or when head movement from face tracking interrupted a reading.
+
+\subsubsection{Architecture Diagram}
+Figure~\ref{fig:architecture} shows the complete architecture. The camera is the sensor input. The robot's actions are speech, sound cues, and gestures, and the gesture generator and the face tracker both send targets to the head, body, and antenna motors.
+
+\subsection{Robot Design and Prototyping}
+
+\subsubsection{Robot Design and Form}
+We used four design techniques to prototype Astrobot's body. We began with paper sketches of the character during in-class design activities \fillin{add a photo of the sketches}. We then produced concept renders with an image-generation model to compare proportions and colors (Fig.~\ref{fig:prototype}, left). We modeled the parts in CAD against the manufacturer's published robot meshes and exported them as STL files (Fig.~\ref{fig:prototype}, center and right) \cite{reachy}. Finally, we 3D printed the shell and laser cut a badge.
+
+The embodiment is an astronaut, as described in Section~3. The chibi-style starting point favors a large head and round eyes, which Reachy Mini already has. We therefore kept the robot's lenses and antennas visible and designed a helmet and suit around them. The CAD went through three versions, an over-helmet with a strap-on bib, a full helmet and suit, and a replacement outer shell. The final printed shell in Fig.~\ref{fig:robot} has a helmet with two ears and a suit with a control panel on the chest.
+
+The design engages participants by making the story visible. Students see an astronaut before the robot speaks, which sets up the rescue. The uncovered lenses and antennas keep the robot's gaze and antenna gestures readable during play.
+
+We matched each fabrication method to the part. The shell has compound curves that must follow the robot's body, so 3D printing was the practical choice. The badge is flat and carries fine lettering, so laser cutting produced it quickly and cleanly.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[height=0.26\textwidth]{figures/proto-concept.jpg}\hfill
+  \includegraphics[height=0.26\textwidth]{figures/proto-cad.jpg}\hfill
+  \includegraphics[height=0.26\textwidth]{figures/proto-shell.jpg}
+  \caption{Prototyping stages before the final shell in Fig.~\ref{fig:robot}. Left: a concept render produced with an image-generation model. Center: a CAD model of a helmet and suit fitted to the manufacturer's robot mesh. Right: a later CAD model of a replacement outer shell with a name panel.}
+  \label{fig:prototype}
+\end{figure*}
+
+\subsubsection{Fabrication and Materials}
+We printed the shell on a Bambu Lab X1C printer in standard PLA filament in two colors, white and blue \fillin{confirm where the parts were printed}. PLA prints reliably, holds the fine detail of the chest panel, and is light, which matters for parts that the head motors must carry. Printing in two colors gave the suit its color scheme without paint.
+
+The printed parts cover two areas of the robot. On the head, a blue helmet with two ears surrounds a white face plate around the lenses. On the body, a white suit with blue trim carries a raised control panel and a speaker grille detail. The robot's own lenses, antennas, and base remain in place.
+
+We laser cut the badge on the chest from mirrored acrylic. It bears the name ASTROBOT and a small planet emblem, and it introduces the character by name to students. The mirrored finish catches light and draws attention to the front of the robot, where students hold their cards.
+
+\section{User Study Evaluation}
+
+\subsection{Procedure}
+We ran the study on December 7, 2026, with three groups of five, four, and four K-12 students. The third group played twice, which gave four flights. Each flight followed the steps below.
+
+\begin{itemize}
+  \item \textbf{Step 1: Setup.} Alex started the game on the laptop, connected the robot, opened the student display and the phone controller, and set the feedback condition.
+  \item \textbf{Step 2: Greeting.} Dingqi greeted the group and introduced Astrobot.
+  \item \textbf{Step 3: Introduction.} Dingqi explained the objective, which is to find the planet Astrobot is visiting and then its home planet within five minutes. Dingqi then explained the display and the five cards.
+  \item \textbf{Step 4: Launch.} Alex entered a crew name and started the flight. Astrobot greeted the crew and read three instruction slides aloud.
+  \item \textbf{Step 5: Round one.} Astrobot told its story. The crew compared the three worlds, discussed, and showed cards. Astrobot responded to each card.
+  \item \textbf{Step 6: Round two.} After the first correct answer, Astrobot celebrated and began the home-planet round with three new worlds.
+  \item \textbf{Step 7: Ending.} Astrobot congratulated the crew, and the display showed the crew's points and the leaderboard.
+  \item \textbf{Step 8: Survey.} All three team members handed out the survey and answered students' questions. \fillin{Describe the survey format and timing.}
+\end{itemize}
+
+Team members held fixed roles during play. Alex operated the controller and entered a card command only when the camera missed a card. Jully recorded video of each flight. We tried not to intervene, and a crew that was stuck used the Hint card to ask Astrobot for help.
+
+\subsection{Game Testbed}
+The testbed was a table in Tata~141 that held the robot and a laptop (Fig.~\ref{fig:setting}). We had planned to project the student display, but the projector did not work, so the laptop screen served as the display. A phone on the same wireless network ran the controller. Each crew used the five printed QR cards. The robot's speaker played the voice and the card tick, and the laptop's speakers played the music and the other sound cues. The environment needed no tape or floor markings because the players only had to stay within the camera's view.
+
+The system requires no model training or fine-tuning. Before the event we generated the voice recordings, printed the cards, and verified the code with automated tests and the simulator. The on-site setup confirms that the robot is awake with audio and camera enabled, and one showing of the Hint card checks card reading and both speakers. QR decoding needs no camera calibration. Table~\ref{tab:parameters} lists the control-flow variables we set for the event.
+
+\begin{table}[!t]
+  \centering
+  \caption{Control-flow variables used at the event}
+  \label{tab:parameters}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Variable & Value \\
+    \midrule
+    Flight time limit & 5 minutes, shared by both rounds \\
+    Countdown warnings & 10, 6, and 2 seconds remaining \\
+    Rounds per flight & 2, with 3 candidate worlds each \\
+    Hints per round & 4, in a fixed order \\
+    Feedback condition & guided or direct, fixed per flight \\
+    Camera polling interval & 0.12 seconds \\
+    Frames to accept a card & 3 consecutive matching frames \\
+    Face-tracking weight & 0.75 \\
+    Gesture update rate & 40 targets per second \\
+    Choice shown on display & 2.5 seconds \\
+    Points per round & 60 + up to 20 + up to 20 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Evaluation -- Study Design}
+The study has a between-groups design with one independent variable, the feedback condition. Under guided feedback, Astrobot asks the crew to check its choice against the clues. Under direct feedback, Astrobot names the correct world. Both conditions ran at the event \fillin{state which group played under each condition}. One group played twice, which adds a second, within-group variable, the first versus the second flight.
+
+For RQ1, the dependent variables come from the game log of each flight. They are the number of wrong choices, the number of hints requested, the time from the first wrong choice to the correct answer, the round duration, the points earned, and whether a correct answer followed a disclosed answer. RQ1 is exploratory, so we describe these outcomes without testing a prediction.
+
+For H1, the dependent variables are the mean ratings on the three RoSAS dimensions \cite{rosas}. H1 is confirmatory. It predicts that warmth and competence will each exceed discomfort, which builds on the prior findings cited in Section~3.
+
+\subsection{Evaluation -- Measures}
+The game records behavioral measures automatically. For every flight, the log stores each hint request, story replay, choice, feedback event, and round completion with its elapsed time, together with the puzzle set and the feedback condition. The scoreboard stores each crew's points.
+
+\fillin{Describe the survey: the RoSAS items administered and their response scale, the pre- and post-assessment items on perceptions of robots, the two or three custom learning questions with their exact wording, and when students completed each part.}
+
+\subsection{Data Analysis}
+We collected four kinds of data: one game log per flight, the session leaderboard, 13 completed surveys, and video recordings of play. The unit of analysis is the flight for the log measures and the individual student for the survey.
+
+Our analysis is descriptive because the sample of 13 students and four flights is too small for inferential tests. For RQ1, a script in our repository converts the logs into one row per flight and round and summarizes the dependent variables by feedback condition \cite{astrobot}. For H1, we compute each student's mean rating on each RoSAS dimension and then the mean and standard deviation across students. We also report the highest and lowest rated items. A missing answer stays missing and never counts as zero.
+
+\fillin{Report the descriptive statistics once the survey responses and event logs are compiled.}
+
+\section{Results}
+All four flights ended in success. Every crew identified both worlds before the five-minute countdown expired, so no flight ended in the rescue ending, and no technical failure stopped a flight. The camera read most cards, and the operator entered an estimated 20--30\% of card inputs from the controller. The group that played twice asked Astrobot for hints when it was stuck and earned more points on its second flight than on its first.
+
+Engagement varied with students' interest in the topic. Students who were not interested in space science focused on how the robot worked, and their attention dropped once that curiosity was satisfied. Students who were interested often led their group's discussion, and in one group they motivated the whole crew to play again to beat its score.
+
+\fillin{Add the leaderboard points for each flight and the log statistics by feedback condition. Report the descriptive statistics of the self-report measures, including the highest and lowest RoSAS scores, and include a graph or table of the average self-report measures.}
+
+% Template for the required table of average self-report measures. Uncomment and fill in.
+% \begin{table}[!t]
+%   \centering
+%   \caption{Average self-report ratings after play ($N = 13$)}
+%   \label{tab:survey}
+%   \begin{tabular}{@{}lcc@{}}
+%     \toprule
+%     Measure & Mean & SD \\
+%     \midrule
+%     RoSAS warmth & -- & -- \\
+%     RoSAS competence & -- & -- \\
+%     RoSAS discomfort & -- & -- \\
+%     Perceptions of robots (pre) & -- & -- \\
+%     Perceptions of robots (post) & -- & -- \\
+%     Learning questions (correct) & -- & -- \\
+%     \bottomrule
+%   \end{tabular}
+% \end{table}
+
+\section{Conclusion}
+\fillin{Discuss unexpected results, limitations, what the team would change, lessons learned, and future work.}
+
+\section{Team Member Contributions}
+\subsection{Technical Contributions}
+\fillin{Confirm each author's technical and implementation contributions.}
+
+\subsection{Writing Contributions}
+\fillin{Confirm each author's report writing and revision responsibilities.}
+
+\section{GitHub Code Submission}
+\fillin{Confirm public access to the repository and add the submission link, setup and Reachy instructions, and applicable data and fabrication files.}
+
+\section{Video Demonstration Submission}
+\fillin{Insert the Google Drive link to the event demonstration video and confirm viewing access.}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
