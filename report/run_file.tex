@@ -18,10 +18,11 @@
 \setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
 
 % OPEN ITEMS FOR THE TEAM (search for \fillin):
-%  - Abstract, 6.4, 6.5, 7: survey instruments, wording, timing, and results.
+%  - RQ2 was reworded on Dec 14 to match the questionnaire (RoSAS, perceived learning, interest); 6.3 states the change.
 %  - 5.4.1: add a photo of the event setup next to the schematic.
 %  - 5.6: add a photo of the paper sketches; confirm where the shell was printed and the badge was cut.
-%  - 7: survey results (the log statistics are filled in from artifacts/event-2026-12-02).
+%  - 7: log statistics come from artifacts/event-2026-12-02; survey statistics come from all 13 rows of the
+%    Raw Data sheet of ASTROBOT_Survey_Data.xlsx (its own summary sheets cover only the first 11 rows).
 %  - Sections 8 to 11 are untouched.
 
 % The title block satisfies rubric item 1. The abstract satisfies item 2.
@@ -45,7 +46,7 @@
 \maketitle
 
 \begin{abstract}
-Mission ASTROBOT is a cooperative space-science game in which a team of middle school students helps a stranded astronaut robot identify the world it is visiting and then its home world within five minutes. A hybrid, closed-loop control architecture pairs rule-based finite-state machines with reactive camera processing, because fixed rules keep the game fair while the reactive layer keeps the robot responsive. The Reachy Mini's onboard camera supplies the video that the system uses to read players' QR cards and to track faces. The robot tells stories, gives hints and feedback in a recorded voice, plays sound cues, and moves its head, body, and antennas while students compare planetary facts on a shared display. After play, students complete a survey that includes the Robotic Social Attributes Scale (RoSAS), which measures perceived warmth, competence, and discomfort \fillin{confirm the instruments administered}. At a K-12 event, 13 students in three groups played four flights, and every flight identified both worlds in time. An operator entered 20--30\% of the card inputs from a phone when the camera missed them. \fillin{Add the survey results.} These findings suggest that a short group game with a robot benefits from a human fallback that shares the robot's input channel, and that the game's theme limits how long a robot holds students' attention.
+Mission ASTROBOT is a cooperative space-science game in which a team of middle school students helps a stranded astronaut robot identify the world it is visiting and then its home world within five minutes. A hybrid, closed-loop control architecture pairs rule-based finite-state machines with reactive camera processing, because fixed rules keep the game fair while the reactive layer keeps the robot responsive. The Reachy Mini's onboard camera supplies the video that the system uses to read players' QR cards and to track faces. The robot tells stories, gives hints and feedback in a recorded voice, plays sound cues, and moves its head, body, and antennas while students compare planetary facts on a shared display. After play, students complete a paper survey with the Robotic Social Attributes Scale (RoSAS), which measures perceived warmth, competence, and discomfort, and two questions about learning. At a K-12 event, 13 students in three groups played four flights, and every flight identified both worlds in time. An operator entered 20--30\% of the card inputs from a phone when the camera missed them. On 7-point scales, students rated Astrobot higher on competence (mean 3.91) than on warmth (2.96) and low on discomfort (1.94), and six of the 13 agreed that they better understood how planets differ. These findings suggest that a short group game with a robot benefits from a human fallback that shares the robot's input channel, and that the game's theme limits how long a robot holds students' attention.
 \end{abstract}
 
 \setcounter{section}{2}
@@ -85,7 +86,7 @@ Our literature review (Section~4) motivates two research questions. Both are exp
 
 \begin{itemize}
   \item \textbf{RQ1.} Following a choice that conflicts with the clues, how do guided and direct feedback differ in a crew's retries, its time to a correct resubmission, and its ability to use the evidence to rule out the other worlds and complete the mission?
-  \item \textbf{RQ2.} How do students in the two feedback conditions rate Astrobot's helpfulness and their own ability to contribute to the crew's decision?
+  \item \textbf{RQ2.} How do students perceive Astrobot's social attributes, and what are their perceived learning outcomes and interest in planetary science after gameplay?
 \end{itemize}
 
 \section{Background}
@@ -103,7 +104,7 @@ Ligthart et al. compared robot-led math practice over three sessions with 130 ch
 
 \subsection{Research Gaps}
 
-\emph{Collaborative learning.} The studies above examine a robot that mediates a conversation, tells a story, or motivates play. They leave open how a group uses a robot's feedback to reach one shared answer from evidence, and how helpful students find the robot when it does. In ASTROBOT, the whole crew works from the same displayed facts and submits one card, and RQ2 asks students about the robot's helpfulness and their own contribution.
+\emph{Collaborative learning.} The studies above examine a robot that mediates a conversation, tells a story, or motivates play. They leave open how a group uses a robot's feedback to reach one shared answer from evidence, and how students perceive the robot and their own learning when it does. In ASTROBOT, the whole crew works from the same displayed facts and submits one card, and RQ2 asks how students perceive Astrobot's social attributes and what they report about their learning and interest after play.
 
 \emph{Feedback and scaffolding.} Prior comparisons involve one child, a math task, and several sessions. In one study, scaffolding also came with an extra attempt that the answer-giving condition lacked \cite{ligthart2023}. RQ1 extends the comparison to a five-minute group astronomy task and allows retries under both feedback policies. The system records when direct feedback discloses the answer, so we can separate a correct retry that follows disclosure from one the crew reached unaided.
 
@@ -313,7 +314,7 @@ We ran the study on December 2, 2026, with three groups of five, four, and four 
   \item \textbf{Step 4: Launch.} Alex entered a crew name and started the flight. Astrobot greeted the crew and read three instruction slides aloud.
   \item \textbf{Step 5: Play.} Astrobot told its story, and the crew compared the three worlds, discussed, and showed cards. After the first correct answer, Astrobot celebrated and began the home-planet round with three new worlds.
   \item \textbf{Step 6: Ending.} Astrobot congratulated the crew, and the display showed the crew's points and the leaderboard.
-  \item \textbf{Step 7: Survey.} All three team members handed out the survey and answered students' questions. \fillin{Describe the survey format and timing.}
+  \item \textbf{Step 7: Survey.} All three team members handed out the survey and answered students' questions. Each student filled in a paper questionnaire after playing.
 \end{itemize}
 
 Team members held fixed roles during play. Alex operated the controller and entered a card command only when the camera missed a card. Jully recorded video. We tried not to intervene, and a crew that was stuck used the Hint card to ask Astrobot for help.
@@ -348,19 +349,19 @@ We planned a between-groups design with one independent variable, the feedback c
 
 For RQ1, the dependent variables are the number of retries after a conflicting choice, the time from that choice to the correct resubmission, and whether the crew completed the mission. Completing the mission is our measure of evidence use, because Astrobot's hints rule out two of the three worlds in each round and the crew must find the one that remains. The log marks any correct answer that followed a disclosed answer, so we can tell it apart from one the crew reached unaided. We also observed during play how crews compared the hints with each world's characteristics, and the log records hint requests and points as supporting measures.
 
-For RQ2, the dependent variables are students' ratings of Astrobot's helpfulness and of their own ability to contribute to the crew's decision, compared between the two conditions \fillin{confirm the survey items}.
+For RQ2, the dependent variables are students' ratings of Astrobot on the three RoSAS dimensions, which are warmth, competence, and discomfort, their perceived learning, and their interest in learning more about the planets. We first posed RQ2 as a comparison of helpfulness and contribution ratings between the two conditions. We revised it after the event, because every flight ran under guided feedback and the questionnaire did not include those two ratings.
 
 \subsection{Evaluation -- Measures}
 The game records behavioral measures automatically. For every flight, the log stores each hint request, story replay, choice, feedback event, and round completion with its elapsed time, together with the puzzle set and the feedback condition. The scoreboard stores each crew's points.
 
-\fillin{Describe the survey: the RoSAS items administered and their response scale, the pre- and post-assessment items on perceptions of robots, the two or three custom learning questions with their exact wording, and when students completed each part.}
+The survey was a paper questionnaire that students completed once, after playing. We gave no assessment before play. Students first rated Astrobot on the 18 RoSAS adjectives \cite{rosas}, six each for warmth, competence, and discomfort, from 1 (not at all) to 7 (very much so). We used seven points where the original scale uses nine. Two custom items followed. The first reads ``After playing this game, I have a better understanding of how planets differ in their physical characteristics, such as temperature, atmosphere, and density,'' rated from 1 (strongly disagree) to 5 (strongly agree). The second reads ``After playing Mission~2, how interested are you in learning more about the planets in our Solar System?'' rated from 1 (not interested at all) to 5 (extremely interested).
 
 \subsection{Data Analysis}
 We collected one game log per flight, the session leaderboard, 13 completed surveys, and video clips of play. The unit of analysis is the flight for the log measures and the individual student for the survey.
 
-Our analysis is descriptive because the sample of 13 students and four flights is too small for inferential tests. For RQ1, a script in our repository converts the logs into one row per flight and round and summarizes the dependent variables by feedback condition \cite{astrobot}. For RQ2, we compute the mean and standard deviation of each rating by feedback condition. For RoSAS \cite{rosas}, we compute each student's mean rating on each dimension and report the highest and lowest scores. A missing answer stays missing and never counts as zero.
+Our analysis is descriptive because the sample of 13 students and four flights is too small for inferential tests. For RQ1, a script in our repository converts the logs into one row per flight and round and summarizes the dependent variables by feedback condition \cite{astrobot}. For RQ2, we compute each student's mean rating on each RoSAS dimension and report the mean, standard deviation, and highest and lowest scores across the 13 students. We do not split the survey by condition, because every flight ran under guided feedback, and we do not reverse-code discomfort. We kept every questionnaire, including one that gave the same rating to all 18 adjectives. A missing answer stays missing and never counts as zero.
 
-Section~\ref{sec:results} reports the log statistics. \fillin{Report the descriptive statistics of the survey once the responses are compiled.}
+Section~\ref{sec:results} reports the log and survey statistics.
 
 \section{Results}
 \label{sec:results}
@@ -392,28 +393,28 @@ The group that played twice flew as Crew 03 and Crew 04. It raised its score fro
   \end{tabular}
 \end{table}
 
-\fillin{Report the descriptive statistics of the self-report measures, including the highest and lowest RoSAS scores, and include a graph or table of the average self-report measures.}
+For RQ2, Table~\ref{tab:survey} summarizes the 13 questionnaires. Students rated Astrobot highest on competence, with a mean of 3.91 on the 7-point scale, lower on warmth, with a mean of 2.96, and low on discomfort, with a mean of 1.94. The highest-rated adjectives were knowledgeable (5.00), happy (4.23), and responsive and interactive (4.15 each). The lowest were aggressive (1.38) and emotional (1.69). Discomfort split the students. Ten of the 13 scored below 2, and the other three scored 4.00 or higher.
 
-% Template for the required table of average self-report measures. Uncomment and fill in.
-% \begin{table}[!t]
-%   \centering
-%   \caption{Average self-report ratings after play ($N = 13$)}
-%   \label{tab:survey}
-%   \begin{tabular}{@{}lcc@{}}
-%     \toprule
-%     Measure & Mean & SD \\
-%     \midrule
-%     RoSAS warmth & -- & -- \\
-%     RoSAS competence & -- & -- \\
-%     RoSAS discomfort & -- & -- \\
-%     Astrobot's helpfulness (guided / direct) & -- & -- \\
-%     Own contribution (guided / direct) & -- & -- \\
-%     Perceptions of robots (pre) & -- & -- \\
-%     Perceptions of robots (post) & -- & -- \\
-%     Learning questions (correct) & -- & -- \\
-%     \bottomrule
-%   \end{tabular}
-% \end{table}
+The logs are consistent with the competence ratings. Students rated Astrobot as knowledgeable and responsive, and crews requested a hint in six of the eight rounds and identified the correct world in every one.
+
+Perceived learning was mixed. Six of the 13 students agreed or strongly agreed that they better understood how planets differ, four were neutral, and three disagreed. Six rated their interest in learning more about the planets at 4 or 5, and four rated it at 1 or 2. This spread matches the uneven engagement we observed. It contrasts with the logs, in which every crew completed both rounds without choosing a world that the clues had ruled out. A crew's success therefore does not show that each of its members felt they had learned. The questionnaires are anonymous and carry no crew label, so we cannot relate a student's ratings to their crew's flight.
+
+\begin{table}[!t]
+  \centering
+  \caption{Self-report ratings after play ($N = 13$). The RoSAS dimensions use a 1--7 scale and the two learning items a 1--5 scale.}
+  \label{tab:survey}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Measure & Mean & SD & Min & Max \\
+    \midrule
+    RoSAS warmth & 2.96 & 0.92 & 1.33 & 4.50 \\
+    RoSAS competence & 3.91 & 1.17 & 1.50 & 5.67 \\
+    RoSAS discomfort & 1.94 & 1.32 & 1.00 & 4.50 \\
+    Perceived learning & 3.15 & 1.21 & 1 & 5 \\
+    Interest in learning more & 3.08 & 1.26 & 1 & 5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \section{Conclusion}
 \fillin{Discuss unexpected results, limitations, what the team would change, lessons learned, and future work.}
