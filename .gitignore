@@ -10,6 +10,7 @@ artifacts/qa/
 !artifacts/pilot-final/logs/*.jsonl
 !artifacts/mujoco-final/*.jsonl
 !artifacts/pilot-verified/logs/*.jsonl
+!artifacts/event-2026-12-02/logs/*.jsonl
 node_modules/
 
 scoreboard.sqlite3

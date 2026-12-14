@@ -18,11 +18,10 @@
 \setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
 
 % OPEN ITEMS FOR THE TEAM (search for \fillin):
-%  - Abstract, 6.1, 6.3, 6.4, 6.5, 7: survey instruments, wording, timing, and results.
-%  - 6.3: which group played under guided and which under direct feedback.
+%  - Abstract, 6.4, 6.5, 7: survey instruments, wording, timing, and results.
 %  - 5.4.1: add a photo of the event setup next to the schematic.
 %  - 5.6: add a photo of the paper sketches; confirm where the shell was printed and the badge was cut.
-%  - 7: leaderboard points and log statistics from the event laptop (trials/ is git-ignored).
+%  - 7: survey results (the log statistics are filled in from artifacts/event-2026-12-02).
 %  - Sections 8 to 11 are untouched.
 
 % The title block satisfies rubric item 1. The abstract satisfies item 2.
@@ -80,7 +79,7 @@ We use a hybrid control architecture. A deliberative layer of two finite-state m
 
 The architecture uses one stream of onboard data, the video from the robot's camera \cite{reachy}. The system decodes QR cards from these frames with OpenCV \cite{opencv}, and the robot's software uses the same frames to track faces and orient the head. The game does not save frames and does not use the microphones.
 
-We evaluated the game on December 7, 2026, at a K-12 event at Cornell Tech, where 13 students in three groups played four flights. A team member introduced the game, and Astrobot then ran each flight. It greeted the crew, read the instructions, told both stories, answered every card with a hint or feedback, and celebrated each correct answer. Each flight used either guided feedback, which prompts the crew to check the evidence after a wrong choice, or direct feedback, which names the answer. Students completed a survey after playing.
+We evaluated the game on December 2, 2026, at a K-12 event at Cornell Tech. Thirteen students in three groups played four flights. One team member introduced the game and the cards, and then Astrobot ran each flight. The robot greeted the crew, read the instructions, told both stories, answered every card with a hint or feedback, and celebrated each correct answer. The game offers guided feedback, which prompts the crew to check the evidence after a wrong choice, and direct feedback, which names the answer. All four flights at the event ran under guided feedback. Students completed a survey after playing.
 
 Our literature review (Section~4) motivates two research questions. Both are exploratory. We pose no confirmatory hypothesis because prior comparisons of these feedback policies studied individual children in repeated math practice \cite{ligthart2023,dedroog2026}, not a group in a single five-minute science game.
 
@@ -305,7 +304,7 @@ We laser cut the badge on the chest from mirrored acrylic. It bears the name AST
 \section{User Study Evaluation}
 
 \subsection{Procedure}
-We ran the study on December 7, 2026, with three groups of five, four, and four K-12 students. The third group played twice, which gave four flights. Each flight followed the steps below.
+We ran the study on December 2, 2026, with three groups of five, four, and four K-12 students. The third group played twice, which gave four flights. Each flight followed the steps below.
 
 \begin{itemize}
   \item \textbf{Step 1: Setup.} Alex started the game on the laptop, connected the robot, opened the student display and the phone controller, and set the feedback condition.
@@ -336,7 +335,7 @@ The system requires no model training or fine-tuning, and QR decoding needs no c
     Countdown warnings & 10, 6, and 2 seconds remaining \\
     Rounds per flight & 2, with 3 candidate worlds each \\
     Hints per round & 4, in a fixed order \\
-    Feedback condition & guided or direct, fixed per flight \\
+    Feedback condition & guided in all four flights \\
     Camera polling interval & 0.12 seconds \\
     Frames to accept a card & 3 consecutive matching frames \\
     Face-tracking weight & 0.75 \\
@@ -345,7 +344,7 @@ The system requires no model training or fine-tuning, and QR decoding needs no c
 \end{table}
 
 \subsection{Evaluation -- Study Design}
-The study has a between-groups design with one independent variable, the feedback condition. Under guided feedback, Astrobot asks the crew to check its choice against the clues. Under direct feedback, Astrobot names the correct world. Both conditions ran at the event \fillin{state which group played under each condition}. One group played twice, which adds a within-group variable, the first versus the second flight. Both research questions are exploratory, so we describe the outcomes without testing a prediction.
+We planned a between-groups design with one independent variable, the feedback condition. Under guided feedback, Astrobot asks the crew to check its choice against the clues. Under direct feedback, Astrobot names the correct world. The logs show that all four flights ran under guided feedback, so the event produced no data for the direct condition. One group played twice, which adds a second, within-group variable, the first versus the second flight.
 
 For RQ1, the dependent variables are the number of retries after a conflicting choice, the time from that choice to the correct resubmission, and whether the crew completed the mission. Completing the mission is our measure of evidence use, because Astrobot's hints rule out two of the three worlds in each round and the crew must find the one that remains. The log marks any correct answer that followed a disclosed answer, so we can tell it apart from one the crew reached unaided. We also observed during play how crews compared the hints with each world's characteristics, and the log records hint requests and points as supporting measures.
 
@@ -361,16 +360,39 @@ We collected one game log per flight, the session leaderboard, 13 completed surv
 
 Our analysis is descriptive because the sample of 13 students and four flights is too small for inferential tests. For RQ1, a script in our repository converts the logs into one row per flight and round and summarizes the dependent variables by feedback condition \cite{astrobot}. For RQ2, we compute the mean and standard deviation of each rating by feedback condition. For RoSAS \cite{rosas}, we compute each student's mean rating on each dimension and report the highest and lowest scores. A missing answer stays missing and never counts as zero.
 
-\fillin{Report the descriptive statistics once the survey responses and event logs are compiled.}
+Section~\ref{sec:results} reports the log statistics. \fillin{Report the descriptive statistics of the survey once the responses are compiled.}
 
 \section{Results}
-All four flights ended in success. Every crew identified both worlds before the five-minute countdown expired, and no technical failure stopped a flight. The camera read most cards, and the operator entered an estimated 20--30\% of card inputs from the controller.
-
-For RQ1, we observed crews ruling out worlds by comparing Astrobot's hints with the characteristics listed for each world. The group that played twice asked Astrobot for hints when it was stuck and earned more points on its second flight than on its first.
+\label{sec:results}
+All four flights ended in success. Every crew identified both worlds before the five-minute countdown expired, so no flight ended in the rescue ending, and no technical failure stopped a flight. The camera read most cards, and the operator entered an estimated 20--30\% of card inputs from the controller. The group that played twice asked Astrobot for hints when it was stuck and earned more points on its second flight than on its first.
 
 Engagement varied with students' interest in the topic. Students who were not interested in space science focused on how the robot worked, and their attention dropped once that curiosity was satisfied. Students who were interested often led their group's discussion, and in one group they motivated the whole crew to play again to beat its score.
 
-\fillin{Add the leaderboard points for each flight and the log statistics by feedback condition. For RQ2, report the helpfulness and contribution ratings by condition. Report the descriptive statistics of the self-report measures, including the highest and lowest RoSAS scores, and include a graph or table of the average self-report measures.}
+Table~\ref{tab:flights} lists the leaderboard points and the log measures for each flight. Crews earned between 173 and 180 of the 200 possible points, with a mean of 177.0. They finished in 102 to 242 seconds, with a mean of 167 seconds, out of the 300 seconds available. Crews requested seven hints across the eight rounds and never more than two in one round. No crew replayed a story.
+
+The logs cannot answer RQ1. No crew chose a world that the clues had already ruled out, so Astrobot never gave feedback after a wrong choice, and every flight ran under guided feedback. Twice, a crew chose a world that still fit every clue heard so far, and Astrobot gave the next hint at no cost. Crew 01 did so in round two and Crew 03 in round one, and each crew then identified the correct world.
+
+The group that played twice flew as Crew 03 and Crew 04. It raised its score from 173 to 180 points and shortened its flight from 156 to 102 seconds.
+
+\begin{table}[!t]
+  \centering
+  \caption{Leaderboard points and log measures for the four flights, in playing order. R1 and R2 are the points for rounds one and two.}
+  \label{tab:flights}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    Crew & Puzzle set & R1 & R2 & Total & Hints & Time (s) \\
+    \midrule
+    Crew 01 & 2 & 95 & 81 & 176 & 1 & 242 \\
+    Crew 02 & 3 & 93 & 86 & 179 & 1 & 170 \\
+    Crew 03 & 1 & 82 & 91 & 173 & 3 & 156 \\
+    Crew 04 & 4 & 90 & 90 & 180 & 2 & 102 \\
+    \midrule
+    Mean & & 90.0 & 87.0 & 177.0 & 1.75 & 167 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\fillin{Report the descriptive statistics of the self-report measures, including the highest and lowest RoSAS scores, and include a graph or table of the average self-report measures.}
 
 % Template for the required table of average self-report measures. Uncomment and fill in.
 % \begin{table}[!t]
