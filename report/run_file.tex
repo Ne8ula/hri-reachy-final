@@ -310,7 +310,7 @@ We ran the study on December 2, 2026, with three groups of five, four, and four 
 \begin{itemize}
   \item \textbf{Step 1: Setup.} Alex started the game on the laptop, connected the robot, opened the student display and the phone controller, and set the feedback condition.
   \item \textbf{Step 2: Greeting.} Dingqi greeted the group and introduced Astrobot.
-  \item \textbf{Step 3: Introduction.} Dingqi explained the objective, which is to find the planet Astrobot is visiting and then its home planet within five minutes, and then explained the display and the five cards.
+  \item \textbf{Step 3: Introduction.} Dingqi explained the objective, which is to find the planet Astrobot is visiting and then its home planet within five minutes, and then explained the display and the five cards. We asked whether the students had questions about interacting with the robot and started the game when they had none.
   \item \textbf{Step 4: Launch.} Alex entered a crew name and started the flight. Astrobot greeted the crew and read three instruction slides aloud.
   \item \textbf{Step 5: Play.} Astrobot told its story, and the crew compared the three worlds, discussed, and showed cards. After the first correct answer, Astrobot celebrated and began the home-planet round with three new worlds.
   \item \textbf{Step 6: Ending.} Astrobot congratulated the crew, and the display showed the crew's points and the leaderboard.
@@ -354,7 +354,7 @@ For RQ2, the dependent variables are students' ratings of Astrobot on the three 
 \subsection{Evaluation -- Measures}
 The game records behavioral measures automatically. For every flight, the log stores each hint request, story replay, choice, feedback event, and round completion with its elapsed time, together with the puzzle set and the feedback condition. The scoreboard stores each crew's points.
 
-The survey was a paper questionnaire that students completed once, after playing. We gave no assessment before play. Students first rated Astrobot on the 18 RoSAS adjectives \cite{rosas}, six each for warmth, competence, and discomfort, from 1 (not at all) to 7 (very much so). We used seven points where the original scale uses nine. Two custom items followed. The first reads ``After playing this game, I have a better understanding of how planets differ in their physical characteristics, such as temperature, atmosphere, and density,'' rated from 1 (strongly disagree) to 5 (strongly agree). The second reads ``After playing Mission~2, how interested are you in learning more about the planets in our Solar System?'' rated from 1 (not interested at all) to 5 (extremely interested).
+The survey was a paper questionnaire that students completed once, after playing. We gave no assessment before play, because the schedule of the event left no time for one. Students first rated Astrobot on the 18 RoSAS adjectives \cite{rosas}, six each for warmth, competence, and discomfort, from 1 (not at all) to 7 (very much so). We used seven points where the original scale uses nine. Two custom items followed. The first reads ``After playing this game, I have a better understanding of how planets differ in their physical characteristics, such as temperature, atmosphere, and density,'' rated from 1 (strongly disagree) to 5 (strongly agree). The second reads ``After playing Mission~2, how interested are you in learning more about the planets in our Solar System?'' rated from 1 (not interested at all) to 5 (extremely interested).
 
 \subsection{Data Analysis}
 We collected one game log per flight, the session leaderboard, 13 completed surveys, and video clips of play. The unit of analysis is the flight for the log measures and the individual student for the survey.
@@ -371,7 +371,9 @@ Engagement varied with students' interest in the topic. Students who were not in
 
 Table~\ref{tab:flights} lists the leaderboard points and the log measures for each flight. Crews earned between 173 and 180 of the 200 possible points, with a mean of 177.0. They finished in 102 to 242 seconds, with a mean of 167 seconds, out of the 300 seconds available. Crews requested seven hints across the eight rounds and never more than two in one round. No crew replayed a story.
 
-The logs cannot answer RQ1. No crew chose a world that the clues had already ruled out, so Astrobot never gave feedback after a wrong choice, and every flight ran under guided feedback. Twice, a crew chose a world that still fit every clue heard so far, and Astrobot gave the next hint at no cost. Crew 01 did so in round two and Crew 03 in round one, and each crew then identified the correct world.
+The logs cannot answer the comparison in RQ1. No crew chose a world that the clues had already ruled out, so Astrobot never gave feedback after a wrong choice, and every flight ran under guided feedback.
+
+The logs do show two crews using a hint to recover. Twice, a crew chose a world that still fit every clue heard so far, and Astrobot gave the next hint at no cost, as it does under either feedback condition. Crew 03 did so in round one and chose the correct world 16 seconds later. Crew 01 did so in round two and chose the correct world 85 seconds later. Each crew recovered on its next card, without another hint and without hearing the answer.
 
 The group that played twice flew as Crew 03 and Crew 04. It raised its score from 173 to 180 points and shortened its flight from 156 to 102 seconds.
 
@@ -397,7 +399,9 @@ For RQ2, Table~\ref{tab:survey} summarizes the 13 questionnaires. Students rated
 
 The logs are consistent with the competence ratings. Students rated Astrobot as knowledgeable and responsive, and crews requested a hint in six of the eight rounds and identified the correct world in every one.
 
-Perceived learning was mixed. Six of the 13 students agreed or strongly agreed that they better understood how planets differ, four were neutral, and three disagreed. Six rated their interest in learning more about the planets at 4 or 5, and four rated it at 1 or 2. This spread matches the uneven engagement we observed. It contrasts with the logs, in which every crew completed both rounds without choosing a world that the clues had ruled out. A crew's success therefore does not show that each of its members felt they had learned. The questionnaires are anonymous and carry no crew label, so we cannot relate a student's ratings to their crew's flight.
+Perceived learning was mixed. Six of the 13 students agreed or strongly agreed that they better understood how planets differ, four were neutral, and three disagreed. Six rated their interest in learning more about the planets at 4 or 5, and four rated it at 1 or 2.
+
+This spread matches the uneven engagement we observed. It contrasts with the logs, in which every crew completed both rounds without choosing a world that the clues had ruled out. A crew's success therefore does not show that each of its members felt they had learned. The questionnaires are anonymous and carry no crew label, so we cannot relate a student's ratings to their crew's flight.
 
 \begin{table}[!t]
   \centering
@@ -417,7 +421,9 @@ Perceived learning was mixed. Six of the 13 students agreed or strongly agreed t
 \end{table}
 
 \section{Conclusion}
-\fillin{Discuss unexpected results, limitations, what the team would change, lessons learned, and future work.}
+Our study has no pre-assessment of students' perceptions of robots. The schedule of the event left no time for a formal questionnaire before play. We presented the project to each group, asked whether the students had questions about interacting with Reachy Mini, and started the game when they had none. The survey therefore describes students' perceptions after play, and it cannot show whether playing changed them.
+
+\fillin{Discuss unexpected results, the remaining limitations, what the team would change, lessons learned, and future work.}
 
 \section{Team Member Contributions}
 \subsection{Technical Contributions}
