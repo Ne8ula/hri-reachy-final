@@ -1,0 +1,9 @@
+trial_id,team_id,seed,condition,mode,scenario,mission,started,completed,presentation,signal_count,trial_completed,aborted,attempts,retries,first_attempt_accuracy,feedback_exposures,answer_disclosed,help_requests,replays,outcome,recovery_seconds,duration_seconds,followup_expected,followup_correct,helpfulness
+2b8cf1a56a464e1f8dfed4ab88075e7a,Crew 03,2605619457,guided,robot,,1,True,True,,,True,False,1,0,1.0,0,False,2,0,first_attempt_correct,,103.786,False,,
+2b8cf1a56a464e1f8dfed4ab88075e7a,Crew 03,2605619457,guided,robot,,2,True,True,,,True,False,1,0,1.0,0,False,1,0,first_attempt_correct,,19.958,False,,
+676482fd8eb54e538177043e822b43ee,Crew 01,2605619457,guided,robot,,1,True,True,,,True,False,1,0,1.0,0,False,0,0,first_attempt_correct,,41.38,False,,
+676482fd8eb54e538177043e822b43ee,Crew 01,2605619457,guided,robot,,2,True,True,,,True,False,1,0,1.0,0,False,1,0,first_attempt_correct,,169.671,False,,
+54a89822393340a4a4bf778d6a7bc851,Crew 02,2605619457,guided,robot,,1,True,True,,,True,False,1,0,1.0,0,False,0,0,first_attempt_correct,,63.108,False,,
+54a89822393340a4a4bf778d6a7bc851,Crew 02,2605619457,guided,robot,,2,True,True,,,True,False,1,0,1.0,0,False,1,0,first_attempt_correct,,64.181,False,,
+27986beb91214b65bca55c44b5a3900f,Crew 04,2605619457,guided,robot,,1,True,True,,,True,False,1,0,1.0,0,False,1,0,first_attempt_correct,,35.367,False,,
+27986beb91214b65bca55c44b5a3900f,Crew 04,2605619457,guided,robot,,2,True,True,,,True,False,1,0,1.0,0,False,1,0,first_attempt_correct,,33.474,False,,
